@@ -5415,6 +5415,10 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     ov_trMap: ["Karte", "Carte", "Carta", "Map"],
     pl_mapHint: ["Empfehlung: eine Messgrundlage. Plan in der Karte ausrichten und dort messen; bereits im Plan gezeichnete Objekte lassen sich übertragen.", "Recommandation: une seule base de mesure. Aligner le plan sur la carte et y mesurer; les objets déjà dessinés dans le plan peuvent être transférés.", "Raccomandazione: una sola base di misura. Allineare la pianta sulla carta e misurare lì; gli oggetti già disegnati nella pianta si possono trasferire.", "Recommendation: one measuring basis. Align the plan on the map and measure there; objects already drawn in the plan can be transferred."],
     pl_toMap: ["Plan in der Karte ausrichten und messen", "Aligner le plan sur la carte et mesurer", "Allineare la pianta sulla carta e misurare", "Align plan on map and measure"],
+    km_lkLab: ["Leitungskataster (Kantone, geodienste.ch)", "Cadastre des conduites (cantons, geodienste.ch)", "Catasto delle condotte (cantoni, geodienste.ch)", "Utility cadastre (cantons, geodienste.ch)"],
+    km_chipLk: ["Werkleitungen nach SIA 405 aus den kantonalen Leitungskatastern – schweizweit eine Ebene; je Kanton Daten oder Status (frei, Freigabe erforderlich, im Aufbau).", "Conduites selon SIA 405 des cadastres cantonaux – une couche pour toute la Suisse ; par canton données ou statut (libre, autorisation requise, en cours).", "Condotte secondo SIA 405 dai catasti cantonali – un livello per tutta la Svizzera; per cantone dati o stato (libero, autorizzazione necessaria, in allestimento).", "Utility lines (SIA 405) from the cantonal cadastres – one layer for all of Switzerland; per canton data or status (free, approval required, in preparation)."],
+    km_lkAttr: ["© Kantone / geodienste.ch – Leitungskataster (SIA 405 LKMap)", "© cantons / geodienste.ch – cadastre des conduites (SIA 405 LKMap)", "© cantoni / geodienste.ch – catasto delle condotte (SIA 405 LKMap)", "© cantons / geodienste.ch – utility cadastre (SIA 405 LKMap)"],
+    km_lkNote: ["Leitungskataster: Je Kanton erscheinen Leitungen oder der Status direkt in der Karte («frei erhältlich», «Freigabe erforderlich», «im Aufbau»). Frei sind derzeit nur Teile (z. B. AG nur SBB-Leitungen, GE nur Abwasser). Nur zur Übersicht – ersetzt keine Werkleitungsauskunft (Planauskunft) vor Baubeginn.", "Cadastre des conduites : par canton, les conduites ou le statut apparaissent directement sur la carte (« libre », « autorisation requise », « en cours »). Seules des parties sont libres actuellement (p. ex. AG uniquement CFF, GE uniquement eaux usées). Aperçu seulement – ne remplace pas la demande de plans des réseaux avant les travaux.", "Catasto delle condotte: per cantone appaiono in mappa le condotte o lo stato («libero», «autorizzazione necessaria», «in allestimento»). Attualmente solo parti sono libere (p. es. AG solo FFS, GE solo acque di scarico). Solo panoramica – non sostituisce la richiesta dei piani delle reti prima dei lavori.", "Utility cadastre: per canton the map shows lines or the status («free», «approval required», «in preparation»). Currently only parts are free (e.g. AG SBB lines only, GE wastewater only). Overview only – does not replace the utility plan enquiry before construction."],
     km_catTel: ["Tipp Telekommunikation: Die Netzabdeckung (Mobilfunk 4G/5G), Mobilfunkanlagen (Antennenstandorte), Breitband- und Glasfaser-Verfügbarkeit und weitere Telekom-Ebenen lassen sich hier als Karte einblenden. Stichwort wählen oder suchen.", "Astuce télécommunications: la couverture réseau (mobile 4G/5G), les installations de téléphonie mobile (antennes), la disponibilité haut débit et fibre et d'autres couches télécom peuvent être affichées ici. Choisir un mot-clé ou rechercher.", "Suggerimento telecomunicazioni: la copertura di rete (mobile 4G/5G), gli impianti di telefonia mobile (antenne), la disponibilità di banda larga e fibra e altri livelli TLC si possono visualizzare qui. Scegliere una parola chiave o cercare.", "Telecom tip: network coverage (mobile 4G/5G), mobile antenna sites, broadband and fibre availability and other telecom layers can be shown here. Pick a keyword or search."],
     km_catChips: ["Schnellsuche Telekommunikation", "Recherche rapide télécommunications", "Ricerca rapida telecomunicazioni", "Telecom quick search"],
     km_chipGwr: ["Gebäude- und Wohnungsregister: Gebäudestatus (bestehend, projektiert, im Bau …) direkt ein-/ausblenden", "Registre des bâtiments et des logements : afficher/masquer directement le statut des bâtiments", "Registro degli edifici e delle abitazioni: mostrare/nascondere direttamente lo stato degli edifici", "Federal register of buildings and dwellings: show/hide building status directly"],
@@ -8016,6 +8020,9 @@ var FOTO = (function () {
 
   /* Geokatalog: alle WMTS/WMS-Ebenen von geo.admin.ch (Konfiguration wird einmal geladen) */
   var catPromise = null, CATKEY = "lvd-km-ov";
+  /* Leitungskataster der Kantone (geodienste.ch, SIA 405 LKMap): einziger landesweiter Leitungsdienst; zeigt je Kanton Daten oder den Status
+     («frei erhältlich», «Freigabe erforderlich», «im Aufbau»). Nur Anzeige in der Karte, kein Export. CORS frei; Stand 22.11.2026 frei: AG (nur SBB), AI, GE (Abwasser), GL */
+  var LKWMS = "https://geodienste.ch/db/leitungskataster_v2_0_0/", LK_ID = "geodienste.leitungskataster";
   function loadCatalog(lang) {
     if (catPromise) return catPromise;
     catPromise = fetch("https://api3.geo.admin.ch/rest/services/api/MapServer/layersConfig?lang=" + (lang || "de")).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
@@ -8950,6 +8957,7 @@ var FOTO = (function () {
     function saveOv() { try { localStorage.setItem(CATKEY, JSON.stringify(ov)); } catch (e) { } }
     function ovLayer(o) {
       var op = { maxZoom: 22, maxNativeZoom: 18, opacity: o.op, zIndex: 10, attribution: "© geo.admin.ch" };
+      if (o.type === "lk") return L.tileLayer.wms((window.__LVD_LKWMS || LKWMS) + (opt.lang === "fr" ? "fra" : "deu"), { layers: o.srv || "leitungskataster_v2_0", format: "image/png", transparent: true, maxZoom: 22, opacity: o.op, zIndex: 11, attribution: tt("km_lkAttr") });
       if (/cadastralwebmap/.test(String(o.srv || o.id || ""))) return viewWms(WMS, o.srv || o.id, { attr: "© geo.admin.ch", opacity: o.op, zIndex: 10, minZoom: PARZ_MINZ });   /* Parzellen nie als Kacheln (Versatz zwischen Kacheln) */
       return o.type === "wms" ? L.tileLayer.wms("https://wms.geo.admin.ch/", { layers: o.srv, format: "image/png", transparent: true, maxZoom: 22, opacity: o.op, zIndex: 10, attribution: "© geo.admin.ch" })
         : L.tileLayer(WMTS + o.srv + "/default/current/3857/{z}/{x}/{y}." + o.fmt, op);
@@ -8966,6 +8974,7 @@ var FOTO = (function () {
         li.innerHTML = '<span class="kmovn">' + esc(o.label) + '</span><label>' + esc(tt("km_opacity")) + ' <input type="range" min="10" max="100" step="10" value="' + Math.round(o.op * 100) + '" aria-label="' + esc(tt("km_opacity") + ": " + o.label) + '"></label><button type="button" class="btn ghost small del" data-ovdel="' + i + '" aria-label="' + esc(tt("km_catRemove") + ": " + o.label) + '">' + esc(tt("km_catRemove")) + "</button>";
         li.querySelector("input").addEventListener("input", function (e) { o.op = e.target.value / 100; saveOv(); drawOv(); });
         ul.appendChild(li);
+        if (o.type === "lk") { var nt = document.createElement("li"); nt.className = "kmnote kmlknote"; nt.textContent = tt("km_lkNote"); ul.appendChild(nt); }
       });
     }
     function resList() {
@@ -8992,6 +9001,11 @@ var FOTO = (function () {
         if (!n) return; var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.q = w; b.textContent = w + " (" + n + ")"; box.appendChild(b);
       });
       var gwr = catList.filter(function (c) { return c.id === "ch.bfs.gebaeude_wohnungs_register"; })[0] || catList.filter(function (c) { return /gebäudestatus|statut des bâtiments|stato dell.edificio|building status/i.test(c.label); })[0];
+      var lkc = catList.filter(function (c) { return c.id === LK_ID; })[0];
+      if (lkc) {   /* Direktwahl: Leitungskataster der Kantone (geodienste.ch) */
+        var lon = ov.some(function (o) { return o.id === LK_ID; }), lb = document.createElement("button"); lb.type = "button"; lb.className = "chip"; lb.dataset.ovq = LK_ID; lb.setAttribute("aria-pressed", lon ? "true" : "false");
+        lb.textContent = (lon ? "✓ " : "+ ") + lkc.label; lb.title = tt("km_chipLk"); box.insertBefore(lb, box.firstChild);
+      }
       if (gwr) {   /* Direktwahl: GWR – Gebäudestatus (ein Klick blendet die Ebene ein bzw. aus) */
         var on = ov.some(function (o) { return o.id === gwr.id; }), g = document.createElement("button"); g.type = "button"; g.className = "chip"; g.dataset.ovq = gwr.id; g.setAttribute("aria-pressed", on ? "true" : "false");
         g.textContent = (on ? "✓ " : "+ ") + gwr.label; g.title = tt("km_chipGwr"); box.insertBefore(g, box.firstChild);
@@ -9000,7 +9014,8 @@ var FOTO = (function () {
     }
     function openCat() {
       if (catList) { chips(); return resList(); } $("#kmCatMsg").textContent = tt("km_searching");
-      loadCatalog(opt.lang).then(function (l) { catList = l; chips(); resList(); }).catch(function () { $("#kmCatMsg").textContent = tt("km_catErr"); });
+      var lk = { id: LK_ID, label: tt("km_lkLab"), type: "lk", srv: "leitungskataster_v2_0", fmt: "png" };
+      loadCatalog(opt.lang).then(function (l) { catList = [lk].concat(l); chips(); resList(); }).catch(function () { catList = [lk]; chips(); resList(); $("#kmCatMsg").textContent = tt("km_catErr"); });
     }
     function geoUrl(embed) {
       var c = map.getCenter(), e = toLV95(c.lat, c.lng), res = 156543.03 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom()),

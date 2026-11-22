@@ -319,6 +319,9 @@
 
   /* Geokatalog: alle WMTS/WMS-Ebenen von geo.admin.ch (Konfiguration wird einmal geladen) */
   var catPromise = null, CATKEY = "lvd-km-ov";
+  /* Leitungskataster der Kantone (geodienste.ch, SIA 405 LKMap): einziger landesweiter Leitungsdienst; zeigt je Kanton Daten oder den Status
+     («frei erhältlich», «Freigabe erforderlich», «im Aufbau»). Nur Anzeige in der Karte, kein Export. CORS frei; Stand 22.11.2026 frei: AG (nur SBB), AI, GE (Abwasser), GL */
+  var LKWMS = "https://geodienste.ch/db/leitungskataster_v2_0_0/", LK_ID = "geodienste.leitungskataster";
   function loadCatalog(lang) {
     if (catPromise) return catPromise;
     catPromise = fetch("https://api3.geo.admin.ch/rest/services/api/MapServer/layersConfig?lang=" + (lang || "de")).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
@@ -1253,6 +1256,7 @@
     function saveOv() { try { localStorage.setItem(CATKEY, JSON.stringify(ov)); } catch (e) { } }
     function ovLayer(o) {
       var op = { maxZoom: 22, maxNativeZoom: 18, opacity: o.op, zIndex: 10, attribution: "© geo.admin.ch" };
+      if (o.type === "lk") return L.tileLayer.wms((window.__LVD_LKWMS || LKWMS) + (opt.lang === "fr" ? "fra" : "deu"), { layers: o.srv || "leitungskataster_v2_0", format: "image/png", transparent: true, maxZoom: 22, opacity: o.op, zIndex: 11, attribution: tt("km_lkAttr") });
       if (/cadastralwebmap/.test(String(o.srv || o.id || ""))) return viewWms(WMS, o.srv || o.id, { attr: "© geo.admin.ch", opacity: o.op, zIndex: 10, minZoom: PARZ_MINZ });   /* Parzellen nie als Kacheln (Versatz zwischen Kacheln) */
       return o.type === "wms" ? L.tileLayer.wms("https://wms.geo.admin.ch/", { layers: o.srv, format: "image/png", transparent: true, maxZoom: 22, opacity: o.op, zIndex: 10, attribution: "© geo.admin.ch" })
         : L.tileLayer(WMTS + o.srv + "/default/current/3857/{z}/{x}/{y}." + o.fmt, op);
@@ -1269,6 +1273,7 @@
         li.innerHTML = '<span class="kmovn">' + esc(o.label) + '</span><label>' + esc(tt("km_opacity")) + ' <input type="range" min="10" max="100" step="10" value="' + Math.round(o.op * 100) + '" aria-label="' + esc(tt("km_opacity") + ": " + o.label) + '"></label><button type="button" class="btn ghost small del" data-ovdel="' + i + '" aria-label="' + esc(tt("km_catRemove") + ": " + o.label) + '">' + esc(tt("km_catRemove")) + "</button>";
         li.querySelector("input").addEventListener("input", function (e) { o.op = e.target.value / 100; saveOv(); drawOv(); });
         ul.appendChild(li);
+        if (o.type === "lk") { var nt = document.createElement("li"); nt.className = "kmnote kmlknote"; nt.textContent = tt("km_lkNote"); ul.appendChild(nt); }
       });
     }
     function resList() {
@@ -1295,6 +1300,11 @@
         if (!n) return; var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.q = w; b.textContent = w + " (" + n + ")"; box.appendChild(b);
       });
       var gwr = catList.filter(function (c) { return c.id === "ch.bfs.gebaeude_wohnungs_register"; })[0] || catList.filter(function (c) { return /gebäudestatus|statut des bâtiments|stato dell.edificio|building status/i.test(c.label); })[0];
+      var lkc = catList.filter(function (c) { return c.id === LK_ID; })[0];
+      if (lkc) {   /* Direktwahl: Leitungskataster der Kantone (geodienste.ch) */
+        var lon = ov.some(function (o) { return o.id === LK_ID; }), lb = document.createElement("button"); lb.type = "button"; lb.className = "chip"; lb.dataset.ovq = LK_ID; lb.setAttribute("aria-pressed", lon ? "true" : "false");
+        lb.textContent = (lon ? "✓ " : "+ ") + lkc.label; lb.title = tt("km_chipLk"); box.insertBefore(lb, box.firstChild);
+      }
       if (gwr) {   /* Direktwahl: GWR – Gebäudestatus (ein Klick blendet die Ebene ein bzw. aus) */
         var on = ov.some(function (o) { return o.id === gwr.id; }), g = document.createElement("button"); g.type = "button"; g.className = "chip"; g.dataset.ovq = gwr.id; g.setAttribute("aria-pressed", on ? "true" : "false");
         g.textContent = (on ? "✓ " : "+ ") + gwr.label; g.title = tt("km_chipGwr"); box.insertBefore(g, box.firstChild);
@@ -1303,7 +1313,8 @@
     }
     function openCat() {
       if (catList) { chips(); return resList(); } $("#kmCatMsg").textContent = tt("km_searching");
-      loadCatalog(opt.lang).then(function (l) { catList = l; chips(); resList(); }).catch(function () { $("#kmCatMsg").textContent = tt("km_catErr"); });
+      var lk = { id: LK_ID, label: tt("km_lkLab"), type: "lk", srv: "leitungskataster_v2_0", fmt: "png" };
+      loadCatalog(opt.lang).then(function (l) { catList = [lk].concat(l); chips(); resList(); }).catch(function () { catList = [lk]; chips(); resList(); $("#kmCatMsg").textContent = tt("km_catErr"); });
     }
     function geoUrl(embed) {
       var c = map.getCenter(), e = toLV95(c.lat, c.lng), res = 156543.03 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom()),
