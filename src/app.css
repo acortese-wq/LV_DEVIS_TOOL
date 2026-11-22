@@ -732,6 +732,10 @@ tr.pst-ip .pst{background:#e7f0fb;border-color:#0a5aa8;color:#083f78}tr.pst-ip t
 .v3m .cesium-viewer,.v3m .cesium-viewer-cesiumWidgetContainer,.v3m .cesium-widget{height:100%}
 .v3s{margin:0;padding:4px 14px;font-size:.8rem;min-height:1.6em}
 .v3c{margin:0;padding:2px 14px 8px;font-size:.72rem;color:var(--mut,#4d6468)}
+.v3sh{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 8px;border:1px solid var(--line,#d6e0e1);border-radius:8px}
+.v3sh input[type=date]{font:inherit;padding:2px 4px}.v3sh input[type=range]{width:9em;accent-color:#0b6b72}.v3sh output{min-width:3.2em;font-variant-numeric:tabular-nums;font-weight:600}
+.v3sh input:disabled{cursor:not-allowed}
+.v3b{margin:0 14px 4px;padding:6px 10px;font-size:.82rem;border-left:3px solid #f2c200;background:var(--panel-2,#f4f7f7);color:var(--ink,#12292c);border-radius:4px}
 @media (max-width:860px),(pointer:coarse){[data-k=v3d]{display:none!important}}
 .rp-3d figure{margin:0}.rp-3d img{width:100%;height:auto;display:block;border:1px solid #bcc8ca}.rp-3d figcaption{font-size:.8em;color:#4d6468;margin-top:4px}
 @media print{.rp-3d{break-inside:avoid}}

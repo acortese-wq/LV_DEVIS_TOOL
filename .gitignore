@@ -7,3 +7,4 @@ dist/
 tools/node_modules/
 tests/node_modules/
 !docs/ux-runde/*.png
+!docs/3d/*.png

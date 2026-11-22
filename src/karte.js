@@ -1662,7 +1662,7 @@
     }
     function v3dOpen() {   /* 3D-Ansicht (swisstopo, nur Computer): Projekt in WGS84 an die 3D-Szene geben */
       if (plan || !window.V3D) return; var w = function (p) { return toWGS(p[0], p[1]); };
-      V3D.open({ tt: tt, data: { lines: M.lines.filter(function (l) { return l.pts.length > 1; }).map(function (l) { return l.pts.map(w); }), areas: M.areas.filter(function (f) { return f.pts.length > 2; }).map(function (f) { return f.pts.map(w); }),
+      V3D.open({ tt: tt, lang: (LY && LY.lang) || opt.lang || "de", data: { lines: M.lines.filter(function (l) { return l.pts.length > 1; }).map(function (l) { return l.pts.map(w); }), areas: M.areas.filter(function (f) { return f.pts.length > 2; }).map(function (f) { return f.pts.map(w); }),
         pts: M.pts.map(function (p, i) { return { p: w(p.pt), l: String(i + 1) }; }), wl: M.wl.map(function (q, i) { return { p: w(q.pt), l: "W" + (i + 1) }; }), sond: M.sond.map(function (q, i) { return { p: w(q.pt), l: "S" + (i + 1) }; }),
         pits: pitPolys().map(function (a) { return a.map(w); }) },
         onImage: function (u, m) { if (opt.on3d) opt.on3d(u, m); toast(dlg, tt("v3_imgDone")); }, onClose: function () { var b = $("[data-k=v3d]"); if (b) b.focus(); } });

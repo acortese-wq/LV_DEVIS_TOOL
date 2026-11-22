@@ -84,4 +84,6 @@ html.nc-dark .grcard{background:var(--paper,var(--paper))}
 html.nc-dark .v3dlg{border:1px solid var(--line,var(--rule));background:var(--card,var(--paper));color:var(--ink,var(--ink))}
 html.nc-dark .v3h{border-bottom:1px solid var(--line,var(--rule))}
 html.nc-dark .v3c{color:var(--mut,var(--ink-soft))}
+html.nc-dark .v3sh{border:1px solid var(--line,var(--rule))}
+html.nc-dark .v3b{background:var(--panel-2,var(--panel));color:var(--ink,var(--ink))}
 }
