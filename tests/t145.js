@@ -14,8 +14,9 @@ const STUB = () => {
     CustomDataSource: DS, sampleTerrainMostDetailed: () => Promise.resolve([{ height: 800 }]),
     ShadowMode: { DISABLED: 0, ENABLED: 1, CAST_ONLY: 2, RECEIVE_ONLY: 3 }, JulianDate: { fromDate: d => ({ iso: d.toISOString() }) },
     ScreenSpaceEventType: { LEFT_CLICK: 2 }, ScreenSpaceEventHandler: function () { this.setInputAction = (fn, ty) => { if (ty === 2) calls.click = fn; }; },
-    Cesium3DTileset: { fromUrl: u => { const t = { url: u, show: true, shadows: 1 }; calls.tilesets.push(t); return Promise.resolve(t); } },
-    Viewer: function (el) {
+    Cesium3DTileset: { fromUrl: (u, op) => { const t = { url: u, show: true, shadows: 1, sse: op && op.maximumScreenSpaceError }; calls.tilesets.push(t); return Promise.resolve(t); } },
+    Viewer: function (el, op) {
+      calls.opts = op || {};
       const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 700; el.appendChild(cv);
       this.scene = { globe: {}, canvas: cv, primitives: { add() { } }, requestRender() { }, pick: () => calls.picked };
       this.imageryLayers = { addImageryProvider() { } }; this.dataSources = { add() { } }; this.clock = { currentTime: null, shouldAnimate: true };
@@ -52,6 +53,8 @@ async function open3d(pg, terrain) {
   await pg.check('#v3Veg'); await pg.waitForTimeout(300);
   let ts = await pg.evaluate(() => window.__stub.tilesets.map(t => ({ u: t.url, s: t.shadows })));
   ok(ts.length === 1 && ts[0].u === 'https://3d.geo.admin.ch/ch.swisstopo.vegetation.3d/v1/tileset.json' && ts[0].s === 2, 'Bäume: swisstopo Vegetation 3D geladen, wirft nur Schatten (kein Eigenschatten)');
+  const perf = await pg.evaluate(() => ({ rm: window.__stub.opts.requestRenderMode, mt: window.__stub.opts.maximumRenderTimeChange, sse: window.__stub.tilesets[0].sse }));
+  ok(perf.rm === true && perf.mt === Infinity && perf.sse === 32, 'Leistung: Neuzeichnen nur bei Änderung (kein Dauerrechnen im Leerlauf), Bäume mit Detailstufe 32');
   // Schatten 21.12.2026 10:00 Schweizer Zeit
   await pg.check('#v3Sh'); await pg.fill('#v3Date', '2026-12-21'); await pg.evaluate(() => { const r = document.querySelector('#v3Time'); r.value = '10'; r.dispatchEvent(new Event('input', { bubbles: true })); }); await pg.waitForTimeout(200);
   const sh = await pg.evaluate(() => { const v = window.__V3D_VIEWER; return { on: v.shadows, ts: v.terrainShadows, t: v.clock.currentTime && v.clock.currentTime.iso, anim: v.clock.shouldAnimate, out: document.querySelector('#v3TimeO').textContent, dis: document.querySelector('#v3Date').disabled }; });

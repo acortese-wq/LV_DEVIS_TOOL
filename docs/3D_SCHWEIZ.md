@@ -23,6 +23,22 @@ Unverändert: Projektobjekte, Gelände, Luftbild, Gebäude, Höhenkorrektur, «A
 
 ![Echttest Chur: Bäume, Gebäude, Schatten 21.12. 10:00, Gebäudeinfo](3d/3d-schweiz-echttest.png)
 
+## Geschwindigkeit (gemessen 22.11.2026, echte Cesium + echte swisstopo-Dienste, Beispielprojekt Chur)
+
+Testbrowser ohne Grafikkarte (Software-Rendering): absolute Bildraten sind tiefer als auf einem echten Gerät, Vorher/Nachher ist vergleichbar.
+
+| Messpunkt | vorher | nachher | Massnahme |
+|---|---|---|---|
+| App-Start (lokal) | 0.25 s | 0.23 s | unverändert: 3D-Bibliothek wird erst beim Öffnen geladen (6.2 MB, danach im Browser-Cache) |
+| Gelände bereit | 1.1 s | 1.1 s | – |
+| Leerlauf (nichts bewegt) | dauernd 4–9 Bilder/s gerechnet | **0 Bilder/s** | `requestRenderMode`: nur bei Änderung neu zeichnen (Kamera, Nachladen, Schalter, Markierung) – schont Akku und Lüfter |
+| Drehen ohne Schatten | Median 277 ms/Bild | **22 ms/Bild** | dito (kein Wettbewerb mit Dauer-Rendering) |
+| Bäume nah (Baustelle) | 24 Anfr. / 11.8 MB | 24 Anfr. / 11.9 MB | gleich – in der Nähe nötig; Bäume sind standardmässig aus |
+| Bäume herausgezoomt | 114 Anfr. / 852 KB | **17 Anfr. / 276 KB** | Detailstufe 32 statt 16 (optisch kein Unterschied, Vergleichsbilder nah/fern geprüft) |
+| Gebäude | 39 Anfr. / 4.3 MB | gleich | – |
+| GWR-Abfrage beim Klick | – | 0.23–0.47 s | Gebäudedaten erscheinen sofort, EGID/Adresse danach |
+| Schatten im Leerlauf | – | 0 Bilder/s (nach Abschluss des Nachladens) | – |
+
 ## Abklärung 3D-Stadtplan Chur (nicht umgesetzt)
 
 - Technik: PlexMap-Viewer 9.0 (Geoplex GIS GmbH) auf CesiumJS. Ebenen u. a. 3D-Mesh 2026/2023/2020, DGM (quantized-mesh), 3D-Gebäude, Baumkataster, Schrägluftbilder 2023, Orthofotos bis 4 cm, Zonenplan. Keine Werkleitungen.

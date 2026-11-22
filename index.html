@@ -11574,6 +11574,7 @@ var FOTO = (function () {
   var TERRAIN = ["https://3d.geo.admin.ch/ch.swisstopo.terrain.3d/v1/", "https://3d.geo.admin.ch/1.0.0/ch.swisstopo.terrain.3d/default/20200520/4326/"];   /* aktueller Dienst (layer.json), danach älterer Pfad */
   var BUILDINGS = "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/tileset.json";
   var VEGETATION = "https://3d.geo.admin.ch/ch.swisstopo.vegetation.3d/v1/tileset.json";   /* Einzelbäume (i3dm), ganze Schweiz */
+  var VEG_SSE = 32;   /* Leistung: Bäume in der Ferne gröber (Vorgabe 16 lud im Echttest 11.9 MB) */
   var IMAGERY = "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function desktop() { try { return window.matchMedia("(min-width: 861px)").matches && !window.matchMedia("(pointer: coarse)").matches; } catch (e) { return true; } }
@@ -11618,8 +11619,10 @@ var FOTO = (function () {
     load(function () { if (gone) return; try { build(); } catch (e) { st(tt("v3_err") + " " + (e && e.message || "")); } }, function () { st(tt("v3_err")); });
     function build() {
       var C = window.Cesium; try { C.Ion.defaultAccessToken = ""; } catch (e) { }
-      viewer = new C.Viewer(d.querySelector("#v3Map"), { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, contextOptions: { webgl: { preserveDrawingBuffer: true } } });
-      var v = viewer; v.scene.globe.depthTestAgainstTerrain = true; v.scene.globe.baseColor = C.Color.fromCssColorString("#5b6b5e");
+      viewer = new C.Viewer(d.querySelector("#v3Map"), { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, contextOptions: { webgl: { preserveDrawingBuffer: true } },
+        requestRenderMode: true, maximumRenderTimeChange: Infinity });   /* Leistung: nur bei Änderung neu zeichnen (Kamera, Nachladen, Schalter) – im Leerlauf keine Rechenlast */
+      var v = viewer, rr = function () { try { v.scene.requestRender(); } catch (e) { } }; v.scene.globe.depthTestAgainstTerrain = true;
+      ["change", "input"].forEach(function (ty) { d.addEventListener(ty, function () { setTimeout(rr, 0); }); });   /* jede Einstellung zeichnet einmal neu */ v.scene.globe.baseColor = C.Color.fromCssColorString("#5b6b5e");
       v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({ url: IMAGERY, tilingScheme: new C.WebMercatorTilingScheme(), maximumLevel: 19, credit: "© swisstopo" }));
       var tp = null;
       var cand = window.__LVD_TERRAIN ? [window.__LVD_TERRAIN] : TERRAIN, tOk = false, noT = function () { if (gone) return; look(); st(tt("v3_noTerrain")); info(tt("v3_iNoT")); }, info = function (m) { var e = d.querySelector("#v3I"); if (e) e.textContent = m; };
@@ -11668,7 +11671,7 @@ var FOTO = (function () {
         if (!e.target.checked) { if (veg) veg.show = false; return; }
         if (!tOk) { st(tt("v3_vegNoT")); e.target.checked = false; return; }
         if (veg) { veg.show = true; return; }
-        st(tt("v3_loading")); C.Cesium3DTileset.fromUrl(window.__LVD_VEGETATION || VEGETATION).then(function (t) { if (gone) return; veg = t; castOnly(t); v.scene.primitives.add(t); st(""); }).catch(function () { st(tt("v3_noVeg")); e.target.checked = false; });
+        st(tt("v3_loading")); C.Cesium3DTileset.fromUrl(window.__LVD_VEGETATION || VEGETATION, { maximumScreenSpaceError: window.__LVD_VEG_SSE || VEG_SSE }).then(function (t) { if (gone) return; veg = t; castOnly(t); v.scene.primitives.add(t); st(""); }).catch(function () { st(tt("v3_noVeg")); e.target.checked = false; });
       });
       /* Schattenwurf: Sonnenstand nach Datum und Uhrzeit (Schweizer Zeit); Gebäude, Bäume und Gelände werfen Schatten */
       var shSet = function () {
@@ -11689,7 +11692,7 @@ var FOTO = (function () {
          EGID und Adresse kommen aus dem eidg. Gebäude- und Wohnungsregister (GWR, BFS) über api3.geo.admin.ch (Gebäudestandort, keine Projektdaten). */
       var selF = null, selC = null, bInfo = d.querySelector("#v3B"), seq = 0;
       var prop = function (f, k) { try { var x = f.getProperty(k); return typeof x === "string" ? (x.trim() || null) : x; } catch (e) { return null; } };
-      var unpick = function () { if (selF) { try { selF.color = selC; } catch (e) { } } selF = null; seq++; bInfo.hidden = true; bInfo.textContent = ""; };
+      var unpick = function () { if (selF) { try { selF.color = selC; } catch (e) { } rr(); } selF = null; seq++; bInfo.hidden = true; bInfo.textContent = ""; };
       var show = function (a) { bInfo.textContent = a.filter(Boolean).join(" · "); bInfo.hidden = false; };
       if (C.ScreenSpaceEventHandler && C.ScreenSpaceEventType) {
         var hnd = new C.ScreenSpaceEventHandler(v.scene.canvas);
@@ -11697,7 +11700,7 @@ var FOTO = (function () {
           var f = null; try { f = v.scene.pick(ev.position); } catch (e) { }
           unpick();
           if (!f || typeof f.getProperty !== "function" || !bld || !bld.show || (f.tileset && f.tileset !== bld)) return;
-          selF = f; try { selC = f.color; f.color = C.Color.fromCssColorString("#f2c200"); } catch (e) { }
+          selF = f; try { selC = f.color; f.color = C.Color.fromCssColorString("#f2c200"); } catch (e) { } rr();
           var oa = prop(f, "OBJEKTART"), nm = prop(f, "NAME_KOMPLETT"), h = parseFloat(prop(f, "Height")), yr = prop(f, "REVISION_JAHR") || prop(f, "ERSTELLUNG_JAHR"), la = parseFloat(prop(f, "Latitude")), lo = parseFloat(prop(f, "Longitude"));
           var base = [tt("v3_bInfo") + (oa ? ": " + oa : ""), nm, isFinite(h) && h > 0 ? tt("v3_bH") + " " + h.toFixed(1) + " m" : null, yr ? tt("v3_bYear") + " " + yr : null];
           o.picked = { objektart: oa, name: nm, h: isFinite(h) ? Math.round(h * 10) / 10 : null, lat: la, lon: lo, egid: null, adr: null };
