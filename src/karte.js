@@ -1788,6 +1788,16 @@
           b.addEventListener("click", function () { stMoved = true; map.setView([h.lat, h.lon], Math.max(17, h.z || 18)); ul.innerHTML = ""; if (after) after(h); $("#kmMap").focus(); }); li.appendChild(b); ul.appendChild(li); });
       })["catch"](function () { ul.innerHTML = '<li class="kmnote err">' + esc(tt("km_searchErr")) + "</li>"; });
     }
+    /* Ort aus den Projektangaben suchen (Gemeinde oder Adresse): leeres Projekt → Karte springt hin; mit Objekten nur Angebot «Anzeigen» */
+    function ortGo(q) {
+      q = String(q || "").trim(); if (q.length < 2) return;
+      geoHits(q, 1).then(function (h) {
+        var x = h[0]; if (!x) { toast(dlg, "⚠ " + tt("km_ortNone").replace("{q}", q)); return; }
+        var z = /\d/.test(q) ? 18 : 16, go = function () { stMoved = true; map.setView([x.lat, x.lon], z); };
+        if (mEmpty()) { go(); toast(dlg, tt("km_ortGo").replace("{l}", x.label)); }
+        else toast(dlg, tt("km_ortHas").replace("{l}", x.label), tt("km_ortShow"), go);
+      })["catch"](function () { toast(dlg, "⚠ " + tt("km_searchErr")); });
+    }
     function startView() {   /* leeres Projekt: Ort aus den Projektangaben, sonst zuletzt benutzter Ausschnitt (UI-Einstellung lvd-km-view, nicht im Projekt) */
       try { var lv = JSON.parse(localStorage.getItem("lvd-km-view") || "null"); if (lv && isFinite(lv.lat) && isFinite(lv.lng) && lv.z >= 9) map.setView([lv.lat, lv.lng], lv.z, { animate: false }); } catch (e) { }
       var ort = String(opt.ort || "").trim(); if (ort) geoHits(ort, 1).then(function (h) { if (h[0] && !stMoved && mEmpty()) map.setView([h[0].lat, h[0].lon], 16, { animate: false }); })["catch"](function () { });
@@ -3421,6 +3431,7 @@
       var body = dr.querySelector(".lydr-b"); [].slice.call(kb.children).forEach(function (n) { if (n.classList.contains("kopfzeile")) body.appendChild(n); });
       dlg.appendChild(dr); dr._from = from || null;
       dr.addEventListener("input", lyProjSync); dr.addEventListener("change", lyProjSync);
+      dr.addEventListener("change", function (e) { if (e.target && e.target.id === "p_ort") ortGo(e.target.value); });   /* Ort geändert → Karte dorthin (Fehler 25.11.2026: Ort wurde nur beim Öffnen der Karte gesucht) */
       dr.addEventListener("click", function (e) { if (e.target.closest("[data-lyprojx]")) lyProjClose(); });
       dr.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); lyProjClose(); } });
       var nb = dlg.querySelector('.lynav [data-ly=proj]'); if (nb) nb.setAttribute("aria-expanded", "true");
