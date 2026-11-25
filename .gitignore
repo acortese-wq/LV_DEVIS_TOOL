@@ -8,3 +8,4 @@ tools/node_modules/
 tests/node_modules/
 !docs/ux-runde/*.png
 !docs/3d/*.png
+!docs/ux-runde2/*.png
