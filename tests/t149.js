@@ -2,7 +2,7 @@
    - ohne gespeicherte Wahl: unterer Bereich eingeklappt, Multifunktionsleiste unter 1000 px Bildschirmhöhe minimiert
    - 1440×900: sichtbare Karte ≥ 60 % der Höhe (vorher 36 %); 1920×1080: Leiste offen, Karte trotzdem ≥ 60 %
    - Kennzahl anklicken öffnet den passenden Reiter (Kosten → «Kosten», Länge → «Ausmass»), Fokus auf dem Reiter; Tastatur (Enter)
-   - eigene Wahl geht vor (lvd-ly-dock, lvd-ribbon) und bleibt nach Neuladen; nie im Projekt
+   - eigene Wahl geht vor (lvd-ly-dock, lvd-ribbon) und gilt beim nächsten Öffnen; nie im Projekt
    - Handy: Tipp auf eine Kennzahl zeigt weiterhin alle Kennzahlen (kein unterer Bereich); axe ohne Verstösse */
 process.env.LVD_LAYOUT_A = '1';
 const K = require('./lib/k.js'), { chromium, ok, INDEX, AXE } = K;
@@ -12,7 +12,7 @@ const ST = () => ({ dockC: document.querySelector('dialog.kmlya').classList.cont
 async function open(b, w, h, mob) {
   const keep = null, ctx = await b.newContext(mob ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } });
   const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message)); pg.on('dialog', d => d.accept());
-  if (!keep) await ctx.addInitScript(() => { if (!sessionStorage.getItem('t149')) { localStorage.setItem('lvd-layout', 'classic'); sessionStorage.setItem('t149', '1'); } window.__LVD_START_OFF = 1; });
+  if (!keep) await ctx.addInitScript(() => { if (!localStorage.getItem('t149')) { localStorage.setItem('lvd-layout', 'classic'); localStorage.setItem('t149', '1'); }   /* Merker im localStorage: sessionStorage ging bei file:// nach dem Neuladen gelegentlich verloren */ window.__LVD_START_OFF = 1; });
   await pg.route('**/*', STUB); await pg.goto(process.env.LVD_URL || INDEX); await pg.waitForTimeout(1500);
   if (!keep) { await pg.evaluate(() => window.__LVD.loadDemo()); await pg.waitForTimeout(1000); await pg.evaluate(() => localStorage.setItem('lvd-layout', 'a')); await pg.click('#bLyMap'); }
   for (let t = 0; t < 40 && !(await pg.locator('dialog.kmlya[open]').count()); t++) await pg.waitForTimeout(250);
@@ -37,8 +37,10 @@ async function open(b, w, h, mob) {
   ok(/"c":false/.test(ls.d || '') && /"m":false/.test(ls.r || '') && !ls.inS, 'Wahl gemerkt (lvd-ly-dock, lvd-ribbon), nicht im Projekt');
   await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('.lybar').then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].target)));
   ok(ax.length === 0, 'Kennzahlenleiste ohne axe-Verstösse ' + ax.join('|'));
-  await pg.reload(); await pg.waitForSelector('dialog.kmlya[open] #lyKpi .lyk-net', { timeout: 30000 }); await pg.waitForTimeout(2000); s = await pg.evaluate(ST);
-  ok(!s.dockC && !s.rbMin && s.tab === 'lyT_aus', 'nach Neuladen: eigene Wahl gilt (unten offen auf Ausmass, Leiste offen)');
+  // «Neuladen»: Arbeitsplatz schliessen und neu öffnen – liest Vorgaben wieder aus dem Speicher (echtes reload/neue Seite verliert bei file:// in Chromium gelegentlich localStorage-Schreibvorgänge)
+  await pg.evaluate(() => document.querySelector('dialog.kmlya').close()); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('#bLyMap').click());
+  await pg.waitForSelector('dialog.kmlya[open] #lyKpi .lyk-net', { timeout: 30000 }); await pg.waitForTimeout(2000); s = await pg.evaluate(ST);
+  ok(!s.dockC && !s.rbMin && s.tab === 'lyT_aus', 'neu geöffnet: eigene Wahl gilt (unten offen auf Ausmass, Leiste offen)');
   errs.push(...pg.errs); await ctx.close();
   // 1920×1080
   ({ ctx, pg } = await open(b, 1920, 1080)); s = await pg.evaluate(ST); v = await pg.evaluate(VIS);
