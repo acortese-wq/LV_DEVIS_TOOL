@@ -626,6 +626,7 @@ body.report-print #reportDoc{display:block!important;padding:0;font-size:9pt;col
 .lyst-ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}.lyst-amber{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}.lyst-stop{color:var(--signal);background:var(--signal-bg);border-color:var(--signal)}
 .lykpi{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-left:auto;padding-left:14px;border-left:1px solid var(--rule)}
 .lyc.lymain b{color:var(--navy);font-size:15px}
+button.lyc{font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:4px;margin:0;padding:0;cursor:pointer;align-items:flex-start}button.lyc:hover{background:rgba(11,107,114,.1);box-shadow:0 0 0 4px rgba(11,107,114,.1)}button.lyc:focus-visible{outline:2px solid var(--navy);outline-offset:3px}   /* UX-Runde 2 P2: Kennzahl öffnet Reiter */
 .lyoffb{font-size:12px;font-weight:700;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:10px;padding:2px 8px}
 .lylay{display:flex;flex-direction:column;justify-content:center}.lylay select{min-height:32px;font-size:13px}
 .lyask{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--amber-line);background:var(--amber-bg);border-radius:8px}.lyask[hidden]{display:none}.lyask p{margin:0;font-size:13.5px}

@@ -681,6 +681,7 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     ph_span: ["CHF {a} bis {b} netto", "CHF {a} à {b} net", "CHF {a} – {b} netto", "CHF {a} to {b} net"],
     ly_kGen: ["Genauigkeit", "Précision", "Precisione", "Accuracy"],
     ly_kAll: ["Alle Kennzahlen zeigen", "Afficher tous les indicateurs", "Mostrare tutti gli indicatori", "Show all key figures"],
+    ly_kOpen: ["Details im Reiter «{t}» unten anzeigen", "Afficher le détail dans l’onglet «{t}» en bas", "Mostrare i dettagli nella scheda «{t}» in basso", "Show details in the “{t}” tab below"],
     ly_cmdS: ["Befehle suchen", "Chercher une commande", "Cercare comandi", "Search commands"],
     ws_fx_pt: ["Neue Punkte rasten auf Schächten und Linienpunkten ein.", "Les nouveaux points s'accrochent aux chambres et aux sommets.", "I nuovi punti si agganciano a pozzetti e vertici.", "New points snap to manholes and line vertices."],
     ws_fx_ln: ["Rastet auf bestehenden Linien ein, z. B. für einen Abzweig.", "S'accroche aux lignes existantes, p. ex. pour une dérivation.", "Si aggancia alle linee esistenti, p. es. per una derivazione.", "Snaps onto existing lines, e.g. for a branch."],

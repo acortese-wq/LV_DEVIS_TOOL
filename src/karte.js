@@ -674,7 +674,7 @@
     try { var sb = localStorage.getItem("lvd-km-base"); if (sb && ["farbe", "grau", "luft", "luftstr", "kataster", "leer", "av"].indexOf(sb) >= 0) base = sb; } catch (e) { }
     var provOf = function (b) { return PROV.geoadmin.some(function (o) { return o[0] === b; }) ? "geoadmin" : "swisstopo"; };
     M.sond = M.sond || []; M.notes = M.notes || []; M.areas = M.areas || []; M.wl = M.wl || []; M.geb = M.geb || [];
-    var LY = plan ? null : (opt.layoutA || null), lyEdited = false, lyTarget = null, lyD = { t: "kost", c: false };   /* Layout A «Planungsfokus» (Startbildschirm) */
+    var LY = plan ? null : (opt.layoutA || null), lyEdited = false, lyTarget = null, lyD = { t: "kost", c: window.__LVD_DOCK_DEFAULT !== "open" };   /* Layout A «Planungsfokus» (Startbildschirm); UX-Runde 2 P2: unterer Bereich startet eingeklappt (Karte hat Vorrang), Kennzahl oder Reiter öffnet ihn, eigene Wahl gemerkt (lvd-ly-dock) */
     if (LY) { var sbSet = false; try { sbSet = !!localStorage.getItem("lvd-km-base"); } catch (e) { } if (!sbSet) base = "kataster"; }   /* Planungsfokus startet mit dem Parzellenplan (V119); eigene Wahl geht vor */
     if (LY) try { var ld0 = JSON.parse(localStorage.getItem("lvd-ly-dock") || "null"); if (ld0 && typeof ld0 === "object") { if (["prof", "aus", "kost", "pos", "offen", "warn"].indexOf(ld0.t) >= 0) lyD.t = ld0.t; lyD.c = !!ld0.c; } } catch (e) { }
     /* Schmale Bildschirme (861–1100 px): unterer Bereich startet eingeklappt, damit die Karte Platz hat; eigene Wahl dort gemerkt (lvd-ly-dockn), breite Bildschirme unverändert */
@@ -955,7 +955,7 @@
           var tog = function () { var o = !kp.classList.contains("all"); kp.classList.toggle("all", o); ka.setAttribute("aria-expanded", o ? "true" : "false"); ka.firstChild.textContent = o ? "▴" : "▾"; };
           ka.addEventListener("click", tog);
           if (opt.start) { var ldb = E("button", "btn ghost small", esc(tt("btnLoad"))); ldb.type = "button"; ldb.hidden = true; ldb.setAttribute("data-k", "ldjson"); var ldi = document.createElement("input"); ldi.type = "file"; ldi.accept = ".json,application/json"; ldi.hidden = true; ldi.tabIndex = -1; ldi.setAttribute("aria-hidden", "true");   /* UX-Runde P8: «Laden (JSON)» in der Ausgabe von Layout A */
-            dlg.appendChild(ldb); dlg.appendChild(ldi); ldb.addEventListener("click", function () { ldi.value = ""; ldi.click(); }); ldi.addEventListener("change", function () { var f = ldi.files && ldi.files[0]; if (f) { close(); opt.start.load(f); } }); } kp.addEventListener("click", function (e) { if (e.target.closest("button")) return; if (window.matchMedia && window.matchMedia("(max-width:860px)").matches) tog(); });
+            dlg.appendChild(ldb); dlg.appendChild(ldi); ldb.addEventListener("click", function () { ldi.value = ""; ldi.click(); }); ldi.addEventListener("change", function () { var f = ldi.files && ldi.files[0]; if (f) { close(); opt.start.load(f); } }); } kp.addEventListener("click", function (e) { if (e.target.closest("button:not(.lyc)")) return; if (window.matchMedia && window.matchMedia("(max-width:860px)").matches) tog(); });
         })();
         bar.querySelector("#lyProj").textContent = bar.querySelector("#lyProj").title = LY.proj || tt("ly_noProj"); bar.querySelector("#lyOrt").textContent = LY.ort || "–";
         var DT = [["prof", "ly_tProf"], ["aus", "ly_tAus"], ["kost", "ly_tKost"], ["pos", "ly_tPos"], ["offen", "ly_tOffen"], ["warn", "ly_tWarn"]], dock = E("section", "lydock"); dock.setAttribute("aria-label", tt("ly_dock"));
@@ -991,7 +991,7 @@
             ["view", [["rb_pMap", [".lybtn", ".lysbtn"]], ["rb_pShow", ["[data-k=lbl]", "[data-k=band]", "[data-k=pit]", "[data-k=bend]", "[data-k=v3d]"]], ["rb_pWin", [".nc-theme", ".lycmdk-b", "[data-hpk]"]]]]
           ];
           var rb = E("section", "lyrb"); rb.setAttribute("aria-label", tt("rb_label"));
-          var cur = "start", min = window.__LVD_RIBBON_DEFAULT === "min", minE = dlg.classList.contains("nc-m-e");   /* UX-Runde P3: im Modus «Einfach» minimiert */ try { var sv = JSON.parse(localStorage.getItem("lvd-ribbon") || "null"); if (sv && typeof sv === "object") { if (TABS.some(function (t) { return t[0] === sv.t; })) cur = sv.t; min = !!sv.m; } } catch (e) { } if (minE) min = true;
+          var cur = "start", min = window.__LVD_RIBBON_DEFAULT === "min" || (window.__LVD_RIBBON_DEFAULT !== "max" && window.innerHeight < 1000), minE = dlg.classList.contains("nc-m-e");   /* UX-Runde P3: im Modus «Einfach» minimiert; UX-Runde 2 P2: Bildschirm unter 1000 px Höhe → minimiert, eigene Wahl geht vor */ try { var sv = JSON.parse(localStorage.getItem("lvd-ribbon") || "null"); if (sv && typeof sv === "object") { if (TABS.some(function (t) { return t[0] === sv.t; })) cur = sv.t; min = !!sv.m; } } catch (e) { } if (minE) min = true;
           var tgt = function (s) { return dlg.querySelector(s) || (/^#b/.test(s) ? document.querySelector(".resbar " + s) : null); };   /* Ausgabe: Knöpfe der Seite (Drucken, Exportieren, Datei) */
           var labOf = function (b) { var a = b.getAttribute("aria-label"); if (a && !/[›_]/.test(a)) return a.replace(/\s*\(Strg\+K\)$/, ""); var t = ""; b.childNodes.forEach(function (n) { if (n.nodeType === 3) t += n.textContent; else if (n.nodeType === 1 && !n.hasAttribute("aria-hidden") && n.tagName !== "KBD" && n.tagName !== "svg") t += n.textContent; }); return t.replace(/\s*\(\d+\)\s*$/, "").replace(/\s+/g, " ").trim() || b.title || ""; };
           var build = function () {
@@ -3387,9 +3387,9 @@
     function lyRender(v) {
       var k = $("#lyKpi"); if (!k) return; var ly = v && typeof v === "object" ? v.ly : null, f0 = function (x) { return Math.round(x).toLocaleString("de-CH"); };
       var len = M.lines.filter(function (l) { return l.pts.length > 1; }).reduce(function (a, l) { return a + effLen(l.pts); }, 0);
-      var kc = function (lab, val, cls, sh) { return '<div class="lyc' + (cls ? " " + cls : "") + '"><span class="lyk">' + (sh ? '<span class="lyk-l">' + esc(lab) + '</span><span class="lyk-s" aria-hidden="true">' + esc(sh) + "</span>" : esc(lab)) + "</span><b>" + val + "</b></div>"; };
-      k.innerHTML = kc(tt("ly_kLen"), esc(fmt(len)) + " m", "lyk-len") + kc(tt("ly_kAus"), ly ? esc(fmt(ly.V)) + " m³" : "–", "lyk-aus") + kc(tt("ly_kSch"), String(M.pts.filter(function (x) { return x.mode !== "abz"; }).length), "lyk-sch") +
-        kc(tt("ly_kNet"), (v && v.n != null ? "CHF " + f0(v.n) : "–") + lyFlashTxt(), "lymain lyk-net", tt("ly_kNetS")) + kc(tt("ly_kBru"), v && v.b != null ? "CHF " + f0(v.b) : "–", "lyk-bru") +
+      var kc = function (lab, val, cls, sh, dt) { var tg = dt ? "button" : "div"; return "<" + tg + (dt ? ' type="button" data-lykd="' + dt + '" title="' + esc(tt("ly_kOpen").replace("{t}", tt(dt === "kost" ? "ly_tKost" : "ly_tAus"))) + '"' : "") + ' class="lyc' + (cls ? " " + cls : "") + '"><span class="lyk">' + (sh ? '<span class="lyk-l">' + esc(lab) + '</span><span class="lyk-s" aria-hidden="true">' + esc(sh) + "</span>" : esc(lab)) + "</span><b>" + val + "</b></" + tg + ">"; };   /* UX-Runde 2 P2: Kennzahl öffnet den passenden Reiter unten */
+      k.innerHTML = kc(tt("ly_kLen"), esc(fmt(len)) + " m", "lyk-len", null, "aus") + kc(tt("ly_kAus"), ly ? esc(fmt(ly.V)) + " m³" : "–", "lyk-aus", null, "aus") + kc(tt("ly_kSch"), String(M.pts.filter(function (x) { return x.mode !== "abz"; }).length), "lyk-sch", null, "aus") +
+        kc(tt("ly_kNet"), (v && v.n != null ? "CHF " + f0(v.n) : "–") + lyFlashTxt(), "lymain lyk-net", tt("ly_kNetS"), "kost") + kc(tt("ly_kBru"), v && v.b != null ? "CHF " + f0(v.b) : "–", "lyk-bru", null, "kost") +
         (v && v.ph && v.ph.g > 0 ? '<div class="lyc lyx lyk-gen" title="' + esc(v.phSpan || "") + '"><span class="lyk">' + esc(tt("ly_kGen")) + "</span><b>± " + v.ph.g + " %</b></div>" : "") +   /* UX-Runde P9 */
         (v && v.st != null ? kc(tt("ly_kRab"), esc(tt("ly_kRabV").replace("{s}", v.st).replace("{p}", v.pct)), "lyx") : "") + (v && v.hon > 0 ? kc(tt("ly_kHon"), "CHF " + f0(v.hon), "lyx") : "") + (ly && ly.nWarn ? '<button type="button" class="lywarnb" data-lywarn>⚑ ' + esc(tt(ly.nWarn === 1 ? "ly_kWarn1" : "ly_kWarn").replace("{n}", ly.nWarn)) + "</button>" : "") + (v && v.o ? '<span class="lyoffb">⚠ ' + esc(tt("km_costOff").replace("{n}", v.o)) + "</span>" : "");
       lyBase(); var st = $("#lySt"); if (st) { var sk = ly ? ly.st : "empty"; st.className = "lyst lyst-" + sk; st.textContent = tt("ly_st_" + sk) + (sk === "stop" && ly && ly.nInc ? " (" + ly.nInc + ")" : ""); }
@@ -3465,6 +3465,7 @@
       var fr = dr._from; dr.remove(); var nb = dlg.querySelector('.lynav [data-ly=proj]'); if (nb) nb.setAttribute("aria-expanded", "false"); if (fr && fr.focus && document.body.contains(fr)) fr.focus();
     }
     function lyClick(b) {
+      if (b.hasAttribute("data-lykd")) { if (window.matchMedia && window.matchMedia("(max-width:860px)").matches) return; lyD.t = b.getAttribute("data-lykd"); lyD.c = false; lyDock(); var tk = dlg.querySelector("#lyT_" + lyD.t); if (tk) tk.focus(); return; }   /* UX-Runde 2 P2; Handy: Tipp zeigt alle Kennzahlen (unten) */
       if (b.hasAttribute("data-lywarn")) { lyD.t = "warn"; lyD.c = false; lyDock(); var tw = dlg.querySelector("#lyT_warn"); if (tw) tw.focus(); return; }
       if (b.hasAttribute("data-ly")) { var lv0 = b.getAttribute("data-ly"); if (lv0 === "proj" && document.getElementById("kopfbox")) return lyProj(b); if (lv0 === "map") { lyProjClose(); return; } return lyGo(lv0); }   /* UX-Runde P5: Projekt als Seitenpanel, ohne Layoutwechsel */
       if (b.hasAttribute("data-lylang")) {   /* Sprache wechseln: Karte in der neuen Sprache neu aufbauen, Zeichnung (auch nicht übernommene Änderungen) und Ausschnitt bleiben */
@@ -3616,7 +3617,7 @@
     dlg.addEventListener("change", function (e) { var ha = e.target.closest("[data-hz=auto]"); if (ha) { HZAUTO = ha.checked; try { localStorage.setItem("lvd-km-hzauto", HZAUTO ? "1" : "0"); } catch (x) { } if (HZAUTO) { hzSkip = {}; hzSeed(); } return; } var hm = e.target.closest("[data-hz=mode]"); if (hm) { SLOPE = hm.checked; try { localStorage.setItem("lvd-km-slope", SLOPE ? "1" : "0"); } catch (x) { } refresh(); return; } var t = e.target.closest("[data-rc]"); if (!t) return; RC[t.dataset.rc] = t.value; try { localStorage.setItem("lvd-km-rc", JSON.stringify(RC)); } catch (x) { } sugs = []; sugDraw(); sugRender(); rcRender(); });
     dlg.addEventListener("click", function (e) {
       var pb = e.target.closest("[data-prov]");
-      if (LY) { var lyb = e.target.closest("[data-ly],[data-lya],[data-dt],[data-dcol],[data-lyb],[data-lylang],[data-lywarn]"); if (lyb) { lyClick(lyb); return; } }
+      if (LY) { var lyb = e.target.closest("[data-ly],[data-lya],[data-dt],[data-dcol],[data-lyb],[data-lylang],[data-lywarn],[data-lykd]"); if (lyb) { lyClick(lyb); return; } }
       if (pb) { var nb = PROV[pb.dataset.prov][0][0]; if (provOf(base) !== pb.dataset.prov) { base = nb; fillBase(); try { localStorage.setItem("lvd-km-base", nb); } catch (x) { } setBase(nb); } return; }
       var ob = e.target.closest("[data-ov]");
       if (ob && ovl !== undefined) {
