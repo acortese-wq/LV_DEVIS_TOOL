@@ -438,7 +438,8 @@ h3{letter-spacing:-.008em;line-height:1.25}
 .kmdlg .kmst-x:hover{background:var(--panel-2,#eef1f2)}
 .kmdlg .kmst-s label,.kmdlg .kmst-l{display:block;font-weight:700;font-size:13.5px;margin:0 0 4px}
 .kmdlg .kmst-sr{display:flex;gap:6px}.kmdlg .kmst-sr input{flex:1 1 auto;min-width:0;font-size:15px;padding:8px 10px}
-.kmdlg .kmstart .kmhits{list-style:none;margin:4px 0 0;padding:0;max-height:160px;overflow:auto}
+.kmdlg .kmstart .kmst-s{position:relative}   /* Treffer als Liste direkt unter dem Suchfeld (wie die Kartensuche), über den Karten – nicht am Ende der Startkarte */
+.kmdlg .kmstart .kmhits{position:absolute;left:0;right:0;top:100%;z-index:5;list-style:none;margin:2px 0 0;padding:4px;max-height:min(240px,45vh);overflow:auto;background:var(--paper,#fff);border:1px solid var(--rule-strong,#8fa1ac);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.kmdlg .kmstart .kmhits:empty{display:none}
 .kmdlg .kmstart .kmhits .kmhit{display:block;width:100%;text-align:left}
 .kmdlg .kmst-l{margin-top:14px}
 .kmdlg .kmst-v{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}

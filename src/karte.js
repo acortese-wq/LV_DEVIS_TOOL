@@ -1840,6 +1840,8 @@
       mp.parentNode.appendChild(c); L.DomEvent.disableClickPropagation(c); L.DomEvent.disableScrollPropagation(c); stPos(); setTimeout(stPos, 120); setTimeout(stPos, 600); window.addEventListener("resize", stPos);
       var fi = c.querySelector("input[type=file]");
       c.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); var q = c.querySelector("#kmStQ").value.trim(); if (q) geoList(c.querySelector("#kmStHits"), q); });
+      c.querySelector("#kmStQ").addEventListener("keydown", function (e) { var ul = c.querySelector("#kmStHits"); if (e.key === "Escape" && ul.children.length) { e.preventDefault(); e.stopPropagation(); ul.innerHTML = ""; } else if (e.key === "ArrowDown") { var f = ul.querySelector(".kmhit"); if (f) { e.preventDefault(); f.focus(); } } });   /* Esc schliesst zuerst nur die Trefferliste; ↓ springt in die Liste */
+      c.querySelector("#kmStHits").addEventListener("keydown", function (e) { var hs = [].slice.call(this.querySelectorAll(".kmhit")), i = hs.indexOf(document.activeElement); if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); var n = i + (e.key === "ArrowDown" ? 1 : -1); if (n < 0) c.querySelector("#kmStQ").focus(); else if (hs[n]) hs[n].focus(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); this.innerHTML = ""; c.querySelector("#kmStQ").focus(); } });
       c.addEventListener("click", function (e) { var b = e.target.closest("[data-st]"); if (!b) return; var k = b.getAttribute("data-st");
         if (k === "x") stHide(true);
         else if (k === "demo") { close(); opt.start.demo(); }
