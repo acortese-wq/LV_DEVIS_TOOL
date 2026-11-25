@@ -16,7 +16,7 @@ async function open(b, w, h, mob) {
   await pg.route('**/*', STUB); await pg.goto(process.env.LVD_URL || INDEX); await pg.waitForTimeout(1500);
   if (!keep) { await pg.evaluate(() => window.__LVD.loadDemo()); await pg.waitForTimeout(1000); await pg.evaluate(() => localStorage.setItem('lvd-layout', 'a')); await pg.click('#bLyMap'); }
   for (let t = 0; t < 40 && !(await pg.locator('dialog.kmlya[open]').count()); t++) await pg.waitForTimeout(250);
-  await pg.waitForTimeout(2000); return { ctx, pg };
+  await pg.waitForSelector('dialog.kmlya[open] #lyKpi .lyk-net', { timeout: 30000 }); await pg.waitForTimeout(2000); return { ctx, pg };
 }
 (async () => {
   const b = await chromium.launch(), errs = [];
@@ -37,7 +37,7 @@ async function open(b, w, h, mob) {
   ok(/"c":false/.test(ls.d || '') && /"m":false/.test(ls.r || '') && !ls.inS, 'Wahl gemerkt (lvd-ly-dock, lvd-ribbon), nicht im Projekt');
   await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('.lybar').then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].target)));
   ok(ax.length === 0, 'Kennzahlenleiste ohne axe-Verstösse ' + ax.join('|'));
-  await pg.reload(); for (let t = 0; t < 40 && !(await pg.locator('dialog.kmlya[open]').count()); t++) await pg.waitForTimeout(250); await pg.waitForTimeout(2000); s = await pg.evaluate(ST);
+  await pg.reload(); await pg.waitForSelector('dialog.kmlya[open] #lyKpi .lyk-net', { timeout: 30000 }); await pg.waitForTimeout(2000); s = await pg.evaluate(ST);
   ok(!s.dockC && !s.rbMin && s.tab === 'lyT_aus', 'nach Neuladen: eigene Wahl gilt (unten offen auf Ausmass, Leiste offen)');
   errs.push(...pg.errs); await ctx.close();
   // 1920×1080

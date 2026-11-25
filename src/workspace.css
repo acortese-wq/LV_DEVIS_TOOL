@@ -99,8 +99,6 @@
 @media (max-width:1360px){.kmdlg.kmlya .lylang .btn{padding:4px 7px}.kmdlg.kmlya .lynav .btn{padding:4px 8px}}
 .kmdlg.kmlya .kmbottom .kmfang{order:1}.kmdlg.kmlya .kmbottom .kmstat{order:2}.kmdlg.kmlya .lycmd{order:3}.kmdlg.kmlya .kmbottom .lyview{order:4}.kmdlg.kmlya .lycred{order:5}
 .kmdlg.kmlya .lykpi .lyx b{font-size:13px}
-.kmdlg.kmlya .lywarnb{border:1px solid var(--rule-strong);background:transparent;color:var(--amber);border-radius:999px;padding:2px 10px;font:600 12px var(--nc-font);cursor:pointer;white-space:nowrap}
-.kmdlg.kmlya .lywarnb:hover{background:var(--panel)}
 @media (min-width:861px){
   .kmdlg.kmlya .lybar{flex-wrap:nowrap;gap:6px 14px;padding:4px 140px 4px 14px;align-items:center}
   .kmdlg.kmlya .lyp.lypn{max-width:260px;min-width:120px;flex:0 1 260px}
@@ -454,7 +452,7 @@ h3{letter-spacing:-.008em;line-height:1.25}
 @media (pointer:coarse){.kmdlg .kmph-x,.kmdlg .kmst-x{min-width:44px;min-height:44px}}
 .kmdlg .kmst-go{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:520px){.kmdlg .kmst-go{min-width:44px;justify-content:center}.kmdlg .kmst-go .kmst-gt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.kmdlg .kmst-sr input{font-size:14px}}
-@media (pointer:coarse){.kmdlg.kmlya .lywarnb{min-height:44px;padding:4px 12px}}
+@media (pointer:coarse){.kmdlg.kmlya .lystb{min-height:44px}}
 /* UX-Runde P4: Kosten-Unterschied nach «Übernehmen» (2 s) */
 .kmdlg.kmlya .lydelta{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:12px;font-weight:700;background:var(--panel-2,#eef1f2);color:var(--ink,#16232a);border:1px solid var(--rule-strong,#8fa1ac);animation:nc-rise .26s var(--nc-spring,ease-out)}
 .kmdlg.kmlya .lydelta.up{color:var(--amber,#8a5b00)}.kmdlg.kmlya .lydelta.dn{color:var(--ok,#1b6e46)}
@@ -526,5 +524,5 @@ h3{letter-spacing:-.008em;line-height:1.25}
   .kmdlg.kmlya .lybar .lykpi{order:1}.kmdlg.kmlya .lybar .lykall{order:2}.kmdlg.kmlya .lybar .lyp:nth-child(3){order:3}
 }
 /* UX-Runde P9: mit der Kennzahl «Genauigkeit» höchstens zwei Zeilen im Offen-Hinweis; Platz gibt der (gekürzte) Projektname ab */
-@media (min-width:1360px){ .kmdlg.kmlya .lybar .lyoffb{flex:0 0 auto;max-width:19ch} .kmdlg.kmlya .lybar .lypn{flex-shrink:60;min-width:140px} .kmdlg.kmlya .lybar .lykpi{flex-shrink:.02} .kmdlg.kmlya .lybar > .lyp:nth-child(3){flex-shrink:0} }
+@media (min-width:1360px){ .kmdlg.kmlya .lybar .lypn{flex-shrink:60;min-width:140px} .kmdlg.kmlya .lybar .lykpi{flex-shrink:.02} .kmdlg.kmlya .lybar > .lyp:nth-child(3){flex-shrink:0} }
 @media (min-width:861px) and (max-width:1359px){ .kmdlg.kmlya .lybar .lyk-gen{display:none} }

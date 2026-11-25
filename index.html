@@ -1284,7 +1284,9 @@ body.report-print #reportDoc{display:block!important;padding:0;font-size:9pt;col
 .lykpi{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-left:auto;padding-left:14px;border-left:1px solid var(--rule)}
 .lyc.lymain b{color:var(--navy);font-size:15px}
 button.lyc{font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:4px;margin:0;padding:0;cursor:pointer;align-items:flex-start}button.lyc:hover{background:rgba(11,107,114,.1);box-shadow:0 0 0 4px rgba(11,107,114,.1)}button.lyc:focus-visible{outline:2px solid var(--navy);outline-offset:3px}   /* UX-Runde 2 P2: Kennzahl öffnet Reiter */
-.lyoffb{font-size:12px;font-weight:700;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:10px;padding:2px 8px}
+.lystb{font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:4px;margin:0;padding:0;cursor:pointer;align-items:flex-start}.lystb:hover{background:rgba(11,107,114,.1);box-shadow:0 0 0 4px rgba(11,107,114,.1)}.lystb:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.lystv{display:flex;align-items:center;gap:8px;white-space:nowrap}.lystn{font-size:12.5px;font-weight:600;color:var(--ink-soft)}.lystn[hidden]{display:none}   /* UX-Runde 2 P4: Status mit Zähler */
+@media (max-width:860px){.lystn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}   /* Handy: Zähler nur für Screenreader (Platz), sichtbar im Reiter Hinweise */
 .lylay{display:flex;flex-direction:column;justify-content:center}.lylay select{min-height:32px;font-size:13px}
 .lyask{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--amber-line);background:var(--amber-bg);border-radius:8px}.lyask[hidden]{display:none}.lyask p{margin:0;font-size:13.5px}
 .lydock{border-top:1px solid var(--rule-strong);background:var(--paper);min-width:0}
@@ -1622,8 +1624,6 @@ html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 @media (max-width:1360px){.kmdlg.kmlya .lylang .btn{padding:4px 7px}.kmdlg.kmlya .lynav .btn{padding:4px 8px}}
 .kmdlg.kmlya .kmbottom .kmfang{order:1}.kmdlg.kmlya .kmbottom .kmstat{order:2}.kmdlg.kmlya .lycmd{order:3}.kmdlg.kmlya .kmbottom .lyview{order:4}.kmdlg.kmlya .lycred{order:5}
 .kmdlg.kmlya .lykpi .lyx b{font-size:13px}
-.kmdlg.kmlya .lywarnb{border:1px solid var(--rule-strong);background:transparent;color:var(--amber);border-radius:999px;padding:2px 10px;font:600 12px var(--nc-font);cursor:pointer;white-space:nowrap}
-.kmdlg.kmlya .lywarnb:hover{background:var(--panel)}
 @media (min-width:861px){
   .kmdlg.kmlya .lybar{flex-wrap:nowrap;gap:6px 14px;padding:4px 140px 4px 14px;align-items:center}
   .kmdlg.kmlya .lyp.lypn{max-width:260px;min-width:120px;flex:0 1 260px}
@@ -1977,7 +1977,7 @@ h3{letter-spacing:-.008em;line-height:1.25}
 @media (pointer:coarse){.kmdlg .kmph-x,.kmdlg .kmst-x{min-width:44px;min-height:44px}}
 .kmdlg .kmst-go{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:520px){.kmdlg .kmst-go{min-width:44px;justify-content:center}.kmdlg .kmst-go .kmst-gt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.kmdlg .kmst-sr input{font-size:14px}}
-@media (pointer:coarse){.kmdlg.kmlya .lywarnb{min-height:44px;padding:4px 12px}}
+@media (pointer:coarse){.kmdlg.kmlya .lystb{min-height:44px}}
 /* UX-Runde P4: Kosten-Unterschied nach «Übernehmen» (2 s) */
 .kmdlg.kmlya .lydelta{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:12px;font-weight:700;background:var(--panel-2,#eef1f2);color:var(--ink,#16232a);border:1px solid var(--rule-strong,#8fa1ac);animation:nc-rise .26s var(--nc-spring,ease-out)}
 .kmdlg.kmlya .lydelta.up{color:var(--amber,#8a5b00)}.kmdlg.kmlya .lydelta.dn{color:var(--ok,#1b6e46)}
@@ -2049,7 +2049,7 @@ h3{letter-spacing:-.008em;line-height:1.25}
   .kmdlg.kmlya .lybar .lykpi{order:1}.kmdlg.kmlya .lybar .lykall{order:2}.kmdlg.kmlya .lybar .lyp:nth-child(3){order:3}
 }
 /* UX-Runde P9: mit der Kennzahl «Genauigkeit» höchstens zwei Zeilen im Offen-Hinweis; Platz gibt der (gekürzte) Projektname ab */
-@media (min-width:1360px){ .kmdlg.kmlya .lybar .lyoffb{flex:0 0 auto;max-width:19ch} .kmdlg.kmlya .lybar .lypn{flex-shrink:60;min-width:140px} .kmdlg.kmlya .lybar .lykpi{flex-shrink:.02} .kmdlg.kmlya .lybar > .lyp:nth-child(3){flex-shrink:0} }
+@media (min-width:1360px){ .kmdlg.kmlya .lybar .lypn{flex-shrink:60;min-width:140px} .kmdlg.kmlya .lybar .lykpi{flex-shrink:.02} .kmdlg.kmlya .lybar > .lyp:nth-child(3){flex-shrink:0} }
 @media (min-width:861px) and (max-width:1359px){ .kmdlg.kmlya .lybar .lyk-gen{display:none} }
 
 /* Automatisch erzeugt mit tools/make_dark.py – nicht von Hand ändern (UX-Runde 11/2026 P5, Konzept Alessandro Cortese).
@@ -5013,6 +5013,9 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     ly_kHon: ["Honorar", "Honoraires", "Onorario", "Fee"],
     ly_kWarn: ["{n} Hinweise", "{n} remarques", "{n} avvisi", "{n} notes"],
     ly_kWarn1: ["1 Hinweis", "1 remarque", "1 avviso", "1 note"],
+    ly_stOff: ["{n} offen", "{n} ouvert(s)", "{n} aperte", "{n} open"],
+    ly_stOffT: ["offene Positionen sind nicht im Total", "les positions ouvertes ne sont pas dans le total", "le posizioni aperte non sono nel totale", "open items are not in the total"],
+    ly_stGo: ["Klick öffnet die Hinweise", "Cliquer pour ouvrir les remarques", "Clic per aprire gli avvisi", "Click to open the notes"],
     ly_cmd: ["Befehlszeile", "Ligne de commande", "Riga di comando", "Command line"],
     ly_view: ["Ansicht", "Affichage", "Vista", "View"],
     ly_dockH: ["Höhe des unteren Bereichs (ziehen oder Pfeiltasten)", "Hauteur de la zone inférieure (glisser ou flèches)", "Altezza dell’area inferiore (trascinare o frecce)", "Height of the bottom area (drag or arrow keys)"],
@@ -8655,7 +8658,7 @@ var FOTO = (function () {
         var vw = bottom.querySelector(".kmview"), tg0 = head.querySelector(".kmmidtog"); if (vw && tg0) vw.insertBefore(tg0, vw.firstChild);   /* Ebenen und Fenster-Reset in die Fussleiste */
         var bar = E("section", "lybar"); bar.setAttribute("aria-label", tt("ly_bar"));
         var cell = function (k, id, cls) { return '<div class="lyp' + (cls ? " " + cls : "") + '"><span class="lyk">' + esc(tt(k)) + '</span><b id="' + id + '"></b></div>'; };
-        bar.innerHTML = cell("ly_proj", "lyProj", "lypn") + cell("ly_ort", "lyOrt") + cell("ly_status", "lySt") + '<div class="lykpi" id="lyKpi" role="status" aria-live="polite"></div>' +
+        bar.innerHTML = cell("ly_proj", "lyProj", "lypn") + cell("ly_ort", "lyOrt") + '<button type="button" class="lyp lystb" data-lywarn><span class="lyk">' + esc(tt("ly_status")) + '</span> <span class="lystv"><b id="lySt"></b> <span class="lystn" hidden></span></span></button>' + '<div class="lykpi" id="lyKpi" role="status" aria-live="polite"></div>' +
           '';
         var lay = E("div", "lylay"); lay.innerHTML = '<label class="lyk" for="lySel">' + esc(tt("ly_layout")) + '</label><select id="lySel">' + [["a", "ly_A"], ["classic", "ly_B"]].map(function (a) { return '<option value="' + a[0] + '"' + (a[0] === "a" ? " selected" : "") + ">" + esc(tt(a[1])) + "</option>"; }).join("") + "</select>"; head.insertBefore(lay, hb2);
         dlg.insertBefore(bar, head.nextSibling);
@@ -11093,12 +11096,16 @@ var FOTO = (function () {
     function lyRender(v) {
       var k = $("#lyKpi"); if (!k) return; var ly = v && typeof v === "object" ? v.ly : null, f0 = function (x) { return Math.round(x).toLocaleString("de-CH"); };
       var len = M.lines.filter(function (l) { return l.pts.length > 1; }).reduce(function (a, l) { return a + effLen(l.pts); }, 0);
-      var kc = function (lab, val, cls, sh, dt) { var tg = dt ? "button" : "div"; return "<" + tg + (dt ? ' type="button" data-lykd="' + dt + '" title="' + esc(tt("ly_kOpen").replace("{t}", tt(dt === "kost" ? "ly_tKost" : "ly_tAus"))) + '"' : "") + ' class="lyc' + (cls ? " " + cls : "") + '"><span class="lyk">' + (sh ? '<span class="lyk-l">' + esc(lab) + '</span><span class="lyk-s" aria-hidden="true">' + esc(sh) + "</span>" : esc(lab)) + "</span><b>" + val + "</b></" + tg + ">"; };   /* UX-Runde 2 P2: Kennzahl öffnet den passenden Reiter unten */
+      var kc = function (lab, val, cls, sh, dt) { var tg = dt ? "button" : "div"; return "<" + tg + (dt ? ' type="button" data-lykd="' + dt + '" title="' + esc(tt("ly_kOpen").replace("{t}", tt(dt === "kost" ? "ly_tKost" : "ly_tAus"))) + '"' : "") + ' class="lyc' + (cls ? " " + cls : "") + '"><span class="lyk">' + (sh ? '<span class="lyk-l">' + esc(lab) + '</span><span class="lyk-s" aria-hidden="true">' + esc(sh) + "</span>" : esc(lab)) + "</span> <b>" + val + "</b></" + tg + ">"; };   /* UX-Runde 2 P2: Kennzahl öffnet den passenden Reiter unten */
       k.innerHTML = kc(tt("ly_kLen"), esc(fmt(len)) + " m", "lyk-len", null, "aus") + kc(tt("ly_kAus"), ly ? esc(fmt(ly.V)) + " m³" : "–", "lyk-aus", null, "aus") + kc(tt("ly_kSch"), String(M.pts.filter(function (x) { return x.mode !== "abz"; }).length), "lyk-sch", null, "aus") +
         kc(tt("ly_kNet"), (v && v.n != null ? "CHF " + f0(v.n) : "–") + lyFlashTxt(), "lymain lyk-net", tt("ly_kNetS"), "kost") + kc(tt("ly_kBru"), v && v.b != null ? "CHF " + f0(v.b) : "–", "lyk-bru", null, "kost") +
         (v && v.ph && v.ph.g > 0 ? '<div class="lyc lyx lyk-gen" title="' + esc(v.phSpan || "") + '"><span class="lyk">' + esc(tt("ly_kGen")) + "</span><b>± " + v.ph.g + " %</b></div>" : "") +   /* UX-Runde P9 */
-        (v && v.st != null ? kc(tt("ly_kRab"), esc(tt("ly_kRabV").replace("{s}", v.st).replace("{p}", v.pct)), "lyx") : "") + (v && v.hon > 0 ? kc(tt("ly_kHon"), "CHF " + f0(v.hon), "lyx") : "") + (ly && ly.nWarn ? '<button type="button" class="lywarnb" data-lywarn>⚑ ' + esc(tt(ly.nWarn === 1 ? "ly_kWarn1" : "ly_kWarn").replace("{n}", ly.nWarn)) + "</button>" : "") + (v && v.o ? '<span class="lyoffb">⚠ ' + esc(tt("km_costOff").replace("{n}", v.o)) + "</span>" : "");
-      lyBase(); var st = $("#lySt"); if (st) { var sk = ly ? ly.st : "empty"; st.className = "lyst lyst-" + sk; st.textContent = tt("ly_st_" + sk) + (sk === "stop" && ly && ly.nInc ? " (" + ly.nInc + ")" : ""); }
+        (v && v.st != null ? kc(tt("ly_kRab"), esc(tt("ly_kRabV").replace("{s}", v.st).replace("{p}", v.pct)), "lyx") : "") + (v && v.hon > 0 ? kc(tt("ly_kHon"), "CHF " + f0(v.hon), "lyx") : "");   /* UX-Runde 2 P4: Hinweise und offene Positionen nur noch im Status-Knopf (vorher drei Signale) */
+      lyBase(); var st = $("#lySt"); if (st) { var sk = ly ? ly.st : "empty"; st.className = "lyst lyst-" + sk; st.textContent = tt("ly_st_" + sk) + (sk === "stop" && ly && ly.nInc ? " (" + ly.nInc + ")" : "");
+        var sb = st.closest("[data-lywarn]"), sn = sb && sb.querySelector(".lystn"), nW = ly ? ly.nWarn : 0, nO = v && v.o ? v.o : 0, pa = [];   /* UX-Runde 2 P4: ein Status-Element mit Zähler; Klick → Hinweise (dort auch die offenen Positionen) */
+        if (nW) pa.push(tt(nW === 1 ? "ly_kWarn1" : "ly_kWarn").replace("{n}", nW)); if (nO) pa.push(tt("ly_stOff").replace("{n}", nO));
+        if (sn) { sn.textContent = pa.join(" · "); sn.hidden = !pa.length; }
+        if (sb) sb.title = (pa.length ? pa.join(", ") + (nO ? " – " + tt("ly_stOffT") : "") + ". " : "") + tt("ly_stGo"); }
       if (ly) { ["aus", "kost", "pos", "warn"].forEach(function (t) { var p = $("#lyP_" + t); if (p) p.innerHTML = ly[t]; }); (function () { var po = $("#lyP_offen"), ao = document.activeElement; if (po && !(ao && po.contains(ao) && ao.tagName === "INPUT")) po.innerHTML = ly.of; var co = dlg.querySelector('[data-cnt="offen"]'); if (co) co.textContent = ly.nOf ? "(" + ly.nOf + ")" : ""; })(); var cp = dlg.querySelector('[data-cnt="pos"]'), cw = dlg.querySelector('[data-cnt="warn"]'); if (cp) cp.textContent = ly.nPos ? "(" + ly.nPos + ")" : ""; if (cw) cw.textContent = ly.nWarn ? "(" + ly.nWarn + ")" : ""; }
     }
     /* ---------- Projektexplorer ---------- */
