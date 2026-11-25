@@ -11,7 +11,7 @@ async function pageA(b, layout) { const pg = await b.newPage({ viewport: { width
 (async () => {
   const b = await chromium.launch(), errs = [];
   let pg = await pageA(b, 'a');
-  await pg.evaluate(() => { const t = document.querySelector('#lyT_kost'); if (t.getAttribute('aria-selected') !== 'true') t.click(); }); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { const t = document.querySelector('#lyT_kost'); if (t.getAttribute('aria-selected') !== 'true' || document.querySelector('dialog.kmlya').classList.contains('lydock-c')) t.click(); }); await pg.waitForTimeout(300);   /* seit UX-Runde 2 P2 startet der untere Bereich eingeklappt */
   let r = await pg.evaluate(() => { const p = document.querySelector('#lyP_kost'); return { empty: !!p.querySelector('.lyempty'), txt: p.textContent, tab: p.querySelectorAll('table').length, b: [...p.querySelectorAll('[data-lyk]')].map(x => x.textContent) }; });
   ok(r.empty && r.tab === 0 && /Noch keine Kosten – zeichne eine Leitung oder setze einen Schacht/.test(r.txt) && r.b.join('|') === 'Werkzeuge zeigen', 'Layout A leer: Hinweis + Handlungsaufforderung «Werkzeuge zeigen», keine Nulltabelle');
   await pg.click('#lyP_kost [data-lyk=tools]'); await pg.waitForTimeout(300);
