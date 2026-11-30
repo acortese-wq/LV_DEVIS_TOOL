@@ -174,7 +174,9 @@ footer{
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---------- Druck ---------- */
-@page{size:A4;margin:13mm 12mm}
+@page{size:A4;margin:13mm 12mm 17mm;
+  @bottom-left{content:"© 2026 Alessandro Cortese · NIUcost – Kostenrechner Tiefbau · LV V1.1 (10.07.2026)";font:7.5pt Arial,sans-serif;color:#555;vertical-align:top;padding-top:4mm}
+  @bottom-right{content:counter(page) " / " counter(pages);font:7.5pt Arial,sans-serif;color:#555;vertical-align:top;padding-top:4mm}}
 @media print{
   body{background:#fff;font-size:10.5pt;line-height:1.35}
   .sheet{max-width:none;border:0}
@@ -201,7 +203,7 @@ footer{
   body.nodraw .figs,body.nodraw h3[data-t=hFigs]{display:none}
   details.ref{display:none}
   #lb{display:none!important}
-  footer{position:fixed;bottom:0;left:0;right:0;font-size:8pt}
+  footer{display:none}   /* Fusszeile und Seitenzahl stehen im Seitenrand (@page), überdecken keine Tabellenzeilen */
 }
 
 /* ---------- Zeichnungen ---------- */

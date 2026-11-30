@@ -235,7 +235,9 @@ footer{
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---------- Druck ---------- */
-@page{size:A4;margin:13mm 12mm}
+@page{size:A4;margin:13mm 12mm 17mm;
+  @bottom-left{content:"© 2026 Alessandro Cortese · NIUcost – Kostenrechner Tiefbau · LV V1.1 (10.07.2026)";font:7.5pt Arial,sans-serif;color:#555;vertical-align:top;padding-top:4mm}
+  @bottom-right{content:counter(page) " / " counter(pages);font:7.5pt Arial,sans-serif;color:#555;vertical-align:top;padding-top:4mm}}
 @media print{
   body{background:#fff;font-size:10.5pt;line-height:1.35}
   .sheet{max-width:none;border:0}
@@ -262,7 +264,7 @@ footer{
   body.nodraw .figs,body.nodraw h3[data-t=hFigs]{display:none}
   details.ref{display:none}
   #lb{display:none!important}
-  footer{position:fixed;bottom:0;left:0;right:0;font-size:8pt}
+  footer{display:none}   /* Fusszeile und Seitenzahl stehen im Seitenrand (@page), überdecken keine Tabellenzeilen */
 }
 
 /* ---------- Zeichnungen ---------- */
@@ -1118,7 +1120,10 @@ ul.vollst .vst{white-space:normal}ul.vollst .vname{min-width:0;overflow-wrap:any
   body:not(.print-detail):not(.summary-print) .elhead{padding:2pt 0;font-size:9pt;border-bottom:.4pt solid #bbb}
   body:not(.print-detail):not(.summary-print) .zusblk td:nth-child(2) .ctx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:7.5pt;color:#444}body:not(.print-detail):not(.summary-print) .zusblk td:nth-child(2) div{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   body:not(.print-detail):not(.summary-print) .zusblk tr{break-inside:avoid}
-  body:not(.print-detail):not(.summary-print) .situfig svg{max-height:75mm;width:auto}
+  body:not(.print-detail):not(.summary-print) .situfig svg{max-height:60mm;width:auto}
+  body:not(.print-detail):not(.summary-print) #result .status{padding:5pt 9pt;margin:0 0 4pt}
+  body:not(.print-detail):not(.summary-print) #result .status ul{margin:3pt 0 0;padding-left:14pt}
+  body:not(.print-detail):not(.summary-print) #result .status li{margin:0 0 2pt}
   body:not(.print-detail):not(.summary-print) .situ{margin:4pt 0}
   body:not(.print-detail):not(.summary-print) .kopfbox{margin:0 0 4pt}
 }
@@ -1553,6 +1558,18 @@ html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 @media print{.pztag{background:none;color:#000;border-color:#999}.pztab tr.pzr td{background:none}.pzblk{break-inside:avoid-page}.pztab{font-size:9.5pt}.pztab tr{break-inside:avoid}.pzmap{max-height:none;border:0}.pzblk h3{margin-top:12px}.pznote{font-size:8.5pt}}
 .print-only{display:none}@media print{.print-only{display:block}}
 .kmws .kmmissl li:has(.kmrcfix){display:flex;flex-direction:column;gap:4px}.kmws .kmrcfix{align-self:flex-start;min-height:32px}   /* Knopf «Tiefe anheben» unter der Meldung (30.11.2026) */
+
+/* Druck: Projektangaben als Text, keine Statussymbole ohne Prüfstatus, keine Bildschirm-Links */
+.pv{display:none}
+@media print{
+  .plankopf .pvh{display:none!important}
+  .plankopf .pv{display:block;font-size:10pt;font-weight:600;white-space:normal;overflow-wrap:anywhere;border-bottom:.4pt solid #999;padding:1pt 0}
+  .zusblk tr:not(.pst-ok):not(.pst-kl):not(.pst-ip) .pst{display:none}
+  .status a[href="#warns"]{display:none}
+  .status a.wgo,.warns a{color:inherit;text-decoration:none}
+}
+
+@media print{body.report-print,body.report-print #reportDoc{background:#fff!important}}
 
 /* ===== Engineering-Arbeitsplatz (Layout A) – Thema «dunkel», Struktur Phase E. Gilt nur im Arbeitsplatz; Druck/Bericht/Excel bleiben hell. ===== */
 .kmdlg.nc-dark{
@@ -4387,6 +4404,8 @@ TS.en = {
   var L = ["de", "fr", "it", "en"];
   function A(o) { Object.keys(o).forEach(function (k) { L.forEach(function (l, i) { T[l][k] = o[k][i] != null ? o[k][i] : o[k][0]; }); }); }
   A({
+    xs_vollst: ["Vollständigkeit", "Exhaustivité", "Completezza", "Completeness"],
+    rp_i_parz: ["Betroffene Parzellen (Liste und Kartenbild)", "Parcelles concernées (liste et carte)", "Particelle interessate (elenco e mappa)", "Affected parcels (list and map)"],
     pz_title: ["Betroffene Parzellen", "Parcelles concernées", "Particelle interessate", "Affected parcels"],
     pz_query: ["Parzellen abfragen", "Interroger les parcelles", "Interroga le particelle", "Query parcels"],
     pz_requery: ["Neu abfragen", "Interroger à nouveau", "Interroga di nuovo", "Query again"],
@@ -7573,10 +7592,13 @@ var XLSXW = (function () {
       files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: enc(sheetXml(sh, opts.noCache)) });
     });
     var dn = sheets.map(function (sh, i) { return sh.titles ? '<definedName name="_xlnm.Print_Titles" localSheetId="' + i + '">\'' + esc(sh.name).replace(/'/g, "''") + "'!$" + sh.titles[0] + ":$" + sh.titles[1] + "</definedName>" : ""; }).join("");   /* Wiederholungszeilen beim Druck */
+    var meta = opts.meta || {}, iso = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    ct = ct.replace(/$/, '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>');
     ct += "</Types>"; wb += '</sheets>' + (dn ? "<definedNames>" + dn + "</definedNames>" : "") + '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
     rel += '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
-    var root = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
-    files.unshift({ name: "[Content_Types].xml", data: enc(ct) }, { name: "_rels/.rels", data: enc(root) },
+    var root = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc(meta.title || "NIUcost – Kostenrechner Tiefbau") + "</dc:title><dc:subject>" + esc(meta.subject || "") + "</dc:subject><dc:creator>" + esc(meta.creator || "Alessandro Cortese") + '</dc:creator><dc:description>' + esc(meta.desc || "App-Konzept und Urheber: Alessandro Cortese") + '</dc:description><dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + iso + "</dcterms:modified></cp:coreProperties>";
+    files.unshift({ name: "docProps/core.xml", data: enc(core) }, { name: "[Content_Types].xml", data: enc(ct) }, { name: "_rels/.rels", data: enc(root) },
       { name: "xl/workbook.xml", data: enc(wb) }, { name: "xl/_rels/workbook.xml.rels", data: enc(rel) }, { name: "xl/styles.xml", data: enc(stylesXml()) });
     return zip(files);
   }
@@ -12346,6 +12368,16 @@ var PARZ = (function () {
     return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
   }
 
+  /* Abschnitt für den Projekt- und den Machbarkeitsbericht (statisch, druckfertig); leer, wenn keine Parzellen erfasst sind */
+  function report(S, tt, fill) {
+    var P = S.parz || {}, items = P.items || []; if (!items.length) return "";
+    var tot = items.reduce(function (a, i) { return a + (+i.len || 0); }, 0), changed = P.sig && P.sig !== sig(S);
+    var th = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gem")) + "</th><th>EGRID</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th>" + esc(tt("pz_c_art")) + "</th><th>" + esc(tt("pz_c_zust")) + "</th><th>" + esc(tt("pz_c_datum")) + "</th><th>" + esc(tt("pz_c_bem")) + "</th></tr></thead>";
+    var body = items.map(function (it, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + (it.man ? " <small>(" + esc(tt("pz_man")) + ")</small>" : "") + "</td><td>" + esc(it.gem) + '</td><td class="pzeg">' + esc(it.egrid) + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + (it.rand ? " <small>(" + esc(tt("pz_touchS")) + ")</small>" : "") + "</td><td>" + esc(artLab(tt, it.art)) + "</td><td>" + esc(zLab(tt, it.zust)) + "</td><td>" + esc(it.datum) + "</td><td>" + esc(it.bem) + "</td></tr>"; }).join("");
+    return '<section class="rp-sec rp-parz"><h2>' + esc(tt("pz_title")) + "</h2><p>" + esc(fill(tt("pz_sum"), { n: items.length, l: fm(tot) })) + (P.stand ? " · " + esc(fill(tt("pz_stand"), { d: P.stand })) : "") + "</p>" +
+      (changed ? "<p><b>" + esc(tt("pz_changed")) + "</b></p>" : "") + (items.some(function (i) { return i.rand; }) ? "<p><small>" + esc(tt("pz_touchNote")) + "</small></p>" : "") +
+      mapSvg(S, tt, "r") + '<table class="rp-tab pztab">' + th + "<tbody>" + body + "</tbody></table><p><small>" + esc(tt("pz_disc")) + "</small></p></section>";
+  }
   /* ---------- Bedienung (einmal am Ergebnisbereich) ---------- */
   function init(o) {
     cx = o; if (!o.root || o.root.__pz) return; o.root.__pz = 1;
@@ -12363,7 +12395,7 @@ var PARZ = (function () {
     var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
     return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + " · " + zLab(tt, p.zust); });
   }
-  return { init: init, html: html, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+  return { init: init, html: html, report: report, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
 })();
 
 </script>
@@ -14045,6 +14077,7 @@ var PARZ = (function () {
     if (o.kopf) h += '<table class="rp-meta"><tbody>' + [["projekt", k.projekt], ["sap", k.sap], ["ort", k.ort], ["bearb", k.bearb ? k.bearb + (k.rolle ? " (" + tt("r_" + k.rolle) + ")" : "") : ""], ["datum", k.datum || today()], ["ph_label", phaseOf().lab + (phaseSpan(sm.netto) ? " · " + phaseSpan(sm.netto) : "")]].filter(function (x) { return x[1]; }).map(function (x) { return "<tr><th>" + esc(tt(x[0])) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
     h += '<section class="rp-sec rp-mb"><h2>' + esc(tt("mb_h_urt")) + '</h2><p class="rp-mb-u rp-mb-' + (u || "offen") + '"><b>' + esc(tt("mb_u_" + (u || "offen"))) + "</b></p>" + (mb.text ? '<p class="rp-mb-t">' + esc(mb.text).replace(/\n/g, "<br>") + "</p>" : "") + "</section>";
     if (o.situ) h += reportMap();
+    if (o.parz !== false) h += PARZ.report(S, tt, fill);   /* Betroffene Parzellen (nur wenn erfasst) */
     var pk = mbPunkte(out); h += '<section class="rp-sec rp-mbp"><h2>' + esc(tt("mb_h_pk")) + "</h2>" + (pk.length ? '<ul class="rp-warn">' + pk.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "<p>" + esc(tt("mb_pk_none")) + "</p>") + "</section>";
     if (o.foto !== false) h += reportFotos();
     var rr = [[tt("mb_k_zw"), sm.zwischen], [tt("mb_k_net"), sm.nettoR != null ? sm.nettoR : sm.netto], [tt("mb_k_mw").replace("{p}", sm.mwSatz != null ? String(Math.round(sm.mwSatz * 1000) / 10) : ""), sm.mwst], [tt("mb_k_br"), sm.brutto]];
@@ -14061,6 +14094,7 @@ var PARZ = (function () {
     h += reportCover();
     if (o.dia !== false) h += reportDia(out);
     if (o.situ) h += reportMap();
+    if (o.parz !== false) h += PARZ.report(S, tt, fill);   /* Betroffene Parzellen (nur wenn erfasst) */
     if (o.v3d !== false && S.v3d && S.v3d.img) h += '<section class="rp-sec rp-3d"><h2>' + esc(tt("v3_title")) + '</h2><figure><img src="' + S.v3d.img + '" alt="' + esc(tt("v3_title")) + '"><figcaption>' + esc(fill(tt("rp_3dCap"), { x: S.v3d.ex || 1 })) + "</figcaption></figure></section>";
     if (o.mengen) {
       if (o.mode === "total") {
@@ -14088,7 +14122,7 @@ var PARZ = (function () {
   }
   function reportOpen() {
     var d = document.getElementById("reportDlg"); if (d) d.remove();
-    var R = S.ui.report = Object.assign({ art: "pb", mode: "abschnitte", kopf: true, dia: true, situ: true, v3d: true, foto: true, mengen: true, pos: true, kosten: true, annahmen: true, warn: true }, S.ui.report || {});
+    var R = S.ui.report = Object.assign({ art: "pb", mode: "abschnitte", kopf: true, dia: true, situ: true, v3d: true, foto: true, mengen: true, pos: true, kosten: true, annahmen: true, warn: true, parz: true }, S.ui.report || {});
     var mb = S.mb, out0 = KVE.calc(S, LV), sug = mbSug(out0);
     d = document.createElement("dialog"); d.id = "reportDlg"; d.className = "rpdlg"; d.setAttribute("aria-labelledby", "rpT");
     var cb = function (k, lab, x) { return '<label class="rp-cb"' + (x ? ' data-rpx="' + x + '"' : "") + '><input type="checkbox" data-rp="' + k + '"' + (R[k] ? " checked" : "") + "> " + esc(tt(lab)) + "</label>"; };
@@ -14101,7 +14135,7 @@ var PARZ = (function () {
         '<label class="rp-ta">' + esc(tt("mb_text")) + '<textarea id="rpMbT" rows="3" maxlength="2000"></textarea></label></fieldset>' +
       '<fieldset class="rp-fs" data-rpx="mb"><legend>' + esc(tt("mb_h_pk")) + "</legend>" + (sug.length ? '<p class="hint">' + esc(tt("mb_pk_hint")) + "</p>" + sug.map(function (t, i) { return '<label class="rp-cb rp-pk"><input type="checkbox" data-mbp="' + i + '"' + ((mb.aus || []).indexOf(t) < 0 ? " checked" : "") + "> " + esc(t) + "</label>"; }).join("") : '<p class="hint">' + esc(tt("mb_pk_none")) + "</p>") +
         '<label class="rp-ta">' + esc(tt("mb_eigene")) + '<textarea id="rpMbE" rows="3" maxlength="2000"></textarea></label></fieldset>' +
-      '<fieldset class="rp-fs"><legend>' + esc(tt("rp_inh")) + "</legend>" + cb("kopf", "rp_i_kopf") + cb("dia", "rp_i_dia") + cb("situ", "rp_i_situ") + ((S.fotos || []).length ? cb("foto", "rp_i_foto") : "") + (S.v3d && S.v3d.img ? cb("v3d", "rp_i_3d", "pb") : "") + cb("mengen", "rp_i_mengen", "pb") + cb("pos", "rp_i_pos", "pb") + cb("kosten", "rp_i_kosten", "pb") + cb("annahmen", "rp_i_ann", "pb") + cb("warn", "rp_i_warn", "pb") + "</fieldset>" +
+      '<fieldset class="rp-fs"><legend>' + esc(tt("rp_inh")) + "</legend>" + cb("kopf", "rp_i_kopf") + cb("dia", "rp_i_dia") + cb("situ", "rp_i_situ") + ((S.parz && S.parz.items || []).length ? cb("parz", "rp_i_parz") : "") + ((S.fotos || []).length ? cb("foto", "rp_i_foto") : "") + (S.v3d && S.v3d.img ? cb("v3d", "rp_i_3d", "pb") : "") + cb("mengen", "rp_i_mengen", "pb") + cb("pos", "rp_i_pos", "pb") + cb("kosten", "rp_i_kosten", "pb") + cb("annahmen", "rp_i_ann", "pb") + cb("warn", "rp_i_warn", "pb") + "</fieldset>" +
       '<p class="hint">' + esc(tt("rp_hint")) + '</p><div class="kmbar"><button type="submit" class="btn" value="print" id="rpGo">' + esc(tt("rp_go")) + '</button> <button type="submit" class="btn ghost" value="x">' + esc(tt("rp_close")) + "</button></div></form>";
     document.body.appendChild(d); d.querySelector("#rpMbT").value = mb.text || ""; d.querySelector("#rpMbE").value = mb.eigene || "";
     var art = function () { var a = d.querySelector("input[name=rpa]:checked"); return a ? a.value : "pb"; };
@@ -14270,13 +14304,18 @@ var PARZ = (function () {
       S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }]); });
       PZ.push([], [{ v: tt("pz_disc"), s: XL.wrap }]); }
     var sheets = [{ name: nm.k, rows: K, cols: [46, 20, 18] }, offerSheet(out, false, used, txt), offerSheet(out, true, used, txt), { name: nm.a, rows: A, cols: [14, 88, 11, 7, 11, 13], freeze: 1 }, { name: nm.z, rows: Z, cols: [14, 88, 11, 7, 11, 13], freeze: 1 },
-      { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("h_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
+      { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
     if (H.length > 1) sheets.push({ name: sheetName(tt("tab_hon"), used), rows: H, cols: [30, 14, 8, 10, 10, 14, 12, 14] });
     if (PZ) sheets.push({ name: sheetName(tt("pz_sheet"), used), rows: PZ, cols: [5, 14, 22, 18, 12, 18, 14, 12, 40] });
     sheets.push({ name: nm.w, rows: W, cols: [36, 12, 110] }, { name: nm.g, rows: G, cols: [150] });
+    /* Ausdruck aus Excel: Fusszeile mit Urheber und Seitenzahl auf allen Blättern, Spaltenköpfe auf jeder Seite wiederholen */
+    var foot = "&L&8" + tt("title") + " · App-Konzept und Urheber: Alessandro Cortese&R&8" + tt("ox_page") + " &P / &N";
+    sheets.forEach(function (sh) { if (!sh.footer) sh.footer = foot; });
+    sheets.forEach(function (sh) { if (!sh.titles && sh.freeze) sh.titles = [sh.freeze, sh.freeze]; });
+    if (PZ) sheets.forEach(function (sh) { if (sh.rows === PZ) { sh.titles = [4, 4]; sh.freeze = 4; } });
     return sheets;
   }
-  function xlsxBytes() { return XLSXW.build(xlsxSheets(KVE.calc(S, LV)), { noCache: false }); }
+  function xlsxBytes() { return XLSXW.build(xlsxSheets(KVE.calc(S, LV)), { noCache: false, meta: { title: (S.kopf.projekt || tt("title")) + (S.kopf.sap ? " · " + S.kopf.sap : ""), subject: tt("sub") } }); }
 
   /* ---------- Export / Import ---------- */
   function download(name, data, type) {
@@ -14454,8 +14493,14 @@ var PARZ = (function () {
     $("#lb").addEventListener("click", lbShut);
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") lbShut(); });
     var st = [];
-    window.addEventListener("beforeprint", function () { st = []; document.querySelectorAll("#result details, #kopfbox").forEach(function (d) { st.push([d, d.open]); d.open = true; }); });
-    window.addEventListener("afterprint", function () { st.forEach(function (x) { x[0].open = x[1]; }); document.body.classList.remove("summary-print"); document.body.classList.remove("print-detail"); document.body.classList.remove("report-print"); var rd = document.getElementById("reportDoc"); if (rd) rd.remove(); });
+    window.addEventListener("beforeprint", function () { st = []; document.querySelectorAll("#result details, #kopfbox").forEach(function (d) { st.push([d, d.open]); d.open = true; });
+      /* Projektangaben im Druck vollständig (Eingabefelder schneiden lange Werte ab): Wert als Text daneben, Feld im Druck ausgeblendet */
+      document.querySelectorAll(".plankopf .pv").forEach(function (s) { s.remove(); });   /* nie doppelt, auch wenn der Druck mehrfach ausgelöst wird */
+      document.querySelectorAll(".plankopf .kopfzeile input[type=text], .plankopf .kopfzeile select, .plankopf #p_phase").forEach(function (f) {
+        var v = f.tagName === "SELECT" ? (f.selectedOptions[0] ? f.selectedOptions[0].textContent : "") : f.value; if (!String(v).trim()) return;
+        var sp = document.createElement("span"); sp.className = "pv"; sp.textContent = v; f.classList.add("pvh"); f.parentNode.appendChild(sp); });
+    });
+    window.addEventListener("afterprint", function () { st.forEach(function (x) { x[0].open = x[1]; }); document.querySelectorAll(".plankopf .pv").forEach(function (s) { s.remove(); }); document.querySelectorAll(".plankopf .pvh").forEach(function (f) { f.classList.remove("pvh"); }); document.body.classList.remove("summary-print"); document.body.classList.remove("print-detail"); document.body.classList.remove("report-print"); var rd = document.getElementById("reportDoc"); if (rd) rd.remove(); });
     document.querySelectorAll(".langs button").forEach(function (b) { b.onclick = function () { S.lang = b.dataset.lang; save(); urlLang(S.lang); applyLang(); }; });
     var bp = $("#bPriv"); if (bp) bp.onclick = function () { if (window.__LVHELP) window.__LVHELP.open("about"); };
     $("#bPrint").onclick = function () { document.body.classList.remove("print-detail"); window.print(); };

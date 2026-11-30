@@ -177,6 +177,16 @@ var PARZ = (function () {
     return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
   }
 
+  /* Abschnitt für den Projekt- und den Machbarkeitsbericht (statisch, druckfertig); leer, wenn keine Parzellen erfasst sind */
+  function report(S, tt, fill) {
+    var P = S.parz || {}, items = P.items || []; if (!items.length) return "";
+    var tot = items.reduce(function (a, i) { return a + (+i.len || 0); }, 0), changed = P.sig && P.sig !== sig(S);
+    var th = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gem")) + "</th><th>EGRID</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th>" + esc(tt("pz_c_art")) + "</th><th>" + esc(tt("pz_c_zust")) + "</th><th>" + esc(tt("pz_c_datum")) + "</th><th>" + esc(tt("pz_c_bem")) + "</th></tr></thead>";
+    var body = items.map(function (it, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + (it.man ? " <small>(" + esc(tt("pz_man")) + ")</small>" : "") + "</td><td>" + esc(it.gem) + '</td><td class="pzeg">' + esc(it.egrid) + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + (it.rand ? " <small>(" + esc(tt("pz_touchS")) + ")</small>" : "") + "</td><td>" + esc(artLab(tt, it.art)) + "</td><td>" + esc(zLab(tt, it.zust)) + "</td><td>" + esc(it.datum) + "</td><td>" + esc(it.bem) + "</td></tr>"; }).join("");
+    return '<section class="rp-sec rp-parz"><h2>' + esc(tt("pz_title")) + "</h2><p>" + esc(fill(tt("pz_sum"), { n: items.length, l: fm(tot) })) + (P.stand ? " · " + esc(fill(tt("pz_stand"), { d: P.stand })) : "") + "</p>" +
+      (changed ? "<p><b>" + esc(tt("pz_changed")) + "</b></p>" : "") + (items.some(function (i) { return i.rand; }) ? "<p><small>" + esc(tt("pz_touchNote")) + "</small></p>" : "") +
+      mapSvg(S, tt, "r") + '<table class="rp-tab pztab">' + th + "<tbody>" + body + "</tbody></table><p><small>" + esc(tt("pz_disc")) + "</small></p></section>";
+  }
   /* ---------- Bedienung (einmal am Ergebnisbereich) ---------- */
   function init(o) {
     cx = o; if (!o.root || o.root.__pz) return; o.root.__pz = 1;
@@ -194,5 +204,5 @@ var PARZ = (function () {
     var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
     return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + " · " + zLab(tt, p.zust); });
   }
-  return { init: init, html: html, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+  return { init: init, html: html, report: report, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
 })();

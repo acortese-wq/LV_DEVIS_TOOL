@@ -142,10 +142,13 @@ var XLSXW = (function () {
       files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: enc(sheetXml(sh, opts.noCache)) });
     });
     var dn = sheets.map(function (sh, i) { return sh.titles ? '<definedName name="_xlnm.Print_Titles" localSheetId="' + i + '">\'' + esc(sh.name).replace(/'/g, "''") + "'!$" + sh.titles[0] + ":$" + sh.titles[1] + "</definedName>" : ""; }).join("");   /* Wiederholungszeilen beim Druck */
+    var meta = opts.meta || {}, iso = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    ct = ct.replace(/$/, '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>');
     ct += "</Types>"; wb += '</sheets>' + (dn ? "<definedNames>" + dn + "</definedNames>" : "") + '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
     rel += '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
-    var root = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
-    files.unshift({ name: "[Content_Types].xml", data: enc(ct) }, { name: "_rels/.rels", data: enc(root) },
+    var root = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc(meta.title || "NIUcost – Kostenrechner Tiefbau") + "</dc:title><dc:subject>" + esc(meta.subject || "") + "</dc:subject><dc:creator>" + esc(meta.creator || "Alessandro Cortese") + '</dc:creator><dc:description>' + esc(meta.desc || "App-Konzept und Urheber: Alessandro Cortese") + '</dc:description><dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + iso + "</dcterms:modified></cp:coreProperties>";
+    files.unshift({ name: "docProps/core.xml", data: enc(core) }, { name: "[Content_Types].xml", data: enc(ct) }, { name: "_rels/.rels", data: enc(root) },
       { name: "xl/workbook.xml", data: enc(wb) }, { name: "xl/_rels/workbook.xml.rels", data: enc(rel) }, { name: "xl/styles.xml", data: enc(stylesXml()) });
     return zip(files);
   }

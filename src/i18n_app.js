@@ -3,6 +3,8 @@
   var L = ["de", "fr", "it", "en"];
   function A(o) { Object.keys(o).forEach(function (k) { L.forEach(function (l, i) { T[l][k] = o[k][i] != null ? o[k][i] : o[k][0]; }); }); }
   A({
+    xs_vollst: ["Vollständigkeit", "Exhaustivité", "Completezza", "Completeness"],
+    rp_i_parz: ["Betroffene Parzellen (Liste und Kartenbild)", "Parcelles concernées (liste et carte)", "Particelle interessate (elenco e mappa)", "Affected parcels (list and map)"],
     pz_title: ["Betroffene Parzellen", "Parcelles concernées", "Particelle interessate", "Affected parcels"],
     pz_query: ["Parzellen abfragen", "Interroger les parcelles", "Interroga le particelle", "Query parcels"],
     pz_requery: ["Neu abfragen", "Interroger à nouveau", "Interroga di nuovo", "Query again"],

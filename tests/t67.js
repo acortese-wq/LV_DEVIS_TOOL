@@ -38,6 +38,6 @@ print(json.dumps(res))`;
   ok(r.blank.amtF && r.priced.amtF, 'Betrag je Zeile als Formel Menge × EP');
   ok(r.priced.totalF && Math.abs(r.priced.total - sum.brutto) < 1, 'mit Preisen: Total inkl. MWST = Kostenübersicht (' + r.priced.total + ' ≈ ' + sum.brutto + ', Rundung je Zeile)');
   ok(r.blank.total === 0 && /INDEX/.test(r.blank.inst[0] || ''), 'leer: Total 0, Installationspauschale/Rabatt über Staffel-Formel');
-  ok(r.blank.portrait && r.priced.portrait && r.titles.length === 2, 'A4 hoch, Tabellenkopf wiederholt sich auf jeder Seite');
+  ok(r.blank.portrait && r.priced.portrait && r.titles.length >= 2, 'A4 hoch, Tabellenkopf wiederholt sich auf jeder Seite (Offerte-Blätter; zusätzlich Aufstellung und Zusammenfassung: ' + r.titles.length + ' Blätter)');
   ok(pg.errs.length === 0, 'keine JS-Fehler ' + pg.errs.join('|')); await b.close();
 })();

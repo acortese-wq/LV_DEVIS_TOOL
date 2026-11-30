@@ -461,7 +461,10 @@ ul.vollst .vst{white-space:normal}ul.vollst .vname{min-width:0;overflow-wrap:any
   body:not(.print-detail):not(.summary-print) .elhead{padding:2pt 0;font-size:9pt;border-bottom:.4pt solid #bbb}
   body:not(.print-detail):not(.summary-print) .zusblk td:nth-child(2) .ctx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:7.5pt;color:#444}body:not(.print-detail):not(.summary-print) .zusblk td:nth-child(2) div{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   body:not(.print-detail):not(.summary-print) .zusblk tr{break-inside:avoid}
-  body:not(.print-detail):not(.summary-print) .situfig svg{max-height:75mm;width:auto}
+  body:not(.print-detail):not(.summary-print) .situfig svg{max-height:60mm;width:auto}
+  body:not(.print-detail):not(.summary-print) #result .status{padding:5pt 9pt;margin:0 0 4pt}
+  body:not(.print-detail):not(.summary-print) #result .status ul{margin:3pt 0 0;padding-left:14pt}
+  body:not(.print-detail):not(.summary-print) #result .status li{margin:0 0 2pt}
   body:not(.print-detail):not(.summary-print) .situ{margin:4pt 0}
   body:not(.print-detail):not(.summary-print) .kopfbox{margin:0 0 4pt}
 }
@@ -896,3 +899,15 @@ html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 @media print{.pztag{background:none;color:#000;border-color:#999}.pztab tr.pzr td{background:none}.pzblk{break-inside:avoid-page}.pztab{font-size:9.5pt}.pztab tr{break-inside:avoid}.pzmap{max-height:none;border:0}.pzblk h3{margin-top:12px}.pznote{font-size:8.5pt}}
 .print-only{display:none}@media print{.print-only{display:block}}
 .kmws .kmmissl li:has(.kmrcfix){display:flex;flex-direction:column;gap:4px}.kmws .kmrcfix{align-self:flex-start;min-height:32px}   /* Knopf «Tiefe anheben» unter der Meldung (30.11.2026) */
+
+/* Druck: Projektangaben als Text, keine Statussymbole ohne Prüfstatus, keine Bildschirm-Links */
+.pv{display:none}
+@media print{
+  .plankopf .pvh{display:none!important}
+  .plankopf .pv{display:block;font-size:10pt;font-weight:600;white-space:normal;overflow-wrap:anywhere;border-bottom:.4pt solid #999;padding:1pt 0}
+  .zusblk tr:not(.pst-ok):not(.pst-kl):not(.pst-ip) .pst{display:none}
+  .status a[href="#warns"]{display:none}
+  .status a.wgo,.warns a{color:inherit;text-decoration:none}
+}
+
+@media print{body.report-print,body.report-print #reportDoc{background:#fff!important}}

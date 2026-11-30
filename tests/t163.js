@@ -69,6 +69,17 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#result .pze
   await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#result .pzblk', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ':' + v.nodes.length + ' ' + v.nodes[0].target)));
   ok(ax.length === 0, 'axe ohne Verstösse im Parzellenbereich' + (ax.length ? ' – ' + ax.join('; ') : ''));
   ok(pg.errs.length === 0, 'keine Skriptfehler ' + pg.errs.join('|')); await pg.context().close();
+  /* Projektbericht und Machbarkeitsbericht («Bericht erstellen») */
+  const rep = async (art, parz) => { await pg2.evaluate(() => { window.__p = 0; document.getElementById('bReport').click(); }); await pg2.waitForSelector('#reportDlg[open]');
+    await pg2.check('input[name=rpa][value=' + art + ']'); const cb = pg2.locator('#reportDlg input[data-rp=parz]'); const had = await cb.count(); if (had) await cb.setChecked(parz);
+    await pg2.click('#rpGo'); await pg2.waitForFunction(() => window.__p > 0, null, { timeout: 15000 }); const r = await pg2.evaluate(() => ({ sec: !!document.querySelector('#reportDoc .rp-parz'), rows: document.querySelectorAll('#reportDoc .rp-parz tbody tr').length, svg: !!document.querySelector('#reportDoc .rp-parz svg.pzmap') }));
+    await pg2.evaluate(() => window.dispatchEvent(new Event('afterprint'))); return { had, ...r }; };
+  const s3 = await setup(b, 'de'); var pg2 = s3.pg; await pg2.evaluate(() => { window.print = () => { window.__p = (window.__p || 0) + 1; }; }); await pg2.click('[data-pzrun]'); await pg2.waitForTimeout(1200);
+  let rr = await rep('pb', true); ok(rr.had === 1 && rr.sec && rr.rows === 4 && rr.svg, 'Projektbericht: Abschnitt «Betroffene Parzellen» mit Tabelle und Kartenbild');
+  rr = await rep('pb', false); ok(!rr.sec, 'Projektbericht: Abschnitt abwählbar');
+  rr = await rep('mb', true); ok(rr.sec && rr.rows === 4, 'Machbarkeitsbericht: Abschnitt «Betroffene Parzellen» enthalten'); await pg2.context().close();
+  const s4 = await setup(b, 'de'); await s4.pg.evaluate(() => { window.print = () => { window.__p = 1; }; document.getElementById('bReport').click(); }); await s4.pg.waitForSelector('#reportDlg[open]');
+  ok(await s4.pg.locator('#reportDlg input[data-rp=parz]').count() === 0, 'ohne Parzellen: keine Auswahl im Berichtsdialog'); await s4.pg.context().close();
   /* Sprachen */
   for (const [lg, h, c] of [['fr', 'Parcelles concernées', 'Interroger les parcelles'], ['it', 'Particelle interessate', 'Interroga le particelle'], ['en', 'Affected parcels', 'Query parcels']]) {
     const s2 = await setup(b, lg); ok(await s2.pg.locator('#result .pzblk h3').first().textContent() === h && /./.test(await s2.pg.locator('[data-pzrun]').textContent()) && (await s2.pg.locator('[data-pzrun]').textContent()) === c, lg.toUpperCase() + ': «' + h + '» / «' + c + '»'); await s2.pg.context().close();
