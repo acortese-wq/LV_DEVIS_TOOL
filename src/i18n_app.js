@@ -1667,6 +1667,8 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     pf_lg_a: ["Luft/Bohrung (Sehne)", "Aérien/forage (corde)", "Aereo/perforazione (corda)", "Aerial/bore (chord)"],
     pf_covtip: ["Überdeckung {c} m", "recouvrement {c} m", "copertura {c} m", "cover {c} m"],
     rc_cov_min: ["Linie {n}: Überdeckung {c} m unter dem Mindestwert {m} m", "Ligne {n} : recouvrement {c} m sous le minimum {m} m", "Linea {n}: copertura {c} m sotto il minimo {m} m", "Line {n}: cover {c} m below minimum {m} m"],
+    rc_fix: ["Tiefe auf {t} m anheben", "Approfondir à {t} m", "Approfondire a {t} m", "Deepen to {t} m"],
+    rc_fixDone: ["Linie {n}: Tiefe {a} → {t} m, Überdeckung jetzt {c} m (mehr Aushub, Kosten neu gerechnet)", "Ligne {n} : profondeur {a} → {t} m, recouvrement {c} m (plus d’excavation, coûts recalculés)", "Linea {n}: profondità {a} → {t} m, copertura ora {c} m (più scavo, costi ricalcolati)", "Line {n}: depth {a} → {t} m, cover now {c} m (more excavation, costs recalculated)"],
     rc_cov_max: ["Linie {n}: Überdeckung {c} m über dem Höchstwert {m} m", "Ligne {n} : recouvrement {c} m au-dessus du maximum {m} m", "Linea {n}: copertura {c} m sopra il massimo {m} m", "Line {n}: cover {c} m above maximum {m} m"],
     hp_btn: ["Anleitung", "Aide", "Guida", "Help"],
     hp_title: ["Anleitung", "Aide", "Guida", "Help"],

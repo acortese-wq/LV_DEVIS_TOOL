@@ -872,3 +872,4 @@ html.nc-dark tr.pst-kl .pst{background:var(--nc-warn-bg);border-color:var(--nc-w
 html.nc-dark tr.pst-ip .pst{background:#14304a;border-color:#7fb6ee;color:#a9cff5}
 html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 }
+.kmws .kmmissl li:has(.kmrcfix){display:flex;flex-direction:column;gap:4px}.kmws .kmrcfix{align-self:flex-start;min-height:32px}   /* Knopf «Tiefe anheben» unter der Meldung (30.11.2026) */

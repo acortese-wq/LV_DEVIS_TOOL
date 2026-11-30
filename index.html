@@ -1529,6 +1529,7 @@ html.nc-dark tr.pst-kl .pst{background:var(--nc-warn-bg);border-color:var(--nc-w
 html.nc-dark tr.pst-ip .pst{background:#14304a;border-color:#7fb6ee;color:#a9cff5}
 html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 }
+.kmws .kmmissl li:has(.kmrcfix){display:flex;flex-direction:column;gap:4px}.kmws .kmrcfix{align-self:flex-start;min-height:32px}   /* Knopf «Tiefe anheben» unter der Meldung (30.11.2026) */
 
 /* ===== Engineering-Arbeitsplatz (Layout A) – Thema «dunkel», Struktur Phase E. Gilt nur im Arbeitsplatz; Druck/Bericht/Excel bleiben hell. ===== */
 .kmdlg.nc-dark{
@@ -6027,6 +6028,8 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     pf_lg_a: ["Luft/Bohrung (Sehne)", "Aérien/forage (corde)", "Aereo/perforazione (corda)", "Aerial/bore (chord)"],
     pf_covtip: ["Überdeckung {c} m", "recouvrement {c} m", "copertura {c} m", "cover {c} m"],
     rc_cov_min: ["Linie {n}: Überdeckung {c} m unter dem Mindestwert {m} m", "Ligne {n} : recouvrement {c} m sous le minimum {m} m", "Linea {n}: copertura {c} m sotto il minimo {m} m", "Line {n}: cover {c} m below minimum {m} m"],
+    rc_fix: ["Tiefe auf {t} m anheben", "Approfondir à {t} m", "Approfondire a {t} m", "Deepen to {t} m"],
+    rc_fixDone: ["Linie {n}: Tiefe {a} → {t} m, Überdeckung jetzt {c} m (mehr Aushub, Kosten neu gerechnet)", "Ligne {n} : profondeur {a} → {t} m, recouvrement {c} m (plus d’excavation, coûts recalculés)", "Linea {n}: profondità {a} → {t} m, copertura ora {c} m (più scavo, costi ricalcolati)", "Line {n}: depth {a} → {t} m, cover now {c} m (more excavation, costs recalculated)"],
     rc_cov_max: ["Linie {n}: Überdeckung {c} m über dem Höchstwert {m} m", "Ligne {n} : recouvrement {c} m au-dessus du maximum {m} m", "Linea {n}: copertura {c} m sopra il massimo {m} m", "Line {n}: cover {c} m above maximum {m} m"],
     hp_btn: ["Anleitung", "Aide", "Guida", "Help"],
     hp_title: ["Anleitung", "Aide", "Guida", "Help"],
@@ -10388,6 +10391,14 @@ var FOTO = (function () {
       if (!quiet) toast(dlg, tt("km_depthUp").replace("{t}", need.toFixed(2)).replace("{c}", String(minCover())).replace("{dn}", lineDN(l)), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
       return true;
     }
+    /* Knopf «Tiefe anheben» (30.11.2026): Tiefe T so, dass Mindestüberdeckung + 5 cm Bettung + DN eingehalten ist (auf 5 cm aufgerundet, nie gesenkt);
+       eine von Hand gesetzte, zu kleine Überdeckung an der Linie wird dabei entfernt (Überdeckung folgt wieder der Tiefe). Rückgängig wie jede Änderung. */
+    function fixT(l) { var c = cfgOf(l), T = pfNum(c.T), x = minCover() + 0.05 + lineDN(l) / 1000, need = Math.round(Math.ceil(x / 0.05 - 1e-9) * 0.05 * 100) / 100; return Math.max(T != null ? T : 0.6, need); }
+    function depthFix(id) {
+      var l = byId(M.lines, id); if (!l) return; var c = cfgOf(l), n = M.lines.indexOf(l) + 1, T0 = pfNum(c.T), t = fixT(l);
+      snap(); if (l.pfC != null && String(l.pfC).trim() !== "") delete l.pfC; c.T = t.toFixed(2); lineSync(l); refresh(); hzRender(); rcRender(); if (PF.on) pfRender();
+      toast(dlg, tt("rc_fixDone").replace("{n}", n).replace("{a}", (T0 != null ? T0 : 0.6).toFixed(2)).replace("{t}", t.toFixed(2)).replace("{c}", (Math.round(coverOf(l) * 100) / 100).toFixed(2)), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
+    }
     function depthSoon(l) { touchedL[l.id] = 1; clearTimeout(depthTm); depthTm = setTimeout(function () { if (byId(M.lines, l.id) && ensureDepth(l)) { draw(); costSoon(); rows(); } }, 1100); }   /* erst nach einer Pause, damit das Tippen nicht gestört wird */
     function coverOf(l) { var o = pfNum(l.pfC); return o != null ? o : coverDefault(l); }
     function hAtP(P, d) { if (!P || !P.length) return null; if (d <= P[0][0]) return P[0][1]; for (var i = 1; i < P.length; i++) if (P[i][0] >= d) { var t = (d - P[i - 1][0]) / ((P[i][0] - P[i - 1][0]) || 1); return P[i - 1][1] + t * (P[i][1] - P[i - 1][1]); } return P[P.length - 1][1]; }
@@ -10562,7 +10573,7 @@ var FOTO = (function () {
         if (hz && hz.P && !l.hzArt) { var dv = 0, dw = 0; hz.P.forEach(function (q) { var ch = hz.h0 + (hz.h1 - hz.h0) * (hz.L ? q[0] / hz.L : 0), df = q[1] - ch; if (df < dv) dv = df; if (df > dw) dw = df; }); if (-dv > PFD) it.push([l.id, "y", tt("pf_valley").replace("{n}", n).replace("{m}", Math.round(-dv))]); else if (dw > PFD) it.push([l.id, "y", tt("pf_hill").replace("{n}", n).replace("{m}", Math.round(dw))]); }
         var cmin = pfNum(PFC.min), cmax = pfNum(PFC.max), cv = null;
         if (!l.hzArt) cv = coverOf(l); else if (l.hzArt === "bohr" && hz && hz.P) { var a0 = pfNum(l.hzH0), a1 = pfNum(l.hzH1), g0 = a0 != null ? a0 : hz.h0, g1 = a1 != null ? a1 : hz.h1; cv = Math.min.apply(null, hz.P.map(function (q) { return q[1] - (g0 + (g1 - g0) * (hz.L ? q[0] / hz.L : 0)); })) - lineDN(l) / 2000; }
-        if (cv != null && cmin != null && cv < cmin - 1e-9) it.push([l.id, "r", tt("rc_cov_min").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmin)]);
+        if (cv != null && cmin != null && cv < cmin - 1e-9) it.push([l.id, "r", tt("rc_cov_min").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmin), 0, !l.hzArt && c.fl !== "roh" ? fixT(l) : null]);
         if (cv != null && cmax != null && cv > cmax + 1e-9 && !l.hzArt) it.push([l.id, "y", tt("rc_cov_max").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmax)]);
         if (hz && hz.max > GR) it.push([l.id, "y", tt("rc_steil").replace("{n}", n).replace("{m}", Math.round(hz.max)).replace("{g}", GR)]);
         if (L0 > R) it.push([l.id, "y", tt("rc_dist").replace("{n}", n).replace("{l}", f1(L0)).replace("{r}", R)]);
@@ -10614,11 +10625,11 @@ var FOTO = (function () {
     function rcLive(it) {   /* neue Prüfmeldungen beim Zeichnen sofort einblenden (rot und Rohrbilanz) */
       var cur0 = {}; it.forEach(function (x) { cur0[x[2]] = x; }); var old = rcSeen; rcSeen = cur0; if (!old || !dlg.open) return;
       var nw = it.filter(function (x) { return !old[x[2]] && (x[1] === "r" || x[3]); });
-      nw.sort(function (a, b) { return (a[1] === "r" ? 0 : 1) - (b[1] === "r" ? 0 : 1); }); if (nw.length) toast(dlg, (nw[0][1] === "r" ? "⛔ " : "⚠ ") + nw[0][2]);
+      nw.sort(function (a, b) { return (a[1] === "r" ? 0 : 1) - (b[1] === "r" ? 0 : 1); }); if (nw.length) { var f0 = nw[0]; if (f0[4]) toast(dlg, "⛔ " + f0[2], tt("rc_fix").replace("{t}", f0[4].toFixed(2)), function () { depthFix(f0[0]); }); else toast(dlg, (f0[1] === "r" ? "⛔ " : "⚠ ") + f0[2]); }
     }
     function rcRender() {
       var h = $("#kmChk"); if (!h) return; var it = rcCheck(), ic = { r: "⛔ ", y: "⚠ ", i: "ℹ " }; rcLive(it);
-      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + "</h3>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\">" + ic[x[1]] + esc(x[2]) + "</button></li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
+      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + "</h3>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\">" + ic[x[1]] + esc(x[2]) + "</button>" + (x[4] ? "<button type=\"button\" class=\"btn small kmrcfix\" data-rcfix=\"" + x[0] + "\">" + esc(tt("rc_fix").replace("{t}", x[4].toFixed(2))) + "</button>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
     }
     /* Vorschläge: Schächte an Knicken und im Richtabstand, Werklöcher an Abzweigen */
     function sugCompute() {
@@ -11648,6 +11659,7 @@ var FOTO = (function () {
         var tk = $("#kmToolsBody [data-k=mline]"); if (tk) { tk.focus(); tk.classList.add("lyhl"); setTimeout(function () { tk.classList.remove("lyhl"); }, 1600); } return; }
       var pab = e.target.closest("[data-pa]"); if (pab) { if (pab.getAttribute("data-pa") === "new") { paintSrc = null; sel = null; msel = {}; refresh(); } else { var pmb = $("[data-k=mpaint]"); if (pmb && mode === "paint") pmb.click(); } return; }   /* Pinsel-Leiste */
       var gfb = e.target.closest("[data-lygof]"); if (gfb && LY) { if (!reqJump(gfb.getAttribute("data-lygof"))) lyGo("gof:" + gfb.getAttribute("data-lygof")); return; }
+      var rfx = e.target.closest("[data-rcfix]"); if (rfx) { depthFix(rfx.getAttribute("data-rcfix")); return; }
       var ftb = e.target.closest("[data-foto],[data-fv]"); if (ftb) { if (ftb.dataset.foto) ftPickObj(ftb.dataset.foto); else ftView(ftb.dataset.fv); return; }
       var b = e.target.closest("[data-k],[data-z],[data-d],[data-n]"); if (!b) return; askHide();
       if (b.dataset.n) { var nn = b.dataset.n.split("|"); return nudge(nn[0], nn[1]); }
