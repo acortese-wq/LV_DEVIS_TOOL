@@ -10,3 +10,4 @@ tests/node_modules/
 !docs/3d/*.png
 !docs/ux-runde2/*.png
 !tests/fixtures/*.png
+tests/fixtures/au/real.pdf

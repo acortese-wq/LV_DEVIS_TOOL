@@ -36,10 +36,13 @@ S=await getS(pg); const o2=S.karte.overlay; const d=o2?Math.hypot(o2.E-ET,o2.N-N
 ok(d<5,'B: Plan-Mitte auf <5 m genau ('+d.toFixed(2)+' m)');
 // C) echter Plan ohne Raster/Ort-Treffer, Verwerfen, Passpunkte-Weg
 await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await require('./lib/k.js').openMid(pg); await pg.click('#kmOvD summary').catch(()=>{}); await pg.click('[data-ov=x]').catch(()=>{});
-await pg.setInputFiles('#kmOvF','/root/.claude/uploads/7f2175f6-f257-5f6f-bbf9-bd4217339f91/f2745209-105B_Situation_Strassenbau_500.pdf'); await pg.waitForFunction(()=>/Keine automatische|Abgleich|Koordinatenraster/.test(document.querySelector('#kmOvMsg').textContent+document.querySelector('#kmOvAutoT').textContent),{timeout:60000});
-console.log('C:',(await pg.textContent('#kmOvMsg')).slice(0,60)); ok(/Keine automatische/.test(await pg.textContent('#kmOvMsg')),'C: ohne Raster/Treffer klare Meldung, Passpunkte bleiben möglich');
+const realPlan=require('path').join(__dirname,'fixtures','au','real.pdf');   /* echter Plan (vertraulich, nicht im Repo): nur prüfen, wenn lokal vorhanden – früher ein Pfad ausserhalb des Repos */
+if(fs.existsSync(realPlan)){ await pg.setInputFiles('#kmOvF',realPlan); await pg.waitForFunction(()=>/Keine automatische|Abgleich|Koordinatenraster/.test(document.querySelector('#kmOvMsg').textContent+document.querySelector('#kmOvAutoT').textContent),{timeout:60000});
+console.log('C:',(await pg.textContent('#kmOvMsg')).slice(0,60)); ok(/Keine automatische/.test(await pg.textContent('#kmOvMsg')),'C: ohne Raster/Treffer klare Meldung, Passpunkte bleiben möglich'); }
+else console.log('  (C: echter Plan tests/fixtures/au/real.pdf nicht vorhanden – Teil übersprungen)');
 ok(await pg.isEnabled('[data-k=mgeo]'),'C: Passpunkte setzen verfügbar');
 await pg.setInputFiles('#kmOvF',require('./lib/k.js').FX('au/match.pdf')); await pg.waitForSelector('#kmOvAuto:not([hidden])',{timeout:60000}); await pg.click('[data-oa=no]'); ok(await pg.isHidden('#kmOvAuto'),'Verwerfen blendet Vorschlag aus');
 await pg.setInputFiles('#kmOvF',require('./lib/k.js').FX('au/match2.pdf')); await pg.waitForSelector('#kmOvAuto:not([hidden])',{timeout:60000}); await pg.click('[data-oa=ref]'); ok((await pg.getAttribute('[data-k=mgeo]','aria-pressed'))==='true','Verfeinern startet Passpunkt-Modus');
 ok(pg.errs.length===0,'keine JS-Fehler '+pg.errs.join('|'));
+await pg.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{}); await hp.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{});
 await b.close();})();

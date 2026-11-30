@@ -9,17 +9,25 @@
   var SEARCH = "https://api3.geo.admin.ch/rest/services/ech/SearchServer", WMS = "https://wms.geo.admin.ch/";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
-  /* WGS84 <-> LV95 (swisstopo-Näherungsformeln, < 1 m) */
+  /* WGS84 <-> LV95 streng (30.11.2026): schiefachsige Zylinderprojektion auf dem Bessel-Ellipsoid + 3-Parameter-Verschiebung CH1903+ → WGS84 (swisstopo, «Formeln und Konstanten …»).
+     Gegen swisstopo REFRAME geprüft: ±1 cm (vorher Näherungsformel: Chur 0.3 m, Bern 0.4 m, Genf 2.3 m). Höhe 500 m angenommen (Einfluss < 2 cm). */
+  var GD = Math.PI / 180, GA = 6377397.155, GE2 = 0.006674372230614, GE = Math.sqrt(GE2), GF0 = (46 + 57 / 60 + 8.66 / 3600) * GD, GL0 = (7 + 26 / 60 + 22.5 / 3600) * GD;
+  var GR = GA * Math.sqrt(1 - GE2) / (1 - GE2 * Math.pow(Math.sin(GF0), 2)), GAL = Math.sqrt(1 + GE2 / (1 - GE2) * Math.pow(Math.cos(GF0), 4)), GB0 = Math.asin(Math.sin(GF0) / GAL);
+  var GK = Math.log(Math.tan(Math.PI / 4 + GB0 / 2)) - GAL * Math.log(Math.tan(Math.PI / 4 + GF0 / 2)) + GAL * GE / 2 * Math.log((1 + GE * Math.sin(GF0)) / (1 - GE * Math.sin(GF0)));
+  var GSH = [674.374, 15.056, 405.346], GWA = 6378137, GWE2 = 0.00669437999013, GH = 500;
+  function geoCart(phi, lam, h, a, e2) { var n = a / Math.sqrt(1 - e2 * Math.sin(phi) * Math.sin(phi)); return [(n + h) * Math.cos(phi) * Math.cos(lam), (n + h) * Math.cos(phi) * Math.sin(lam), (n * (1 - e2) + h) * Math.sin(phi)]; }
+  function cartGeo(x, y, z, a, e2) { var lam = Math.atan2(y, x), p = Math.hypot(x, y), phi = Math.atan2(z, p * (1 - e2)); for (var i = 0; i < 6; i++) { var n = a / Math.sqrt(1 - e2 * Math.sin(phi) * Math.sin(phi)); phi = Math.atan2(z + e2 * n * Math.sin(phi), p); } return [phi, lam]; }
   function toLV95(lat, lon) {
-    var p = (lat * 3600 - 169028.66) / 10000, l = (lon * 3600 - 26782.5) / 10000;
-    return [2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l * l * l,
-      1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p * p * p];
+    var c = geoCart(lat * GD, lon * GD, GH, GWA, GWE2), g = cartGeo(c[0] - GSH[0], c[1] - GSH[1], c[2] - GSH[2], GA, GE2), phi = g[0], lam = g[1];
+    var S = GAL * Math.log(Math.tan(Math.PI / 4 + phi / 2)) - GAL * GE / 2 * Math.log((1 + GE * Math.sin(phi)) / (1 - GE * Math.sin(phi))) + GK, b = 2 * (Math.atan(Math.exp(S)) - Math.PI / 4), l = GAL * (lam - GL0);
+    var lb = Math.atan(Math.sin(l) / (Math.sin(GB0) * Math.tan(b) + Math.cos(GB0) * Math.cos(l))), bb = Math.asin(Math.cos(GB0) * Math.sin(b) - Math.sin(GB0) * Math.cos(b) * Math.cos(l));
+    return [2600000 + GR * lb, 1200000 + GR / 2 * Math.log((1 + Math.sin(bb)) / (1 - Math.sin(bb)))];
   }
   function toWGS(e, n) {
-    var y = (e - 2600000) / 1e6, x = (n - 1200000) / 1e6;
-    var l = 2.6779094 + 4.728982 * y + 0.791484 * y * x + 0.1306 * y * x * x - 0.0436 * y * y * y;
-    var p = 16.9023892 + 3.238272 * x - 0.270978 * y * y - 0.002528 * x * x - 0.0447 * y * y * x - 0.0140 * x * x * x;
-    return [p * 100 / 36, l * 100 / 36];
+    var lb = (e - 2600000) / GR, bb = 2 * (Math.atan(Math.exp((n - 1200000) / GR)) - Math.PI / 4);
+    var b = Math.asin(Math.cos(GB0) * Math.sin(bb) + Math.sin(GB0) * Math.cos(bb) * Math.cos(lb)), l = Math.atan(Math.sin(lb) / (Math.cos(GB0) * Math.cos(lb) - Math.sin(GB0) * Math.tan(bb)));
+    var lam = GL0 + l / GAL, phi = b, t = (Math.log(Math.tan(Math.PI / 4 + b / 2)) - GK) / GAL; for (var i = 0; i < 6; i++) phi = 2 * Math.atan(Math.exp(t + GE * Math.log(Math.tan(Math.PI / 4 + Math.asin(GE * Math.sin(phi)) / 2)))) - Math.PI / 2;
+    var c = geoCart(phi, lam, GH, GA, GE2), w = cartGeo(c[0] + GSH[0], c[1] + GSH[1], c[2] + GSH[2], GWA, GWE2); return [w[0] / GD, w[1] / GD];
   }
   function lineLen(pts) { var s = 0; for (var i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return s; }
   /* Schräglänge einer Linie (aus dem Höhenprofil), wenn «mit Schräglänge rechnen» gilt und das Profil zur Geometrie passt */
@@ -34,6 +42,7 @@
   function slopeLen(pts, lines) { var sg = JSON.stringify(pts), l = null; if (slopeOn()) (lines || []).forEach(function (x) { if (!l && x.hz && x.hz.sig === sg) l = x; }); return l ? lineSlopeS(l) : lineLen(pts); }
   function total(lines) { return (lines || []).reduce(function (a, l) { return a + lineLen(l); }, 0); }
   function fmt(v) { return (Math.round(v * 10) / 10).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function fmt2(v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
   /* Ein einziges WMS-Bild pro Kartenausschnitt statt Kacheln: keine Nähte/Versätze an Kachelgrenzen, Beschriftung nur einmal (Parzellenplan, OpenData AV) */
   /* WMS als ein Bild über dem Kartenausschnitt (+50 % Rand). Der Dienst «cadastralwebmap» ist ein weitergereichter Dienst: als kleine Kacheln liefert er
@@ -2935,6 +2944,23 @@
       return p.filter(function (_, i) { return keep[i]; });
     }
     /* Leitung aus einem DXF-Linienzug */
+    /* LV03 exakt (30.11.2026): Die einfache Umrechnung (+2 000 000 / +1 000 000) weicht regional bis über 1 m ab (Chur 0.9 m). swisstopo REFRAME liefert an 3×3 Rasterpunkten
+       über die DXF-Ausdehnung die exakte Verschiebung (FINELTRA); dazwischen bilinear interpoliert (mm-genau). Nur Koordinaten werden gesendet. Ohne Verbindung bleibt die Näherung mit Hinweis. */
+    var REFRAME = "https://geodesy.geo.admin.ch/reframe/lv03tolv95";
+    function lv03Grid(it, cb) {
+      var x0 = 1e12, x1 = -1e12, y0 = 1e12, y1 = -1e12; it.forEach(function (s) { (s.t ? [s.p] : s.p).forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
+      if (x0 > x1 || !window.fetch) { cb(null); return; } var n = x1 - x0 < 2 && y1 - y0 < 2 ? 1 : 3, P = [], done = false;
+      for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) P.push([n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), n === 1 ? (y0 + y1) / 2 : y0 + (y1 - y0) * j / (n - 1)]);
+      var to = setTimeout(function () { if (!done) { done = true; cb(null); } }, 9000);
+      Promise.all(P.map(function (q) { return fetch(REFRAME + "?easting=" + (q[0] - 2e6).toFixed(3) + "&northing=" + (q[1] - 1e6).toFixed(3) + "&format=json").then(function (r) { if (!r.ok) throw new Error("reframe " + r.status); return r.json(); }).then(function (j) { var E = parseFloat(j.easting), N = parseFloat(j.northing); if (!(E > 2.4e6 && N > 1e6)) throw new Error("reframe"); return [E - q[0], N - q[1]]; }); }))
+        .then(function (d) { if (done) return; done = true; clearTimeout(to); cb({ x0: x0, x1: x1, y0: y0, y1: y1, n: n, d: d }); })["catch"](function () { if (done) return; done = true; clearTimeout(to); cb(null); });
+    }
+    function lv03At(G, q) {   /* Verschiebung an q (bilinear im 3×3-Raster) */
+      if (G.n === 1) return G.d[0]; var u = G.x1 > G.x0 ? Math.max(0, Math.min(1, (q[0] - G.x0) / (G.x1 - G.x0))) * 2 : 0, v = G.y1 > G.y0 ? Math.max(0, Math.min(1, (q[1] - G.y0) / (G.y1 - G.y0))) * 2 : 0;
+      var i = Math.min(1, Math.floor(u)), j = Math.min(1, Math.floor(v)), fu = u - i, fv = v - j, D = function (a, b) { return G.d[b * 3 + a]; };
+      return [0, 1].map(function (k) { return (1 - fu) * (1 - fv) * D(i, j)[k] + fu * (1 - fv) * D(i + 1, j)[k] + (1 - fu) * fv * D(i, j + 1)[k] + fu * fv * D(i + 1, j + 1)[k]; });
+    }
+    function lv03Apply(G, it) { var mx = 0; it.forEach(function (s) { var f = function (q) { var d = lv03At(G, q); mx = Math.max(mx, Math.hypot(d[0], d[1])); return [Math.round((q[0] + d[0]) * 1000) / 1000, Math.round((q[1] + d[1]) * 1000) / 1000]; }; if (s.t) s.p = f(s.p); else s.p = s.p.map(f); }); return mx; }
     function dxfToLine(s) { var b = dxfBel(s), cf = clone(lastCfg); if (b && b.rt) cf.rt = b.rt; var l = { id: nid("l"), pts: s.p.map(function (q) { return q.slice(); }), rid: null, rohr: clone(opt.defRohr), cfg: cf, dxf: s.l }; if (b) l.dxfBel = b.t; lineSync(l); M.lines.push(l); return l; }
     function dxfFit(pts) { try { map.fitBounds(L.latLngBounds(pts.map(AD.ll)).pad(0.1), { maxZoom: 19 }); } catch (x) { } }
     /* Importfenster: je Layer «anzeigen» und «als Leitung übernehmen» */
@@ -2944,6 +2970,7 @@
       var sk = Object.keys(res.skip).map(function (k) { return k + " " + res.skip[k]; }).join(", ");
       a.innerHTML = '<p class="kmrt-t" id="kmDxfT"><b>' + esc(tt("km_dxfT")) + "</b> · " + esc(fname) + '</p><p class="hint">' + esc(tt("km_dxfInfo2").replace("{g}", nL).replace("{t}", res.nTxt).replace("{k}", ln.length).replace("{c}", res.sys)) +
         (sk ? " " + esc(tt("km_dxfSkip").replace("{s}", sk)) : "") + (res.bad ? " " + esc(tt("km_dxfBad").replace("{n}", res.bad)) : "") + (res.simp ? " " + esc(tt("km_dxfSimp").replace("{m}", String(res.simp))) : "") + (M.dxf ? " " + esc(tt("km_dxfRepl")) : "") + "</p>" + (res.scheme === "sc" ? '<p class="hint kmdxsc">ℹ ' + esc(tt("dx_sc")) + "</p>" : "") +
+        (res.ref ? '<p class="hint kmdxref' + (res.ref === "reframe" ? "" : " reqmsg") + '" role="status">' + esc(res.ref === "reframe" ? tt("dx_ref_ok").replace("{d}", fmt2(res.refD)) : tt("dx_ref_no")) + "</p>" : "") +
         '<table class="kmdxtab"><thead><tr><th scope="col">' + esc(tt("km_dxfLays")) + '</th><th scope="col">' + esc(tt("km_dxfShow")) + '</th><th scope="col">' + esc(tt("km_dxfAsLine")) + "</th></tr></thead><tbody>" +
         ln.map(function (l, i) { var L1 = res.lay[l], lb = dxfLbl(l); return '<tr><th scope="row"><input type="color" class="kmdxcol" data-dxc="' + esc(l) + '" value="' + esc(hexCol(L1.c)) + '" aria-label="' + esc(tt("km_dxfCol") + ": " + (lb || l)) + '" title="' + esc(tt("km_dxfCol_t")) + '">' + (lb ? esc(lb) + ' <span class="hint kmdxc">' + esc(l) + "</span>" : esc(l)) + ' <span class="hint">(' + L1.n + ")</span></th>" +
           '<td><input type="checkbox" data-dxs="' + esc(l) + '" checked aria-label="' + esc(tt("km_dxfShow") + ": " + l) + '"></td><td>' + (L1.k ? '<input type="checkbox" data-dxl="' + esc(l) + '" aria-label="' + esc(tt("km_dxfAsLine") + ": " + l + " (" + L1.k + ")") + '"> <span class="hint">' + L1.k + "</span>" : "–") + "</td></tr>"; }).join("") +
@@ -2957,7 +2984,7 @@
         var show = {}, want = {}; a.querySelectorAll("[data-dxs]").forEach(function (c) { show[c.getAttribute("data-dxs")] = c.checked; }); a.querySelectorAll("[data-dxl]").forEach(function (c) { if (c.checked) want[c.getAttribute("data-dxl")] = 1; });
         endLine(); var old = M.dxf || null, sn = JSON.stringify(M, noDxf); undoSt.push(sn); redoSt.length = 0; lyEdited = true;
         var lay = {}; ln.forEach(function (l) { var R0 = res.lay[l]; lay[l] = { c: colU[l] || R0.c, n: R0.n, k: R0.k, on: show[l] !== false }; if (colU[l]) lay[l].fc = 1; if (R0.w) lay[l].w = R0.w; if (R0.d) lay[l].d = R0.d; if (R0.g != null) lay[l].g = R0.g; });
-        M.dxf = { name: fname, sys: res.sys, lay: lay, it: res.it, sc: res.scheme || "" };
+        M.dxf = { name: fname, sys: res.sys, lay: lay, it: res.it, sc: res.scheme || "" }; if (res.ref) M.dxf.ref = res.ref;
         var made = res.it.filter(function (s) { return s.k && want[s.l]; }).map(dxfToLine);
         a.remove(); dxfCache = null; if (made.length) sel = { id: made[0].id }; refresh(); dxfPanel();   /* dxfPanel zeichnet auch neu */
         var tg = $(".kmmidtog"); if (tg && tg.getAttribute("aria-expanded") !== "true") tg.click();   /* Fenster «Ebenen» mit der Layerliste zeigen */
@@ -3001,7 +3028,7 @@
     function dxfPanel() {
       dxfDraw(); var d = $("#kmDxfD"), b = $("#kmDxfB"); if (!d || !b) return; var D = M.dxf; d.hidden = !D; if (!D) { b.innerHTML = ""; return; }
       var ln = Object.keys(D.lay).sort(function (x, y) { var gx = D.lay[x].g == null ? 9 : D.lay[x].g, gy = D.lay[y].g == null ? 9 : D.lay[y].g; return gx - gy || x.localeCompare(y); });
-      b.innerHTML = '<p class="hint">' + esc(D.name || "DXF") + " · " + D.it.length + " " + esc(tt("km_dxfObj")) + " · " + esc(D.sys || "LV95") + '</p><div class="kmbar"><button type="button" class="btn ghost small" data-dxa="on">' + esc(tt("km_dxfAllOn")) + '</button><button type="button" class="btn ghost small" data-dxa="off">' + esc(tt("km_dxfAllOff")) + "</button></div>" +
+      b.innerHTML = '<p class="hint">' + esc(D.name || "DXF") + " · " + D.it.length + " " + esc(tt("km_dxfObj")) + " · " + esc(D.sys || "LV95") + (D.sys === "LV03" ? " (" + esc(tt(D.ref === "reframe" ? "dx_ref_ex" : "dx_ref_ap")) + ")" : "") + "</p>" + (D.sys === "LV03" && D.ref !== "reframe" ? '<div class="kmbar"><button type="button" class="btn small" data-dxa="ref">' + esc(tt("dx_ref_btn")) + "</button></div>" : "") + '<div class="kmbar"><button type="button" class="btn ghost small" data-dxa="on">' + esc(tt("km_dxfAllOn")) + '</button><button type="button" class="btn ghost small" data-dxa="off">' + esc(tt("km_dxfAllOff")) + "</button></div>" +
         (D.sc ? '<p class="hint kmdxsc">' + esc(tt("dx_scShort")) + "</p>" : "") +
         '<ul class="kmdxl">' + ln.map(function (l) { var L1 = D.lay[l], lb = dxfLbl(l); return '<li><input type="color" class="kmdxcol" data-dxc="' + esc(l) + '" value="' + esc(hexCol(L1.c)) + '" aria-label="' + esc(tt("km_dxfCol") + ": " + (lb || l)) + '" title="' + esc(tt("km_dxfCol_t")) + '"><label class="check"><input type="checkbox" data-dxo="' + esc(l) + '"' + (L1.on ? " checked" : "") + '><span>' + (lb ? esc(lb) + ' <span class="hint kmdxc">' + esc(l) + "</span>" : esc(l)) + ' <span class="hint">(' + L1.n + ")</span></span></label>" +
           (L1.k ? '<button type="button" class="btn ghost small" data-dxk="' + esc(l) + '" title="' + esc(tt("km_dxfLayLine_t")) + '" aria-label="' + esc(tt("km_dxfLayLine") + ": " + l) + '">' + esc(tt("km_dxfLayLine")) + "</button>" : "") + "</li>"; }).join("") + "</ul>" +
@@ -3016,6 +3043,11 @@
         var a = e.target.closest("[data-dxa]"), k = e.target.closest("[data-dxk]"), D = M.dxf; if (!D) return;
         if (k) { var ly = k.getAttribute("data-dxk"), its = D.it.filter(function (s) { return s.k && s.l === ly; }); if (!its.length) return; snap(); var made = its.map(dxfToLine); sel = { id: made[0].id }; refresh(); toast(dlg, tt("km_dxfDone").replace("{n}", made.length), tt("km_undoBtn"), function () { undo(); }); return; }
         if (!a) return; var w = a.dataset.dxa;
+        if (w === "ref") { a.disabled = true; toast(dlg, tt("dx_ref_run")); lv03Grid(D.it, function (G) { a.disabled = false; if (!G || M.dxf !== D) { toast(dlg, tt("dx_ref_no")); return; }   /* bestehendes LV03-DXF nachträglich exakt */
+            snap(); var mv = M.lines.filter(function (l) { return l.dxf != null; }), ends = {}; mv.forEach(function (l) { ends[l.id] = 1; }); var mp = M.pts.filter(function (p) { return mv.some(function (l) { return l.s === p.id || l.e === p.id; }); });
+            var dm = lv03Apply(G, D.it); D.ref = "reframe"; dxfCache = null; refresh(); dxfPanel();
+            var go = function () { snap(); mv.forEach(function (l) { l.pts = l.pts.map(function (q) { var d = lv03At(G, q); return [q[0] + d[0], q[1] + d[1]]; }); }); mp.forEach(function (p) { var d = lv03At(G, p.pt); p.pt = [p.pt[0] + d[0], p.pt[1] + d[1]]; }); refresh(); toast(dlg, tt("dx_ref_moved").replace("{n}", mv.length + mp.length), tt("km_undoBtn"), function () { undo(); }); };
+            if (mv.length || mp.length) toast(dlg, tt("dx_ref_ok").replace("{d}", fmt2(dm)) + " " + tt("dx_ref_move").replace("{n}", mv.length + mp.length), tt("dx_ref_mv"), go); else toast(dlg, tt("dx_ref_ok").replace("{d}", fmt2(dm)), tt("km_undoBtn"), function () { undo(); }); }); return; }
         if (w === "col" || w === "orig") { var v1 = ($("#kmDxfAllC2") || {}).value || DXF_VIOLET; Object.keys(D.lay).forEach(function (l) { var L0 = D.lay[l]; if (w === "col") { L0.c0 = L0.c0 || L0.c; L0.c = v1; L0.fc = 1; } else { if (L0.c0) L0.c = L0.c0; delete L0.fc; } }); lyEdited = true; dxfPanel(); return; }
         if (w === "on" || w === "off") { Object.keys(D.lay).forEach(function (l) { D.lay[l].on = w === "on"; }); lyEdited = true; dxfPanel(); }
         else if (w === "new") { var fi = $("#kmDxfF"); if (fi) { fi.value = ""; fi.click(); } }
@@ -3083,6 +3115,7 @@
       if (!ch) { undoSt.pop(); toast(dlg, tt("pa_same").replace("{o}", paintName(f))); return; }
       refresh(); toast(dlg, tt("pa_done").replace("{o}", paintName(f)).replace("{s}", paintName(sf)), tt("km_undoBtn"), function () { undo(); });
     }
+    dlg.addEventListener("change", function (e) { var ri = e.target.closest && e.target.closest("[data-rqi]"); if (ri && LY && LY.setRec) { var rq = ri.getAttribute("data-rqi").split(":"); LY.setRec(rq[0], +rq[1], rq[2], ri.value); lyEdited = true; costSoon(); return; } });   /* Pflichtangabe direkt im Hinweis */
     dlg.addEventListener("change", function (e) { var c = e.target.closest && e.target.closest("[data-pac]"); if (!c) return; PAINTC[c.getAttribute("data-pac")] = c.checked ? 1 : 0; try { localStorage.setItem("lvd-km-paint", JSON.stringify(PAINTC)); } catch (x) { } });   /* Wahl «Rohre/Graben/Oberfläche» nur im Browser */
     function paintBar() {
       var b = $("#kmPaint"); if (!b) return; var on = mode === "paint"; b.hidden = !on; if (!on) { b.innerHTML = ""; return; }
@@ -3536,6 +3569,18 @@
       if (!lyDock.q) try { if (lyNq.matches) localStorage.setItem("lvd-ly-dockn", JSON.stringify({ c: lyD.c })); else { lyWideC = lyD.c; localStorage.setItem("lvd-ly-dock", JSON.stringify(lyD)); } } catch (e) { }
       if (PF) pfRender(); setTimeout(function () { try { map.invalidateSize({ animate: false }); } catch (e) { } }, 30);
     }
+    /* Pflichtangabe (30.11.2026): Datensatz mit Kartenobjekt → Karte bleibt, Objekt wird gewählt, Feld in den Eigenschaften fokussiert; ohne Kartenobjekt → Feld im Hinweis (app.js) */
+    var REQ_CTL = { graben: { T: "km_lt_T", name: "km_name" }, schacht: { typ: "km_typ", name: "km_name" }, werkloch: { ts: "km_wlT", name: "km_name" }, geb: { name: "km_name" } };
+    function reqObj(uid) { if (!uid) return null; var r = null; [["lines", "rid"], ["pts", "sid"], ["wl", "sid"], ["geb", "sid"], ["areas", "rid"]].forEach(function (a) { if (!r) (M[a[0]] || []).forEach(function (o) { if (!r && o[a[1]] === uid) r = o; }); }); return r; }
+    function reqJump(v) {
+      var q = String(v || "").split(":"), uid = LY && LY.recUid ? LY.recUid(q[0], +q[1]) : null, o = reqObj(uid); if (!o) return false;
+      exSelect(o.id); setTimeout(function () {
+        var row = dlg.querySelector('#kmObj [data-rid="' + o.id + '"]'), k = (REQ_CTL[q[0]] || {})[q[2]], c = row && k ? row.querySelector('[aria-label="' + tt(k).replace(/"/g, '\\"') + '"]') : null, lab = LY.reqLab ? LY.reqLab(q[0], q[2]) : q[2];
+        if (c) { try { c.scrollIntoView({ block: "center" }); } catch (x) { } c.focus(); c.classList.add("kmreqhl"); setTimeout(function () { c.classList.remove("kmreqhl"); }, 2500); toast(dlg, tt("rq_here").replace("{f}", lab)); }
+        else toast(dlg, tt("rq_rec").replace("{f}", lab), tt("rq_recGo"), function () { lyGo("gof:" + v); });
+      }, 120);
+      return true;
+    }
     function lyGo(t) {
       if (t === "map") return; if (cur || curN || curA || tmp.length) endLine();
       if (!lyEdited) { close(); LY.go(t); return; }
@@ -3711,7 +3756,9 @@
         if (/^AutoCAD Binary DXF/.test(String.fromCharCode.apply(null, by.subarray(0, 22)))) { toast(dlg, "⚠ " + tt("km_dxfBin")); return; }
         try { t = new TextDecoder("utf-8", { fatal: true }).decode(by); } catch (e) { t = new TextDecoder("windows-1252").decode(by); }   /* UTF-8, sonst ANSI (Windows-1252) */
         var res; try { res = dxfParse(t); } catch (e) { if (window.console) console.error(e); res = { it: [] }; }
-        if (!res.it.length) { toast(dlg, "⚠ " + tt("km_dxfNone")); return; } dxfAsk(res, f.name); };
+        if (!res.it.length) { toast(dlg, "⚠ " + tt("km_dxfNone")); return; }
+        if (res.sys !== "LV03") { dxfAsk(res, f.name); return; }
+        toast(dlg, tt("dx_ref_run")); lv03Grid(res.it, function (G) { if (G) { res.refD = lv03Apply(G, res.it); res.ref = "reframe"; } else res.ref = "approx"; dxfAsk(res, f.name); }); };
       rd.readAsArrayBuffer(f);
     });
 
@@ -3741,7 +3788,7 @@
         if (window.__LYMOB && window.matchMedia && window.matchMedia("(max-width:860px)").matches) window.__LYMOB.show("tools");
         var tk = $("#kmToolsBody [data-k=mline]"); if (tk) { tk.focus(); tk.classList.add("lyhl"); setTimeout(function () { tk.classList.remove("lyhl"); }, 1600); } return; }
       var pab = e.target.closest("[data-pa]"); if (pab) { if (pab.getAttribute("data-pa") === "new") { paintSrc = null; sel = null; msel = {}; refresh(); } else { var pmb = $("[data-k=mpaint]"); if (pmb && mode === "paint") pmb.click(); } return; }   /* Pinsel-Leiste */
-      var gfb = e.target.closest("[data-lygof]"); if (gfb && LY) { lyGo("gof:" + gfb.getAttribute("data-lygof")); return; }
+      var gfb = e.target.closest("[data-lygof]"); if (gfb && LY) { if (!reqJump(gfb.getAttribute("data-lygof"))) lyGo("gof:" + gfb.getAttribute("data-lygof")); return; }
       var ftb = e.target.closest("[data-foto],[data-fv]"); if (ftb) { if (ftb.dataset.foto) ftPickObj(ftb.dataset.foto); else ftView(ftb.dataset.fv); return; }
       var b = e.target.closest("[data-k],[data-z],[data-d],[data-n]"); if (!b) return; askHide();
       if (b.dataset.n) { var nn = b.dataset.n.split("|"); return nudge(nn[0], nn[1]); }
