@@ -1234,7 +1234,8 @@ body.report-print #reportDoc{display:block!important;padding:0;font-size:9pt;col
 
 /* Mehrfachauswahl */
 .kmmsb{position:absolute;top:8px;left:52px;right:52px;z-index:660;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:5px 8px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px);font-size:12.5px}.kmmsb[hidden]{display:none}
-.kmmsb.kmpaint{top:56px}.kmpaint .kmpa-i{font-size:16px}.kmpaint .kmpa-s{font-size:13px}.kmpaint .kmpa-d{color:var(--ink-soft)}.kmpaint .kmpa-c{display:inline-flex;flex-wrap:wrap;gap:4px 10px}.kmpaint .kmpa-c input{width:auto}   /* Pinsel-Leiste */
+.kmmsb.kmpaint{top:56px}.kmcsug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;padding:6px 8px;border:1px dashed var(--rule-strong);border-radius:8px}.kmcsug .hint{flex:1 0 100%;margin:0}.kmcsug .btn{text-align:left;white-space:normal}   /* Verbinden-Vorschläge */
+.kmpaint .kmpa-i{font-size:16px}.kmpaint .kmpa-s{font-size:13px}.kmpaint .kmpa-d{color:var(--ink-soft)}.kmpaint .kmpa-c{display:inline-flex;flex-wrap:wrap;gap:4px 10px}.kmpaint .kmpa-c input{width:auto}   /* Pinsel-Leiste */
 .kmmsb label{display:inline-flex;align-items:center;gap:3px;font-weight:600}.kmmsb input{width:52px;padding:3px 5px;font-size:13px}.kmmsb #kmMsN{font-weight:700;color:var(--navy)}.kmmsb .del{color:#b8332a}
 .kmrubber{position:absolute;z-index:700;border:2px dashed #0b6b72;background:rgba(13,71,200,.1);pointer-events:none}
 
@@ -5752,6 +5753,17 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     ws_tools: ["Werkzeuge", "Outils", "Strumenti", "Tools"],
     ws_sel: ["Auswahl", "Sélection", "Selezione", "Selection"],
     km_paint: ["Pinsel", "Pinceau", "Pennello", "Brush"],
+    fg_pt: ["Linienende an «{o}» angehängt.", "Extrémité de ligne raccordée à «{o}».", "Estremità della linea collegata a «{o}».", "Line end attached to “{o}”."],
+    fg_geb: ["Linienende an «{o}» angehängt.", "Extrémité de ligne raccordée à «{o}».", "Estremità della linea collegata a «{o}».", "Line end attached to “{o}”."],
+    fg_mid: ["Abzweigung an «{o}» angeschlossen.", "Dérivation raccordée à «{o}».", "Derivazione collegata a «{o}».", "Branch connected to “{o}”."],
+    fg_split: ["Linie an «{o}» geteilt und angeschlossen.", "Ligne divisée et raccordée à «{o}».", "Linea divisa e collegata a «{o}».", "Line split and connected at “{o}”."],
+    cs_title: ["Verbinden: offenes Linienende in der Nähe", "Relier : extrémité libre à proximité", "Collegare: estremità libera nelle vicinanze", "Connect: free line end nearby"],
+    cs_start: ["Anfang", "Début", "Inizio", "Start"],
+    cs_end: ["Ende", "Fin", "Fine", "End"],
+    cs_pt: ["{w} an «{o}» anschliessen ({d} m)", "{w} : raccorder à «{o}» ({d} m)", "{w}: collegare a «{o}» ({d} m)", "{w}: attach to “{o}” ({d} m)"],
+    cs_join: ["{w} mit «{o}» zu einer Linie verbinden ({d} m)", "{w} : réunir avec «{o}» en une ligne ({d} m)", "{w}: unire con «{o}» in una linea ({d} m)", "{w}: join with “{o}” into one line ({d} m)"],
+    cs_mid: ["{w} als Abzweigung an «{o}» anschliessen ({d} m)", "{w} : raccorder en dérivation à «{o}» ({d} m)", "{w}: collegare come derivazione a «{o}» ({d} m)", "{w}: connect as branch to “{o}” ({d} m)"],
+    fg_loose: ["Linie von «{o}» gelöst.", "Ligne détachée de «{o}».", "Linea staccata da «{o}».", "Line detached from “{o}”."],
     km_paintT: ["Eigenschaften übertragen: zuerst ein Objekt als Quelle anklicken, dann beliebig viele Ziele (Esc beendet)", "Transférer les propriétés : cliquer d’abord un objet source, puis autant de cibles que nécessaire (Échap pour terminer)", "Trasferire le proprietà: cliccare prima un oggetto sorgente, poi tutte le destinazioni desiderate (Esc per terminare)", "Copy properties: click a source object first, then as many targets as you like (Esc to finish)"],
     km_helpPaint1: ["Pinsel: Objekt anklicken, dessen Eigenschaften übertragen werden sollen.", "Pinceau : cliquer l’objet dont les propriétés doivent être transférées.", "Pennello: cliccare l’oggetto di cui trasferire le proprietà.", "Brush: click the object whose properties you want to copy."],
     km_helpPaint2: ["Pinsel: Ziele anklicken – sie übernehmen die Eigenschaften der Quelle. Esc beendet.", "Pinceau : cliquer les cibles – elles reprennent les propriétés de la source. Échap pour terminer.", "Pennello: cliccare le destinazioni – riprendono le proprietà della sorgente. Esc per terminare.", "Brush: click targets – they take over the source’s properties. Esc to finish."],
@@ -9120,11 +9132,13 @@ var FOTO = (function () {
       if (!grpMv && isPolyObj(f)) { if (editOp === "seg") return startSegMove(e, f, id); if (editOp !== "line" && !(e.originalEvent && e.originalEvent.altKey)) return; }   /* Punkt-/Einfüge-/Lösch-/Teilen-Art: Strich verschiebt nicht die ganze Linie (Alt = trotzdem ganz) */
       L.DomEvent.stop(e); if (!grpMv) { sel = { id: id }; msel = {}; } snap();
       var objs = (grpMv ? ids : [id]).map(findObj).filter(Boolean).map(function (x) { return { o: x.o, pts: x.o.pts ? x.o.pts.map(function (p) { return p.slice(); }) : null, pt: x.o.pt ? x.o.pt.slice() : null }; }), hasPt = objs.some(function (b) { return !!b.pt; }), raf = 0;
-      var start = AD.pt(e.latlng), moved = false;
+      var start = AD.pt(e.latlng), moved = false, mv = {}; objs.forEach(function (b) { mv[b.o.id] = 1; });
+      objs.forEach(function (b) { if (!b.pts || M.lines.indexOf(b.o) < 0) return; var n = b.pts.length, gAt = function (k) { return M.geb.some(function (g) { return !mv[g.id] && g.lid === b.o.id && AD.dist(g.pt, b.pts[k]) <= 0.3; }); };   /* 30.11.2026: Enden an Schacht/Abzweiger/Einführung bleiben stehen, nur die übrigen Punkte wandern */
+        b.f0 = (b.o.s && !mv[b.o.s] && byId(M.pts, b.o.s)) || gAt(0); b.fN = (b.o.e && !mv[b.o.e] && byId(M.pts, b.o.e)) || gAt(n - 1); });
       map.dragging.disable();
       function mm(ev) {
         var c = AD.pt(ev.latlng), dx = c[0] - start[0], dy = c[1] - start[1]; if (dx || dy) moved = true;
-        objs.forEach(function (b) { if (b.pts) b.o.pts = b.pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); if (b.pt) b.o.pt = [b.pt[0] + dx, b.pt[1] + dy]; if (layers[b.o.id] && layers[b.o.id].upd) layers[b.o.id].upd(); });
+        objs.forEach(function (b) { if (b.pts) { b.o.pts = b.pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); if (b.f0) b.o.pts[0] = b.pts[0].slice(); if (b.fN) b.o.pts[b.pts.length - 1] = b.pts[b.pts.length - 1].slice(); } if (b.pt) b.o.pt = [b.pt[0] + dx, b.pt[1] + dy]; if (layers[b.o.id] && layers[b.o.id].upd) layers[b.o.id].upd(); });
         if (hasPt && !raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); updTotal();
       }
       function up() { map.off("mousemove", mm); document.removeEventListener("mouseup", up); map.dragging.enable(); if (moved) { lastMove = Date.now(); refresh(); if (!grpMv) showProps(id); } else undoSt.pop(); }
@@ -9169,15 +9183,16 @@ var FOTO = (function () {
       var oSel = isOn(o.id), pobj = oSel ? [] : M.pts.concat(M.wl, M.geb, M.sond);   /* nicht gewählte Objekte: kein Griff über einem Schacht/Werkloch/Hauseinführung, damit diese anklick- und ziehbar bleiben */
       o.pts.forEach(function (q, j) {
         if (pobj.some(function (p) { return AD.dist(p.pt, q) <= 0.3 || (M.pts.indexOf(p) >= 0 && inFoot(p, q)) || (M.wl.indexOf(p) >= 0 && inFoot(p, q, true)); })) return;   /* auch innerhalb des Schacht-/Werklochumrisses */
-        var m = vmark(AD.ll(q), "kmv", 14), st = null, isL = M.lines.indexOf(o) >= 0, jt = null;
+        var m = vmark(AD.ll(q), "kmv", 14), st = null, isL = M.lines.indexOf(o) >= 0, jt = null, fg = null;
         m.on("dragstart", function () { snap(); if (isL) st = linkStart(o, j); });
         m.on("drag", function (e) { var c = AD.pt(e.target.getLatLng());
           jt = null; if (isL && (j === 0 || j === o.pts.length - 1)) {   /* Linienende rastet am Ende einer anderen Linie ein: nach dem Loslassen Verbinden anbieten */
             var cp = map.latLngToContainerPoint(AD.ll(c)), bb = null; M.lines.forEach(function (x) { if (x === o || x.pts.length < 2) return; [x.pts[0], x.pts[x.pts.length - 1]].forEach(function (q2) { var qq = map.latLngToContainerPoint(AD.ll(q2)), dd = Math.hypot(qq.x - cp.x, qq.y - cp.y); if (dd <= 18 && (!bb || dd < bb.d)) bb = { d: dd, q: q2, o: x }; }); });
             if (bb) { jt = bb; c = bb.q.slice(); e.target.setLatLng(AD.ll(c)); }
           }
+          fg = null; if (isL && !jt) { fg = fangAt(o, j, c); if (fg) { c = fg.c.slice(); e.target.setLatLng(AD.ll(c)); fangMark(fg); } else fangMark(null); }   /* Fang Linie → Schacht/Einführung/Linie (30.11.2026) */
           if (st && st.any) { c = linkMove(st, o, j, c); e.target.setLatLng(AD.ll(c)); } else o.pts[j] = c; updL(o); updTotal(); });
-        m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; var jj = jt; jt = null; refresh(); showProps(o.id); if (jj) toast(dlg, tt("jn_ask"), tt("jn_do"), function () { finishJoin(joinLines(o, jj.o, 0.5)); }); });
+        m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; var jj = jt, ff = fg; jt = null; fg = null; fangMark(null); var fm = isL ? (ff ? fangLink(o, j, ff) : fangLoose(o, j)) : ""; refresh(); showProps(o.id); if (jj) toast(dlg, tt("jn_ask"), tt("jn_do"), function () { finishJoin(joinLines(o, jj.o, 0.5)); }); else if (fm) { if (ff && ff.k === "mid") { var wh = j === 0 ? "from" : "to"; if (!askTap(o, wh)) toast(dlg, fm, tt("km_undoBtn"), function () { undo(); }); } else toast(dlg, fm, tt("km_undoBtn"), function () { undo(); }); } });
         m.on("dblclick", function (e) { L.DomEvent.stop(e); if (poly && o.pts.length > minPts) { snap(); o.pts.splice(j, 1); refresh(); } });
         m.on("contextmenu", function (e) { L.DomEvent.stop(e); ctxT = Date.now(); vertexMenu(o, j, e); });
         m.on("click", function (e) {
@@ -9220,7 +9235,7 @@ var FOTO = (function () {
       if (!isG) m.on("drag", function (e) { o[key] = AD.pt(e.target.getLatLng());
         if (gb) { var gx = o.pt[0] - gb.s[0], gy = o.pt[1] - gb.s[1]; gb.a.forEach(function (b) { if (b.pts) b.o.pts = b.pts.map(function (p) { return [p[0] + gx, p[1] + gy]; }); if (b.pt) b.o.pt = [b.pt[0] + gx, b.pt[1] + gy]; if (layers[b.o.id] && layers[b.o.id].upd) layers[b.o.id].upd(); }); M.pts.forEach(function (sp) { if (sp !== o && !gb.a.some(function (b) { return b.o === sp; })) return; M.lines.forEach(function (l) { if (l.s === sp.id) l.pts[0] = sp.pt.slice(); if (l.e === sp.id) l.pts[l.pts.length - 1] = sp.pt.slice(); }); }); } if (key === "pt" && M.pts.indexOf(o) >= 0) M.lines.forEach(function (l) { if (l.s === o.id) l.pts[0] = o.pt.slice(); if (l.e === o.id) l.pts[l.pts.length - 1] = o.pt.slice(); updL(l); });
         if (wlA) wlA.forEach(function (x) { x.l.pts[x.k] = o.pt.slice(); updL(x.l); }); });
-      m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; refresh(); showProps(o.id);
+      m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; if (key === "pt" && M.pts.indexOf(o) >= 0) lnkN += ptAuto(o);   /* Fang Schacht → Linie: am Ablageort Linienenden anhängen, durchlaufende Linien teilen */ refresh(); showProps(o.id);
         if (lnkN) { window.__KM_LNK = lnkN; toast(dlg, tt("km_lnk_done").replace("{n}", lnkN), tt("km_undoBtn"), function () { var ub = $("[data-k=undo]"); if (ub) ub.click(); }); lnkN = 0; } });
     }
     function noteLayers(n, edit, on) {
@@ -10083,6 +10098,7 @@ var FOTO = (function () {
         if (l.route) linkHint(r, tt("km_rt_lk"), null); if (l.dxf != null) linkHint(r, tt("km_dxfLk").replace("{l}", dxfLbl(l.dxf) || l.dxf || "0") + (l.dxfBel ? " · " + tt("km_dxfBel").replace("{b}", l.dxfBel) : ""), null);   /* Routenlinie entsteht immer ohne Verbindung (kein from/to, kein Schacht); Hinweis ohne Löschen-Knopf */
         [["from", "km_lk_from"], ["to", "km_lk_to"]].forEach(function (a) { var bl = byId(M.lines, l[a[0]]); if (bl) linkHint(r, tt(a[1]).replace("{n}", M.lines.indexOf(bl) + 1), function () { delete l[a[0]]; delete l.abz; if (a[0] === "from") delete l.baseDir; }, a[0]); });
         if (l.abz) { var ab = l.abz, bb = byId(M.lines, l.from || l.to); linkHint(r, ab.mode === "entn" ? tt("tp_hint_entn").replace("{x}", ab.x).replace("{dn}", ab.dn).replace("{n}", bb ? M.lines.indexOf(bb) + 1 : "?") : tt("tp_hint_tst").replace("{n}", bb ? M.lines.indexOf(bb) + 1 : "?"), null); }
+        var cs = connSug(l); if (cs.length) { var cw = document.createElement("div"); cw.className = "kmcsug"; cw.setAttribute("role", "group"); cw.setAttribute("aria-label", tt("cs_title")); cw.innerHTML = '<p class="hint">' + esc(tt("cs_title")) + "</p>"; cs.forEach(function (sg) { var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn small"; bt.setAttribute("data-cs", sg.j + ":" + sg.k); bt.textContent = sg.t; bt.addEventListener("click", sg.fn); cw.appendChild(bt); }); r.appendChild(cw); }   /* Verbinden mit einem Klick */
         btns(r, l.id); return r;
       };
       M.lines.forEach(function (l, i) { h.appendChild(row_lines(l, i)); });
@@ -11044,6 +11060,57 @@ var FOTO = (function () {
       var l, w, u; if (isWl) { var wd = WL_D[p.wt] || WL_D.ts; l = wd[0]; w = wd[1]; u = nearDir(p.pt); } else { var sp = shaftSpec(p); l = sp.l; w = sp.w; u = shaftDir(p); }
       if (!u) u = [1, 0]; var a = Math.abs(dx * u[0] + dy * u[1]), b = Math.abs(-dx * u[1] + dy * u[0]);
       return a <= (l / 2 + m) * k && b <= (w / 2 + m) * k;
+    }
+    /* ---------- Fang in beide Richtungen (30.11.2026) ----------
+       Griff einer Linie ziehen: Ende rastet im Schacht-/Abzweigerumriss (+30 cm) in der Mitte ein, an einer Gebäudeeinführung (18 px) oder auf einer fremden Linie (T-Abzweigung);
+       Zwischenpunkt im Schachtumriss teilt die Linie am Schacht. Loslassen verbindet fest; ein Ende, das aus dem Umriss gezogen wird, löst sich. */
+    function fangAt(l, j, c) {
+      var n = l.pts.length, end = j === 0 || j === n - 1, best = null;
+      M.pts.forEach(function (p) { if ((end && (l.s === p.id && j === n - 1 || l.e === p.id && j === 0)) || !inFoot(p, c)) return; var d = AD.dist(p.pt, c); if (!best || d < best.d) best = { k: "pt", o: p, c: p.pt.slice(), d: d }; });
+      if (best || !end) return best;
+      var cp = map.latLngToContainerPoint(AD.ll(c));
+      M.geb.forEach(function (g) { var q = map.latLngToContainerPoint(AD.ll(g.pt)), d = Math.hypot(q.x - cp.x, q.y - cp.y); if (d <= 18 && (!best || d < best.d)) best = { k: "geb", o: g, c: g.pt.slice(), d: d }; });
+      if (best) return best;
+      M.lines.forEach(function (x) { if (x === l || x.pts.length < 2) return; var h = segHit(cp, x.pts); if (!h || h.d > 12) return; var a = map.latLngToContainerPoint(AD.ll(x.pts[0])), z = map.latLngToContainerPoint(AD.ll(x.pts[x.pts.length - 1])), qq = map.latLngToContainerPoint(AD.ll(h.q));
+        if (Math.hypot(qq.x - a.x, qq.y - a.y) <= 18 || Math.hypot(qq.x - z.x, qq.y - z.y) <= 18) return; var pj = projPoly(x.pts, c) || { q: h.q, seg: h.seg };   /* Knoten exakt auf der Linie (Landeskoordinaten), nicht pixelgerundet */
+        if (!best || h.d < best.d) best = { k: "mid", o: x, c: [Math.round(pj.q[0] * 1000) / 1000, Math.round(pj.q[1] * 1000) / 1000], d: h.d, seg: pj.seg }; });
+      return best;
+    }
+    var fangLay = null;
+    function fangMark(fg) { if (!fangLay) fangLay = L.layerGroup().addTo(map); fangLay.clearLayers(); if (!fg) return; L.circleMarker(AD.ll(fg.c), { radius: 11, color: "#f28c00", weight: 3, fill: false, interactive: false }).addTo(fangLay); }
+    function fangName(k, o) { var arr = k === "pt" ? M.pts : k === "geb" ? M.geb : M.lines; if (o.name || o.nm) return o.name || o.nm; if (k === "pt" && o.mode === "abz") return tt("km_abzN").replace("{n}", M.pts.filter(function (x) { return x.mode === "abz"; }).indexOf(o) + 1); return tt(k === "pt" ? "km_schN" : k === "geb" ? "km_gebN" : "km_lineN").replace("{n}", arr.indexOf(o) + 1); }
+    function fangLink(l, j, fg) {   /* Rückgabe: Meldung */
+      var n = l.pts.length, end = j === 0 || j === n - 1, nm = fangName(fg.k === "mid" ? "line" : fg.k, fg.o);
+      if (fg.k === "geb") { l.pts[j] = fg.o.pt.slice(); if (l.gid && l.gid !== fg.o.id) { var og = byId(M.geb, l.gid); if (og && og.lid === l.id) delete og.lid; } l.gid = fg.o.id; fg.o.lid = l.id; return tt("fg_geb").replace("{o}", nm); }
+      if (fg.k === "mid") { var bs = fg.o; bs.pts.splice(fg.seg + 1, 0, fg.c.slice()); l.pts[j] = fg.c.slice(); if (j === 0) { delete l.s; l.from = bs.id; } else { delete l.e; l.to = bs.id; } delete l.hz; return tt("fg_mid").replace("{o}", nm); }
+      if (end) { var k = j === 0 ? "s" : "e"; if (l[k] === fg.o.id) { l.pts[j] = fg.o.pt.slice(); return ""; } l.pts[j] = fg.o.pt.slice(); l[k] = fg.o.id; delete l[j === 0 ? "from" : "to"]; delete l.hz; if (j === 0) delete l.baseDir; return tt("fg_pt").replace("{o}", nm); }
+      var p = fg.o, l2 = { id: nid("l"), pts: l.pts.slice(j).map(function (q) { return q.slice(); }), rid: null, rohr: clone(l.rohr), cfg: clone(cfgOf(l)), e: l.e || null, to: l.to || null, hzArt: l.hzArt, hzF: l.hzF };   /* Zwischenpunkt auf Schacht: Linie am Schacht teilen */
+      l2.pts[0] = p.pt.slice(); l.pts = l.pts.slice(0, j + 1); l.pts[j] = p.pt.slice(); l.e = p.id; l.to = null; l2.s = p.id; delete l.hz;
+      if (l.nx) { l2.nx = l.nx; l2.eK = l.eK; var nl = byId(M.lines, l.nx); if (nl) nl.pv = l2.id; delete l.nx; delete l.eK; } if (l.hzH1 != null) { l2.hzH1 = l.hzH1; delete l.hzH1; }
+      if (l.gid) { var g = byId(M.geb, l.gid); if (g && AD.dist(g.pt, l2.pts[l2.pts.length - 1]) < AD.dist(g.pt, l.pts[0])) { l2.gid = l.gid; g.lid = l2.id; delete l.gid; } }
+      lineSync(l2); M.lines.splice(M.lines.indexOf(l) + 1, 0, l2); return tt("fg_split").replace("{o}", nm);
+    }
+    /* Vorschläge im Eigenschaftenfeld: je freies Linienende das nächste Ziel bis 5 m – Schacht/Abzweiger, Einführung, Linienende (zu einer Linie), Linienmitte (Abzweigung) */
+    function connSug(l) {
+      var out = [], n = l.pts.length; if (n < 2 || (plan && !cal.scale)) return out;
+      [[0, "s", "from"], [n - 1, "e", "to"]].forEach(function (a) {
+        var j = a[0], c = l.pts[j], g0 = l.gid && byId(M.geb, l.gid); if (l[a[1]] || l[a[2]] || (g0 && AD.dist(g0.pt, c) <= 0.3) || (j === 0 && l.pv) || (j === n - 1 && l.nx)) return;
+        var best = null, D = 5, tk = function (b) { if (b.d <= D && (!best || b.d < best.d - 0.01)) best = b; };
+        M.pts.forEach(function (p) { if (p.id !== l.s && p.id !== l.e) tk({ k: "pt", o: p, d: AD.dist(p.pt, c) }); });
+        M.geb.forEach(function (g) { tk({ k: "geb", o: g, d: AD.dist(g.pt, c) }); });
+        M.lines.forEach(function (x) { if (x === l || x.pts.length < 2) return; [0, x.pts.length - 1].forEach(function (k) { tk({ k: "end", o: x, d: AD.dist(x.pts[k], c) }); });
+          var pj = projPoly(x.pts, c); if (pj && AD.dist(pj.q, x.pts[0]) > 0.5 && AD.dist(pj.q, x.pts[x.pts.length - 1]) > 0.5) tk({ k: "mid", o: x, d: AD.dist(pj.q, c), c: [Math.round(pj.q[0] * 100) / 100, Math.round(pj.q[1] * 100) / 100], seg: pj.seg }); });
+        if (!best) return; var b = best, w = tt(j === 0 ? "cs_start" : "cs_end"), nm = fangName(b.k === "end" || b.k === "mid" ? "line" : b.k, b.o), d = fmt(b.d);
+        out.push({ j: j, k: b.k, t: tt(b.k === "end" ? "cs_join" : b.k === "mid" ? "cs_mid" : "cs_pt").replace("{w}", w).replace("{o}", nm).replace("{d}", d), fn: function () {
+          if (b.k === "end") { finishJoin(joinLines(l, b.o, D + 0.5)); return; }
+          snap(); var msg = fangLink(l, j, { k: b.k, o: b.o, c: b.k === "mid" ? b.c : b.o.pt.slice(), seg: b.seg }); sel = { id: l.id }; msel = {}; refresh(); showProps(l.id);
+          if (b.k === "mid" && askTap(l, j === 0 ? "from" : "to")) return; toast(dlg, msg, tt("km_undoBtn"), function () { undo(); }); } });
+      });
+      return out;
+    }
+    function fangLoose(l, j) {   /* Ende aus dem Schachtumriss gezogen → Verbindung lösen */
+      var n = l.pts.length, k = j === 0 ? "s" : j === n - 1 ? "e" : null; if (!k || !l[k]) return ""; var p = byId(M.pts, l[k]); if (!p || inFoot(p, l.pts[j])) return "";
+      delete l[k]; return tt("fg_loose").replace("{o}", fangName("pt", p));
     }
     /* Schacht/Abzweiger: Linienenden im Fangbereich fest anhängen (Ende in die Schachtmitte), durchlaufende Linien am Schacht teilen; Rückgabe: Anzahl angehängter Linien */
     function ptAuto(p) {
