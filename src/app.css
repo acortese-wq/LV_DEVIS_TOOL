@@ -533,7 +533,7 @@ kbd{font:inherit;font-size:12px;padding:1px 6px;border:1px solid var(--rule-stro
 .wmark{display:none}@media print{.wmark{display:block;position:fixed;bottom:4mm;left:10mm;font-size:8pt;color:#444}}
 
 /* Oberflächen-Palette beim Zeichnen, Fang Hauseinführung */
-.kmpal{position:absolute;top:8px;left:52px;right:52px;z-index:650;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px)}.kmpal[hidden]{display:none}.kmpalt{font-size:max(11.5px,var(--fsmin,0px));font-weight:700;color:var(--ink-soft);margin-right:2px}.kmpalb{display:inline-flex;align-items:center;gap:4px}
+.kmpal{position:absolute;top:56px;left:52px;right:52px;z-index:1010;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px)}.kmpal[hidden]{display:none}.kmpalt{font-size:max(11.5px,var(--fsmin,0px));font-weight:700;color:var(--ink-soft);margin-right:2px}.kmpalb{display:inline-flex;align-items:center;gap:4px}
 .kmsnap.geb span{background:#b25b00;color:#fff;border-color:#fff;border-radius:4px}.kmsnap.kante span{border-radius:2px;background:#fff;border-color:#b25b00;color:#7a3f00}
 
 /* Fenster (Desktop): Werkzeuge, Ebenen/Katalog, Eigenschaften verschiebbar; Ebenen/Katalog nur bei Bedarf */
@@ -576,8 +576,9 @@ body.report-print #reportDoc{display:block!important;padding:0;font-size:9pt;col
 }
 
 /* Mehrfachauswahl */
-.kmmsb{position:absolute;top:8px;left:52px;right:52px;z-index:660;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:5px 8px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px);font-size:12.5px}.kmmsb[hidden]{display:none}
-.kmmsb.kmpaint{top:56px}.kmreqhl{outline:3px solid #f28c00!important;outline-offset:2px}.lyrqi{font-size:13px}.lyrqin{width:90px;padding:3px 6px;font-size:13px}   /* Pflichtangabe */
+.kmmsb{position:absolute;top:56px;left:52px;right:52px;z-index:1010;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:5px 8px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px);font-size:12.5px}.kmmsb[hidden]{display:none}
+.kmreqhl{outline:3px solid #f28c00!important;outline-offset:2px}.lyrqi{font-size:13px}.lyrqin{width:90px;padding:3px 6px;font-size:13px}   /* Pflichtangabe */
+.lvsvr{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:3000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:min(640px,calc(100vw - 32px));padding:8px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--rule-strong);border-left:4px solid var(--navy);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px}   /* Sichern-Erinnerung */
 .kmcsug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;padding:6px 8px;border:1px dashed var(--rule-strong);border-radius:8px}.kmcsug .hint{flex:1 0 100%;margin:0}.kmcsug .btn{text-align:left;white-space:normal}   /* Verbinden-Vorschläge */
 .kmpaint .kmpa-i{font-size:16px}.kmpaint .kmpa-s{font-size:13px}.kmpaint .kmpa-d{color:var(--ink-soft)}.kmpaint .kmpa-c{display:inline-flex;flex-wrap:wrap;gap:4px 10px}.kmpaint .kmpa-c input{width:auto}   /* Pinsel-Leiste */
 .kmmsb label{display:inline-flex;align-items:center;gap:3px;font-weight:600}.kmmsb input{width:52px;padding:3px 5px;font-size:13px}.kmmsb #kmMsN{font-weight:700;color:var(--navy)}.kmmsb .del{color:#b8332a}
