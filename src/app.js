@@ -1517,7 +1517,7 @@
     return { rows: rows, rest: rest };
   }
   /* Speichert die erfassten Preise (Dialog und Dock-Reiter «Offene Positionen»); get(i, feld) liefert den Eingabewert der Zeile i */
-  function ofApply(rows, get) {
+  function ofApply(rows, get, msg) {
     var sn = snapState(), n = 0, m = 0;
     rows.forEach(function (r, i) {
       var p = epParse(get(i, "ep")), rec = S.recs[r.tab][r.idx];
@@ -1525,14 +1525,15 @@
       if (p.v) { rec.oep = rec.oep || {}; rec.oep[r.key] = { ep: p.v, text: get(i, "text"), why: get(i, "why") }; n++; }
       else if (rec.oep && rec.oep[r.key]) { delete rec.oep[r.key]; if (!Object.keys(rec.oep).length) delete rec.oep; m++; }
     });
-    save(); renderForm(); renderResult(); if (window.__LYREF) window.__LYREF(); undoToast(fill(tt("of_saved"), { n: n, m: m }), sn);
+    save(); renderForm(); renderResult(); if (window.__LYREF) window.__LYREF(); undoToast(msg || fill(tt("of_saved"), { n: n, m: m }), sn);
   }
   /* Dock-Reiter «Offene Positionen» im Planungstool: Preisfeld, Vorschlag (Interpolation) und Betrag je offene Position, ohne Dialog */
   function ofDock() {
     var R0 = offenRows(), R = { rows: R0.rows.filter(function (r) { return !r.erf; }) }, nErf = R0.rows.length - R.rows.length;
     var erfB = nErf ? '<p><button type="button" class="btn ghost small" data-act="offen">' + esc(fill(tt("of_erfB"), { n: nErf })) + "</button></p>" : "";
     if (!R.rows.length) { ofDockRows = []; return { h: '<p class="hint">' + esc(tt("of_none")) + "</p>" + erfB, n: 0 }; }
-    var h = '<p class="hint">' + esc(tt("of_dHint")) + '</p><div class="oftab"><table class="lytab ofdt"><thead><tr><th scope="col">' + esc(tt("of_c_pos")) + '</th><th scope="col" class="num">' + esc(tt("c_qty")) + '</th><th scope="col">' + esc(tt("of_c_ep")) + '</th><th scope="col">' + esc(tt("of_cVor")) + '</th><th scope="col" class="num">' + esc(tt("c_tot")) + "</th></tr></thead><tbody>" +
+    var nV = R.rows.filter(function (r) { return r.vor && !r.ep; }).length;
+    var h = '<p class="hint">' + esc(tt("of_dHint")) + '</p>' + (nV > 1 ? '<p><button type="button" class="btn small" data-ofvall>' + esc(fill(tt("of_vAll"), { n: nV })) + "</button></p>" : "") + '<div class="oftab"><table class="lytab ofdt"><thead><tr><th scope="col">' + esc(tt("of_c_pos")) + '</th><th scope="col" class="num">' + esc(tt("c_qty")) + '</th><th scope="col">' + esc(tt("of_c_ep")) + '</th><th scope="col">' + esc(tt("of_cVor")) + '</th><th scope="col" class="num">' + esc(tt("c_tot")) + "</th></tr></thead><tbody>" +
       R.rows.map(function (r, i) {
         var lab = r.el + " – " + r.txt, v = r.vor;
         return '<tr data-ofd="' + i + '"' + (r.erf ? ' class="erf"' : "") + '><td><span class="ofel">' + esc(r.el) + "</span>" + esc(r.txt) + '</td><td class="num">' + qf(r.qty) + " " + esc(r.unit) + '</td><td><input type="text" inputmode="decimal" data-of="' + i + '" data-f="ep" value="' + esc(r.ep) + '" placeholder="' + esc(v ? String(v.ep) : "") + '" aria-label="' + esc(tt("of_c_ep") + " (CHF/" + r.unit + ") – " + lab) + '"><input type="hidden" data-of="' + i + '" data-f="text" value="' + esc(r.text) + '"><input type="hidden" data-of="' + i + '" data-f="why" value="' + esc(r.why) + '"></td><td>' +
@@ -2006,11 +2007,21 @@
     });
     document.addEventListener("click", function (ev) { var o = ev.target.closest('[data-act="offen"]'); if (o) { ev.preventDefault(); offenOpen(o.getAttribute("data-ofk")); } });
     /* Dock-Reiter «Offene Positionen»: Betrag live, Vorschlag übernehmen, speichern */
+    /* 30.11.2026: Vorschlag bzw. Preis wird sofort übernommen und gerechnet (vorher erst nach «Speichern» – Positionen blieben scheinbar offen) */
+    var ofVorSet = function (i, b) { var P = document.querySelector("#lyP_offen"), t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), w = P.querySelector('[data-of="' + i + '"][data-f="why"]'), x = P.querySelector('[data-of="' + i + '"][data-f="text"]'); t.value = b.dataset.vor; w.value = b.dataset.why; if (!x.value) x.value = tt("of_schT"); };
+    var ofDockApply = function (only, msg) {   /* übernimmt die genannten Zeilen; weitere gültige Eingaben im Reiter gleich mit, ungültige bleiben stehen */
+      var P = document.querySelector("#lyP_offen"); if (!P) return; var rows = [], idx = [];
+      ofDockRows.forEach(function (r, i) { var t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), v = t ? String(t.value).trim() : "", pp = epParse(v); if (only.indexOf(i) >= 0 || (v && !pp.bad)) { rows.push(r); idx.push(i); } });
+      ofApply(rows, function (j, k) { var t = P.querySelector('[data-of="' + idx[j] + '"][data-f="' + k + '"]'); return t ? String(t.value).trim() : ""; }, msg);
+    };
+    document.addEventListener("change", function (ev) { var t = ev.target; if (!(t.closest && t.closest("#lyP_offen") && t.dataset && t.dataset.f === "ep")) return; var i = +t.dataset.of, pp = epParse(t.value); if (pp.bad) { t.setAttribute("aria-invalid", "true"); return; } if (!pp.v && !(ofDockRows[i] && ofDockRows[i].ep)) return; ofDockApply([i]); });
     var ofDU = function (i) { var P = document.querySelector("#lyP_offen"); if (!P) return; var t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), c = P.querySelector('[data-ofs="' + i + '"]'), r = ofDockRows[i], p = epParse(t ? t.value : ""); if (t) t.setAttribute("aria-invalid", p.bad ? "true" : "false"); if (c && r) c.textContent = p.v ? chf(r2(r.qty * +p.v)) : "–"; };
     document.addEventListener("input", function (ev) { var t = ev.target; if (t.closest && t.closest("#lyP_offen") && t.dataset && t.dataset.f === "ep") ofDU(+t.dataset.of); });
     document.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("#lyP_offen [data-ofvor]");
-      if (b) { var i = +b.dataset.ofvor, P = document.querySelector("#lyP_offen"), t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), w = P.querySelector('[data-of="' + i + '"][data-f="why"]'), x = P.querySelector('[data-of="' + i + '"][data-f="text"]'); t.value = b.dataset.vor; w.value = b.dataset.why; if (!x.value) x.value = tt("of_schT"); ofDU(i); t.focus(); return; }
+      if (b) { var i = +b.dataset.ofvor, r0 = ofDockRows[i]; ofVorSet(i, b); ofDockApply([i], fill(tt("of_vDone"), { p: chf(+b.dataset.vor), u: r0 ? r0.unit : "" })); return; }
+      var va = ev.target.closest && ev.target.closest("#lyP_offen [data-ofvall]");
+      if (va) { var ix = []; [].slice.call(document.querySelectorAll("#lyP_offen [data-ofvor]")).forEach(function (bb) { var k = +bb.dataset.ofvor, t0 = document.querySelector('#lyP_offen [data-of="' + k + '"][data-f="ep"]'); if (t0 && !String(t0.value).trim()) { ofVorSet(k, bb); ix.push(k); } }); if (ix.length) ofDockApply(ix, fill(tt("of_vAllDone"), { n: ix.length })); return; }
       var sv = ev.target.closest && ev.target.closest("#lyP_offen [data-ofdsave]");
       if (sv) {
         var P2 = document.querySelector("#lyP_offen"), bad = null; [].slice.call(P2.querySelectorAll('[data-f="ep"]')).forEach(function (t) { if (!bad && epParse(t.value).bad) bad = t; });
