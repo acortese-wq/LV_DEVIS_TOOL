@@ -5,7 +5,7 @@ const K = require('./lib/k.js'), { chromium, ok, mk } = K, zlib = require('zlib'
 const PNG1 = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000' + '1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082', 'hex');
 (async () => {
   const b = await chromium.launch(); const pg = await mk(b, 1280, 860); let img = 0, tiles = 0, fail = 2;
-  await pg.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms >= 15000 ? 300 : ms, ...a); localStorage.setItem('lvd-km-base', 'kataster'); });   /* 15-s-Wiederholung im Test kurz */
+  await pg.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms >= 15000 ? 300 : ms, ...a); window.__LVD_KM_BASE0 = 'kataster'; });   /* 15-s-Wiederholung im Test kurz */
   await pg.route('**/*', r => { const u = r.request().url();
     if (/wms\.geo\.admin\.ch/.test(u) && /cadastralwebmap/.test(u) && /SRS=EPSG:3857/.test(u)) { img++; if (fail-- > 0) return r.fulfill({ status: 500, body: 'x' }); return r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 }); }
     if (/cadastralwebmap-farbe\/default/.test(u)) { tiles++; return r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 }); }

@@ -1,83 +1,56 @@
-/* t153: Betroffene Parzellen entlang der Trasse (Bericht)
-   - Abfrage CadastralWebMap (swisstopo, nachgebildet, kein Netz im Test): Parzellen je Abschnitt, Gemeinde über Gemeindegrenzen
-   - Zuordnung mit exakter Geometrie: Länge der Leitung je Parzelle, «Rand» bei Berührung nur im 1-m-Puffer, entfernte Parzellen entfallen
-   - Zustimmungsspalten bleiben bei erneuter Abfrage erhalten; Hinweis bei geänderter Trasse; Handerfassung; Kartenbild (SVG) und Druckfassung
-   - Excel-Blatt «Parzellen», Projektspeicher, Assistent; ohne Internet klare Meldung; axe ohne Verstösse
-   Echt geprüft am 30.11.2026: api3.geo.admin.ch identify mit ch.kantone.cadastralwebmap-farbe liefert Polygone in LV95 (Chur). */
-const K = require('./lib/k.js'), { chromium, ok, mk, AXE } = K;
-const X = 2759000, Y = 1191000;
-const rect = (id, nr, x0, y0, x1, y1) => ({ type: 'Feature', featureId: id, id, layerBodId: 'ch.kantone.cadastralwebmap-farbe', geometry: { type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] },
-  properties: { ak: 'GR', number: nr, identnd: 'GR0000003901', egris_egrid: 'CH' + String(id).padStart(12, '0'), realestate_type: null } });
-const FEATS = [rect(101, '101', X - 10, Y - 20, X + 80, Y + 20), rect(102, '102', X + 80, Y - 10, X + 210, Y + 10), rect(103, '103', X + 210, Y - 15, X + 330, Y + 15),
-  rect(104, '104', X + 195, Y + 45.6, X + 205, Y + 80), rect(105, '105', X + 100, Y + 100, X + 110, Y + 120)];   /* 104: nur im Puffer (0.6 m); 105: weit weg */
-async function setup(b, lang, fail) {
-  const pg = await mk(b, 1440, 1000); const reqs = { par: 0, gem: 0 };
-  await pg.route('**/api3.geo.admin.ch/rest/services/ech/MapServer/identify*', r => {
-    const u = r.request().url(); if (fail) return r.abort();
-    const h = { 'access-control-allow-origin': '*' };
-    if (/cadastralwebmap/.test(u)) { reqs.par++; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: FEATS }) }); }
-    reqs.gem++; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: [{ attributes: { gemname: 'Alt-Musterdorf', is_current_jahr: false, jahr: 1850 } }, { attributes: { gemname: 'Musterdorf', is_current_jahr: true, jahr: 2026 } }] }) });
-  });
-  if (lang && lang !== 'de') { await pg.click('[data-lang=' + lang + ']'); await pg.waitForTimeout(500); }
-  await pg.evaluate(() => window.__LVD.loadDemo()); await pg.waitForTimeout(1200);
-  return { pg, reqs };
-}
-const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#result .pzed .pztab tbody tr')].map(r => ({ cls: r.className, t: [...r.children].map(c => { const f = c.querySelector('select,input'); return f ? (f.tagName === 'SELECT' ? f.selectedOptions[0].textContent : f.value) : c.textContent.trim(); }) })));
+/* t153: Pinsel (30.11.2026) – Eigenschaften von einem Objekt auf gleichartige Objekte übertragen (Layout A)
+   - Werkzeug «Pinsel» in der Werkzeugspalte (Gruppe Auswahl), bleibt aktiv: Quelle anklicken, dann beliebig viele Ziele; Esc oder «Fertig» beendet
+   - Linien: Rohre / Graben / Oberfläche wählbar (Wahl nur im Browser, lvd-km-paint); Geometrie, Name, Bögen und Verknüpfungen bleiben
+   - Schacht → Schacht (Typ, Art …), Werkloch → Werkloch; andere Art: Meldung, keine Änderung
+   - jede Übertragung einzeln rückgängig; Kosten folgen den neuen Eigenschaften; axe ohne Verstösse */
+process.env.LVD_LAYOUT_A = '1';
+const K = require('./lib/k.js'), { chromium, ok, INDEX, AXE } = K;
+const STUB = r => /wmts|wms\.geo|api3|SearchServer|cadastral|3d\.geo|profile\.json|geodienste/.test(r.request().url()) ? r.fulfill({ status: 204 }) : r.fallback();
 (async () => {
-  const b = await chromium.launch(); let { pg, reqs } = await setup(b, 'de');
-  ok(await pg.locator('#result .pzblk h3').first().textContent() === 'Betroffene Parzellen', 'Abschnitt «Betroffene Parzellen» im Bericht');
-  ok(await pg.locator('[data-pzrun]').isEnabled() && /Trasse|Parzellen abfragen/.test(await pg.locator('.pzbar').textContent()), 'Knopf «Parzellen abfragen» aktiv (Trasse vorhanden)');
-  await pg.click('[data-pzrun]'); await pg.waitForFunction(() => document.querySelectorAll('#result .pzed .pztab tbody tr').length > 0, null, { timeout: 15000 }); await pg.waitForTimeout(300);
-  let R = await rows(pg);
-  ok(R.length === 4, '4 Parzellen (105 liegt weit weg und entfällt): ' + R.map(r => r.t[1]).join(','));
-  ok(R.map(r => r.t[1].replace(/\D/g, '')).join(',') === '101,102,103,104', 'Reihenfolge entlang der Trasse');
-  const len = R.map(r => parseFloat(r.t[4].replace(/[^\d.]/g, '')));
-  ok(Math.abs(len[0] - 80.1) < 0.3 && Math.abs(len[1] - 140.1) < 0.3 && Math.abs(len[2] - 110.6) < 0.3, 'Länge je Parzelle exakt aus der Geometrie: ' + len.join(' / '));
-  ok(R[3].cls === 'pzr' && /Rand/.test(R[3].t[4]) && len[3] === 0, '104 nur im 1-m-Puffer: «Rand», Länge 0');
-  ok(R.every(r => r.t[2] === 'Musterdorf') && /^CH0+101$/.test(R[0].t[3]), 'Gemeinde aktuell (nicht historisch), EGRID');
-  ok(reqs.par >= 4 && reqs.gem === 1, 'Abfragen: Abschnitte je Linie (' + reqs.par + '), Gemeinde einmal je Grundbuchkreis (' + reqs.gem + ')');
-  ok(/4 Parzellen/.test(await pg.locator('.pzed .pzstat').first().textContent()) && /Abfrage vom \d\d\.\d\d\.\d{4}/.test(await pg.locator('.pzed .pzstat').first().textContent()), 'Zusammenfassung mit Abfragedatum');
-  ok(/35[.,]\d m der Trasse liegen auf keiner nummerierten Parzelle/.test(await pg.locator('.pzed .pzwarn').first().textContent()), 'Hinweis: Trassenlänge ohne Parzelle (35 m Hausanschluss)');
-  const map = await pg.evaluate(() => { const s = document.querySelector('#result .pzed svg.pzmap'); return s ? { paths: s.querySelectorAll('path').length, labels: [...s.querySelectorAll('text')].map(t => t.textContent).join(' ') } : null; });
-  ok(map && /101/.test(map.labels) && /102/.test(map.labels) && /103/.test(map.labels) && /N/.test(map.labels) && /m/.test(map.labels), 'Kartenbild (SVG) mit Parzellennummern, Nordpfeil, Massstab');
-  ok(await pg.locator('.pzblk.print-only table.pztab tbody tr').count() === 4 && await pg.locator('.pzblk.print-only svg.pzmap').count() === 1, 'Druckfassung: statische Tabelle und Kartenbild');
-  const dup = await pg.evaluate(() => { const ids = [...document.querySelectorAll('#result [id]')].map(e => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
-  ok(dup.length === 0, 'keine doppelten IDs im Bericht (zwei Kartenbilder)' + (dup.length ? ': ' + dup.join(',') : ''));
-  /* Zustimmung erfassen, erneut abfragen: Angaben bleiben */
-  await pg.selectOption('#result .pzed select[data-pz=zust][data-i="0"]', 'erteilt'); await pg.selectOption('#result .pzed select[data-pz=art][data-i="0"]', 'privat');
-  await pg.fill('#result .pzed input[data-pz=bem][data-i="0"]', 'Telefon 12.11.'); await pg.fill('#result .pzed input[data-pz=datum][data-i="0"]', '12.11.2026'); await pg.waitForTimeout(500);
-  let st = await K.getS(pg); ok(st.parz.items[0].zust === 'erteilt' && st.parz.items[0].art === 'privat' && st.parz.items[0].bem === 'Telefon 12.11.', 'Zustimmung, Art, Datum, Bemerkung im Projektspeicher');
-  await pg.click('[data-pzrun]'); await pg.waitForTimeout(1200);
-  R = await rows(pg); ok(R.length === 4 && R[0].t[6] === 'erteilt' && R[0].t[5] === 'Privat' && R[0].t[8] === 'Telefon 12.11.', 'erneute Abfrage behält die Angaben');
-  ok(await pg.locator('.pzblk.print-only').textContent().then(t => /erteilt/.test(t) && /Telefon 12\.11\./.test(t) && /Privat/.test(t)), 'Druckfassung zeigt Zustimmung, Art und Bemerkung');
-  /* Handerfassung */
-  await pg.click('[data-pzadd]'); await pg.waitForTimeout(300);
-  await pg.fill('#result .pzed input[data-pz=nr][data-i="4"]', '77'); await pg.fill('#result .pzed input[data-pz=gem][data-i="4"]', 'Muster'); await pg.fill('#result .pzed input[data-pz=len][data-i="4"]', '12.5'); await pg.waitForTimeout(400);
-  R = await rows(pg); ok(R.length === 5 && R[4].t[1] === '77' && R[4].t[4] === '12.5' && await pg.locator('#result .pzed tbody tr').nth(4).locator('.pztag').textContent() === 'von Hand', 'Parzelle von Hand erfasst, als «von Hand» gekennzeichnet');
-  /* Excel */
-  const xl = await pg.evaluate(() => { const b = window.__LVD.xlsxBytes(); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return { ok: /Parzellen/.test(s) && /Musterdorf/.test(s) || /Parzellen/.test(s), n: b.length }; });
-  ok(xl.ok, 'Excel enthält das Blatt «Parzellen»');
-  /* Assistent */
-  await pg.click('#chFab'); await pg.waitForTimeout(300); await pg.fill('#chPan textarea', 'Über welche Parzellen führt die Leitung?'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(800);
-  const ch = await pg.locator('#chPan .chm.bot').last().textContent(); ok(/5 Parzellen/.test(ch) && /101/.test(ch) && /Musterdorf/.test(ch), 'Assistent nennt die Parzellen: ' + ch.slice(0, 60).replace(/\n/g, ' '));
-  await pg.click('#chFab'); await pg.waitForTimeout(200);
-  /* Trasse geändert */
-  await pg.evaluate(() => { const S = window.__LVD.S(); S.karte.lines[0].pts[1][0] += 15; window.__LVD.renderResult(); }); await pg.waitForTimeout(300);
-  ok(/Trasse wurde seit der Abfrage geändert/.test(await pg.locator('.pzed .pzwarn').first().textContent()), 'Hinweis bei geänderter Trasse: neu abfragen');
-  /* Projekt speichern und laden */
-  const j = await pg.evaluate(() => JSON.stringify(window.__LVD.S().parz)); ok(JSON.parse(j).items.length === 5 && JSON.parse(j).items[0].poly.length > 0, 'Parzellen samt Geometrie im Projekt');
-  await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#result .pzblk', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ':' + v.nodes.length + ' ' + v.nodes[0].target)));
-  ok(ax.length === 0, 'axe ohne Verstösse im Parzellenbereich' + (ax.length ? ' – ' + ax.join('; ') : ''));
-  ok(pg.errs.length === 0, 'keine Skriptfehler ' + pg.errs.join('|')); await pg.context().close();
-  /* Sprachen */
-  for (const [lg, h, c] of [['fr', 'Parcelles concernées', 'Interroger les parcelles'], ['it', 'Particelle interessate', 'Interroga le particelle'], ['en', 'Affected parcels', 'Query parcels']]) {
-    const s2 = await setup(b, lg); ok(await s2.pg.locator('#result .pzblk h3').first().textContent() === h && /./.test(await s2.pg.locator('[data-pzrun]').textContent()) && (await s2.pg.locator('[data-pzrun]').textContent()) === c, lg.toUpperCase() + ': «' + h + '» / «' + c + '»'); await s2.pg.context().close();
-  }
-  /* ohne Internet */
-  const o = await setup(b, 'de', true); await o.pg.click('[data-pzrun]'); await o.pg.waitForTimeout(1500);
-  ok(/Abfrage nicht möglich/.test(await o.pg.locator('.pzed .pzerr').textContent()) && await o.pg.locator('[data-pzadd]').isEnabled(), 'ohne Internet: klare Meldung, Handerfassung bleibt möglich'); await o.pg.context().close();
-  /* ohne Trasse */
-  const e = await mk(b, 1440, 1000); await e.goto(process.env.LVD_URL || K.INDEX); await e.waitForTimeout(800);
-  ok(await e.locator('[data-pzrun]').isDisabled() && /Keine Trasse/.test(await e.locator('.pzed .pzstat').textContent()), 'ohne Trasse: Abfrage gesperrt, Hinweis'); await e.context().close();
-  await b.close();
+  const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
+  await pg.addInitScript(() => { if (!localStorage.getItem('t153')) { localStorage.setItem('lvd-layout', 'classic'); localStorage.setItem('t153', '1'); } window.__LVD_START_OFF = 1; });
+  await pg.route('**/*', STUB); await pg.goto(process.env.LVD_URL || INDEX); await pg.waitForTimeout(1500); await pg.evaluate(() => window.__LVD.loadDemo()); await pg.waitForTimeout(800);
+  await pg.evaluate(() => localStorage.setItem('lvd-layout', 'a')); await pg.click('#bLyMap'); await pg.waitForSelector('dialog.kmlya[open] #lyKpi .lyk-net', { timeout: 30000 }); await pg.waitForTimeout(1500);
+  const at = (arr, i, mid) => pg.evaluate(([arr, i, mid]) => { const o = window.__KM.M()[arr][i], a = o.pts ? o.pts[0] : o.pt, c = o.pts ? o.pts[1] : o.pt, q = mid ? [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2] : a, m = window.__KM.map(), p = m.latLngToContainerPoint(KARTE.toWGS(q[0], q[1])), r = m.getContainer().getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; }, [arr, i, mid]);
+  const clk = async (arr, i) => { const p = await at(arr, i, arr === 'lines'); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(450); };
+  const L = () => pg.evaluate(() => window.__KM.M().lines.map(l => { const c = KARTE.cfgOf(l); return { rt: JSON.stringify(c.rt), art: c.art, fl: c.fl, T: c.T, n: l.pts.length, s: l.s, e: l.e }; }));
+  const toast = () => pg.evaluate(() => { const t = [...document.querySelectorAll('dialog.kmlya .kmtoast')]; return t.length ? t[t.length - 1].textContent : ''; });
+  const net = () => pg.evaluate(() => (document.querySelector('#lyKpi .lyk-net b') || {}).textContent || '');
+  const btn = pg.locator('#kmToolsBody [data-k=mpaint]');
+  ok(await btn.count() === 1 && await pg.evaluate(() => document.querySelector('#kmToolsBody [data-k=mpaint]').closest('[role=group]').getAttribute('aria-label')) === 'Auswahl', 'Werkzeug «Pinsel» in der Gruppe «Auswahl»');
+  const l0 = await L(), n0 = await net();
+  await btn.click(); await pg.waitForTimeout(300);
+  ok(await btn.getAttribute('aria-pressed') === 'true' && /Quelle anklicken/.test(await pg.textContent('#kmPaint')) && /Pinsel: Objekt anklicken/.test(await pg.textContent('#kmHelp')), 'Pinsel aktiv: Leiste «Quelle anklicken», Hilfetext');
+  await clk('lines', 0);
+  ok(/Quelle: Linie 1/.test(await pg.textContent('#kmPaint')) && /Eigenschaften von «Linie 1» aufgenommen/.test(await toast()), 'Quelle Linie 1 aufgenommen, Leiste zeigt Rohre/Graben/Oberfläche');
+  await clk('lines', 1); let l1 = await L();
+  ok(l1[1].fl === l0[0].fl && l1[1].rt === l0[0].rt && l1[1].art === l0[0].art && l1[1].n === l0[1].n && l1[1].s === l0[1].s && l1[1].e === l0[1].e, 'Linie 2 übernimmt Rohre/Graben/Oberfläche (' + l0[1].fl + ' → ' + l1[1].fl + '), Geometrie und Anschlüsse bleiben');
+  ok(/«Linie 2» übernimmt die Eigenschaften von «Linie 1»/.test(await toast()), 'Meldung mit Rückgängig');
+  ok(await pg.evaluate(() => /\(\d+\)/.test((document.querySelector('[data-k=apply]') || {}).textContent || '')), '«In Datensätze übernehmen» zeigt die Änderung an');
+  // Pinsel bleibt aktiv: drittes Ziel nur Oberfläche
+  await pg.uncheck('#kmPaint [data-pac=r]'); await pg.uncheck('#kmPaint [data-pac=g]');
+  await clk('lines', 3); let l2 = await L();
+  ok(l2[3].fl === l0[0].fl && l2[3].rt === l0[3].rt && l2[3].art === l0[3].art, 'bleibt aktiv; nur «Oberfläche» angekreuzt → Linie 4 nur Oberfläche, Rohre bleiben ' + l2[3].rt);
+  ok(await pg.evaluate(() => localStorage.getItem('lvd-km-paint')) === '{"r":0,"g":0,"f":1}' && !/lvd-km-paint|"r":0/.test(await pg.evaluate(() => JSON.stringify(window.__LVD.S()))), 'Wahl nur im Browser gespeichert');
+  await pg.check('#kmPaint [data-pac=r]'); await pg.check('#kmPaint [data-pac=g]');
+  // andere Art
+  const p0 = await pg.evaluate(() => JSON.stringify(window.__KM.M().pts));
+  await clk('pts', 1); ok(/Nur gleichartige Objekte: Quelle ist eine Linie, angeklickt ist ein Schacht/.test(await toast()) && await pg.evaluate(() => JSON.stringify(window.__KM.M().pts)) === p0, 'Schacht mit Linien-Quelle: Meldung, keine Änderung');
+  // Rückgängig: letzte Übertragung
+  await pg.keyboard.press('Control+z'); await pg.waitForTimeout(400); l2 = await L(); ok(l2[3].fl === l0[3].fl && l2[1].fl === l0[0].fl, 'Strg+Z macht nur die letzte Übertragung rückgängig');
+  // Schacht → Schacht
+  await pg.click('#kmPaint [data-pa=new]'); await pg.waitForTimeout(300); ok(/Quelle anklicken/.test(await pg.textContent('#kmPaint')), '«Neue Quelle» setzt zurück');
+  const sh = await pg.evaluate(() => window.__KM.M().pts.map((p, i) => i + ':' + p.mode + ':' + p.typ));
+  const ix = await pg.evaluate(() => { const P = window.__KM.M().pts, a = P.findIndex(p => p.mode !== 'abz' && p.typ), c = P.findIndex((p, i) => i !== a && p.mode !== 'abz' && p.typ !== P[a].typ); return [a, c]; });
+  if (ix[1] >= 0) {
+    await clk('pts', ix[0]); await clk('pts', ix[1]);
+    const t = await pg.evaluate(ix => { const P = window.__KM.M().pts; return { a: P[ix[0]], c: P[ix[1]] }; }, ix);
+    ok(t.c.typ === t.a.typ && (t.c.mode || 'neu') === (t.a.mode || 'neu') && t.c.name !== t.a.name, 'Schacht → Schacht: Typ ' + t.a.typ + ' übernommen, Name bleibt (' + sh.join(' ') + ')');
+  } else ok(false, 'Beispielprojekt hat zwei Schächte mit verschiedenem Typ');
+  await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#kmPaint').then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].target)));
+  ok(ax.length === 0, 'Pinsel-Leiste ohne axe-Verstösse ' + ax.join('|'));
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+  ok(await btn.getAttribute('aria-pressed') === 'false' && await pg.evaluate(() => document.querySelector('#kmPaint').hidden) && await pg.locator('dialog.kmlya[open]').count() === 1, 'Esc beendet den Pinsel, Arbeitsplatz bleibt offen');
+  await pg.click('[data-k=apply]'); await pg.waitForTimeout(2500); const n1 = await net(); ok(n1 && n1 !== n0, 'nach «Übernehmen» folgen die Kosten (' + n0 + ' → ' + n1 + ')');
+  ok(errs.length === 0, 'keine JS-Fehler ' + errs.join('|')); await b.close();
 })();

@@ -533,7 +533,7 @@ kbd{font:inherit;font-size:12px;padding:1px 6px;border:1px solid var(--rule-stro
 .wmark{display:none}@media print{.wmark{display:block;position:fixed;bottom:4mm;left:10mm;font-size:8pt;color:#444}}
 
 /* Oberflächen-Palette beim Zeichnen, Fang Hauseinführung */
-.kmpal{position:absolute;top:8px;left:52px;right:52px;z-index:650;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px)}.kmpal[hidden]{display:none}.kmpalt{font-size:max(11.5px,var(--fsmin,0px));font-weight:700;color:var(--ink-soft);margin-right:2px}.kmpalb{display:inline-flex;align-items:center;gap:4px}
+.kmpal{position:absolute;top:56px;left:52px;right:52px;z-index:1010;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px)}.kmpal[hidden]{display:none}.kmpalt{font-size:max(11.5px,var(--fsmin,0px));font-weight:700;color:var(--ink-soft);margin-right:2px}.kmpalb{display:inline-flex;align-items:center;gap:4px}
 .kmsnap.geb span{background:#b25b00;color:#fff;border-color:#fff;border-radius:4px}.kmsnap.kante span{border-radius:2px;background:#fff;border-color:#b25b00;color:#7a3f00}
 
 /* Fenster (Desktop): Werkzeuge, Ebenen/Katalog, Eigenschaften verschiebbar; Ebenen/Katalog nur bei Bedarf */
@@ -576,7 +576,11 @@ body.report-print #reportDoc{display:block!important;padding:0;font-size:9pt;col
 }
 
 /* Mehrfachauswahl */
-.kmmsb{position:absolute;top:8px;left:52px;right:52px;z-index:660;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:5px 8px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px);font-size:12.5px}.kmmsb[hidden]{display:none}
+.kmmsb{position:absolute;top:56px;left:52px;right:52px;z-index:1010;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:5px 8px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);width:fit-content;max-width:calc(100% - 104px);font-size:12.5px}.kmmsb[hidden]{display:none}
+.kmreqhl{outline:3px solid #f28c00!important;outline-offset:2px}.lyrqi{font-size:13px}.lyrqin{width:90px;padding:3px 6px;font-size:13px}   /* Pflichtangabe */
+.lvsvr{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:3000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:min(640px,calc(100vw - 32px));padding:8px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--rule-strong);border-left:4px solid var(--navy);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px}   /* Sichern-Erinnerung */
+.kmcsug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;padding:6px 8px;border:1px dashed var(--rule-strong);border-radius:8px}.kmcsug .hint{flex:1 0 100%;margin:0}.kmcsug .btn{text-align:left;white-space:normal}   /* Verbinden-Vorschläge */
+.kmpaint .kmpa-i{font-size:16px}.kmpaint .kmpa-s{font-size:13px}.kmpaint .kmpa-d{color:var(--ink-soft)}.kmpaint .kmpa-c{display:inline-flex;flex-wrap:wrap;gap:4px 10px}.kmpaint .kmpa-c input{width:auto}   /* Pinsel-Leiste */
 .kmmsb label{display:inline-flex;align-items:center;gap:3px;font-weight:600}.kmmsb input{width:52px;padding:3px 5px;font-size:13px}.kmmsb #kmMsN{font-weight:700;color:var(--navy)}.kmmsb .del{color:#b8332a}
 .kmrubber{position:absolute;z-index:700;border:2px dashed #0b6b72;background:rgba(13,71,200,.1);pointer-events:none}
 
@@ -662,7 +666,7 @@ button.lyc{font:inherit;color:inherit;text-align:left;background:none;border:0;b
 .kmlya .lybase .btn{min-height:32px;border-radius:6px}.kmlya .lybase [aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 /* Werkzeug-Symbole (nur Darstellung, für Screenreader ausgeblendet) */
 .kmlya .kmtools [data-k]::before{display:inline-block;width:1.4em;flex:none;text-align:center;font-weight:400;color:currentColor;content:"" / ""}
-.kmlya .kmtools [data-k=medit]::before{content:"✥" / ""}.kmlya .kmtools [data-k=mline]::before{content:"╱" / ""}.kmlya .kmtools [data-k=mpt]::before{content:"▣" / ""}.kmlya .kmtools [data-k=mabz]::before{content:"Y" / "";font-weight:700}.kmlya .kmtools [data-k=avfl]::before{content:"▦" / ""}
+.kmlya .kmtools [data-k=medit]::before{content:"✥" / ""}.kmlya .kmtools [data-k=mpaint]::before{content:"🖌" / ""}.kmlya .kmtools [data-k=mline]::before{content:"╱" / ""}.kmlya .kmtools [data-k=mpt]::before{content:"▣" / ""}.kmlya .kmtools [data-k=mabz]::before{content:"Y" / "";font-weight:700}.kmlya .kmtools [data-k=avfl]::before{content:"▦" / ""}
 .kmlya .kmtools [data-k=mwl]::before{content:"◫" / ""}.kmlya .kmtools [data-k=mgeb]::before{content:"⌂" / ""}.kmlya .kmtools [data-k=route]::before{content:"↝" / ""}
 .kmlya .kmtools [data-k=msond]::before{content:"◎" / ""}.kmlya .kmtools [data-k=marea]::before{content:"▱" / ""}.kmlya .kmtools [data-k=mtext]::before{content:"T" / ""}
 .kmlya .kmtools [data-k=marrow]::before{content:"→" / ""}.kmlya .kmtools [data-k=msline]::before{content:"─" / ""}.kmlya .kmtools [data-k=mrect]::before{content:"▭" / ""}
@@ -787,10 +791,13 @@ html:not(.lvready) .sheet{visibility:hidden}   /* Seite erst nach dem ersten Fü
 .pflgs{color:inherit;opacity:1}
 /* V143: Kostenübersicht (Kreisdiagramme) im Bericht */
 .rp-kdia{break-inside:avoid}.rp-dia-lead{font-weight:700;margin:2pt 0 6pt}
-.rp-dias{display:flex;flex-wrap:wrap;gap:12pt 24pt;align-items:flex-start}
-.rp-dia{flex:1 1 240pt;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:4pt 10pt;align-items:start}
-.rp-dia h3{grid-column:1/-1;margin:0}.rp-pie{width:120pt;height:120pt}.rp-pie-t{font-size:11px;fill:#52514e}.rp-pie-v{font-size:15px;font-weight:700;fill:#0b0b0b}
-.rp-diat{width:100%;font-size:8.5pt}.rp-diat td,.rp-diat th{padding:1.5pt 3pt}.rp-sw{vertical-align:-1px}.rp-dia-b{font-size:8pt;color:#333;margin-top:6pt}
+/* 30.11.2026: Blöcke untereinander (Kreis links, Tabelle rechts mit voller Breite) – nebeneinander wurde die Tabelle im Bericht abgeschnitten */
+.rp-dias{display:grid;grid-template-columns:1fr;gap:10pt}
+.rp-dia{min-width:0;display:grid;grid-template-columns:110pt minmax(0,1fr);gap:4pt 16pt;align-items:center;break-inside:avoid}
+.rp-dia h3{grid-column:1/-1;margin:0}.rp-pie{width:110pt;height:110pt}.rp-pie-t{font-size:11px;fill:#52514e}.rp-pie-v{font-size:15px;font-weight:700;fill:#0b0b0b}
+.rp-diat{width:100%;max-width:340pt;font-size:8.5pt;border-collapse:collapse;table-layout:auto}.rp-diat td,.rp-diat th{padding:2pt 4pt;border-bottom:.5pt solid #d6dbdc}.rp-diat .num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.rp-diat thead th{border-bottom:1pt solid #8a9094}.rp-dk{display:flex;align-items:baseline;gap:5pt}.rp-sw{flex:none;position:relative;top:1px}.rp-dia-b{font-size:8pt;color:#333;margin-top:6pt}
+@media (max-width:480px){.rp-dia{grid-template-columns:1fr}.rp-pie{margin:0 auto}}
 @media print{.rp-pie path,.rp-sw rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* V144: Mein Standort (GPS) */
 .kmgpsc a.on{color:#1a73e8}
@@ -888,3 +895,4 @@ html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 .pzmap{width:100%;height:auto;max-height:560px;border:1px solid var(--rule,#e4e6e9);border-radius:8px;background:#fff}
 @media print{.pztag{background:none;color:#000;border-color:#999}.pztab tr.pzr td{background:none}.pzblk{break-inside:avoid-page}.pztab{font-size:9.5pt}.pztab tr{break-inside:avoid}.pzmap{max-height:none;border:0}.pzblk h3{margin-top:12px}.pznote{font-size:8.5pt}}
 .print-only{display:none}@media print{.print-only{display:block}}
+.kmws .kmmissl li:has(.kmrcfix){display:flex;flex-direction:column;gap:4px}.kmws .kmrcfix{align-self:flex-start;min-height:32px}   /* Knopf «Tiefe anheben» unter der Meldung (30.11.2026) */

@@ -9,17 +9,25 @@
   var SEARCH = "https://api3.geo.admin.ch/rest/services/ech/SearchServer", WMS = "https://wms.geo.admin.ch/";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
-  /* WGS84 <-> LV95 (swisstopo-Näherungsformeln, < 1 m) */
+  /* WGS84 <-> LV95 streng (30.11.2026): schiefachsige Zylinderprojektion auf dem Bessel-Ellipsoid + 3-Parameter-Verschiebung CH1903+ → WGS84 (swisstopo, «Formeln und Konstanten …»).
+     Gegen swisstopo REFRAME geprüft: ±1 cm (vorher Näherungsformel: Chur 0.3 m, Bern 0.4 m, Genf 2.3 m). Höhe 500 m angenommen (Einfluss < 2 cm). */
+  var GD = Math.PI / 180, GA = 6377397.155, GE2 = 0.006674372230614, GE = Math.sqrt(GE2), GF0 = (46 + 57 / 60 + 8.66 / 3600) * GD, GL0 = (7 + 26 / 60 + 22.5 / 3600) * GD;
+  var GR = GA * Math.sqrt(1 - GE2) / (1 - GE2 * Math.pow(Math.sin(GF0), 2)), GAL = Math.sqrt(1 + GE2 / (1 - GE2) * Math.pow(Math.cos(GF0), 4)), GB0 = Math.asin(Math.sin(GF0) / GAL);
+  var GK = Math.log(Math.tan(Math.PI / 4 + GB0 / 2)) - GAL * Math.log(Math.tan(Math.PI / 4 + GF0 / 2)) + GAL * GE / 2 * Math.log((1 + GE * Math.sin(GF0)) / (1 - GE * Math.sin(GF0)));
+  var GSH = [674.374, 15.056, 405.346], GWA = 6378137, GWE2 = 0.00669437999013, GH = 500;
+  function geoCart(phi, lam, h, a, e2) { var n = a / Math.sqrt(1 - e2 * Math.sin(phi) * Math.sin(phi)); return [(n + h) * Math.cos(phi) * Math.cos(lam), (n + h) * Math.cos(phi) * Math.sin(lam), (n * (1 - e2) + h) * Math.sin(phi)]; }
+  function cartGeo(x, y, z, a, e2) { var lam = Math.atan2(y, x), p = Math.hypot(x, y), phi = Math.atan2(z, p * (1 - e2)); for (var i = 0; i < 6; i++) { var n = a / Math.sqrt(1 - e2 * Math.sin(phi) * Math.sin(phi)); phi = Math.atan2(z + e2 * n * Math.sin(phi), p); } return [phi, lam]; }
   function toLV95(lat, lon) {
-    var p = (lat * 3600 - 169028.66) / 10000, l = (lon * 3600 - 26782.5) / 10000;
-    return [2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l * l * l,
-      1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p * p * p];
+    var c = geoCart(lat * GD, lon * GD, GH, GWA, GWE2), g = cartGeo(c[0] - GSH[0], c[1] - GSH[1], c[2] - GSH[2], GA, GE2), phi = g[0], lam = g[1];
+    var S = GAL * Math.log(Math.tan(Math.PI / 4 + phi / 2)) - GAL * GE / 2 * Math.log((1 + GE * Math.sin(phi)) / (1 - GE * Math.sin(phi))) + GK, b = 2 * (Math.atan(Math.exp(S)) - Math.PI / 4), l = GAL * (lam - GL0);
+    var lb = Math.atan(Math.sin(l) / (Math.sin(GB0) * Math.tan(b) + Math.cos(GB0) * Math.cos(l))), bb = Math.asin(Math.cos(GB0) * Math.sin(b) - Math.sin(GB0) * Math.cos(b) * Math.cos(l));
+    return [2600000 + GR * lb, 1200000 + GR / 2 * Math.log((1 + Math.sin(bb)) / (1 - Math.sin(bb)))];
   }
   function toWGS(e, n) {
-    var y = (e - 2600000) / 1e6, x = (n - 1200000) / 1e6;
-    var l = 2.6779094 + 4.728982 * y + 0.791484 * y * x + 0.1306 * y * x * x - 0.0436 * y * y * y;
-    var p = 16.9023892 + 3.238272 * x - 0.270978 * y * y - 0.002528 * x * x - 0.0447 * y * y * x - 0.0140 * x * x * x;
-    return [p * 100 / 36, l * 100 / 36];
+    var lb = (e - 2600000) / GR, bb = 2 * (Math.atan(Math.exp((n - 1200000) / GR)) - Math.PI / 4);
+    var b = Math.asin(Math.cos(GB0) * Math.sin(bb) + Math.sin(GB0) * Math.cos(bb) * Math.cos(lb)), l = Math.atan(Math.sin(lb) / (Math.cos(GB0) * Math.cos(lb) - Math.sin(GB0) * Math.tan(bb)));
+    var lam = GL0 + l / GAL, phi = b, t = (Math.log(Math.tan(Math.PI / 4 + b / 2)) - GK) / GAL; for (var i = 0; i < 6; i++) phi = 2 * Math.atan(Math.exp(t + GE * Math.log(Math.tan(Math.PI / 4 + Math.asin(GE * Math.sin(phi)) / 2)))) - Math.PI / 2;
+    var c = geoCart(phi, lam, GH, GA, GE2), w = cartGeo(c[0] + GSH[0], c[1] + GSH[1], c[2] + GSH[2], GWA, GWE2); return [w[0] / GD, w[1] / GD];
   }
   function lineLen(pts) { var s = 0; for (var i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return s; }
   /* Schräglänge einer Linie (aus dem Höhenprofil), wenn «mit Schräglänge rechnen» gilt und das Profil zur Geometrie passt */
@@ -34,6 +42,7 @@
   function slopeLen(pts, lines) { var sg = JSON.stringify(pts), l = null; if (slopeOn()) (lines || []).forEach(function (x) { if (!l && x.hz && x.hz.sig === sg) l = x; }); return l ? lineSlopeS(l) : lineLen(pts); }
   function total(lines) { return (lines || []).reduce(function (a, l) { return a + lineLen(l); }, 0); }
   function fmt(v) { return (Math.round(v * 10) / 10).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function fmt2(v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
   /* Ein einziges WMS-Bild pro Kartenausschnitt statt Kacheln: keine Nähte/Versätze an Kachelgrenzen, Beschriftung nur einmal (Parzellenplan, OpenData AV) */
   /* WMS als ein Bild über dem Kartenausschnitt (+50 % Rand). Der Dienst «cadastralwebmap» ist ein weitergereichter Dienst: als kleine Kacheln liefert er
@@ -668,14 +677,15 @@
   }
   function connTxt(o) { return Object.keys(o).sort(function (a, b) { return b - a; }).map(function (k) { return o[k] + "×K" + k; }).join(" + ") || "–"; }
 
+  var CHUR = [46.8508, 9.5320];   /* Startort der Karte: Chur GR (Bahnhof/Altstadt) */
   function open(opt) {
     var tt = opt.tt, cat = opt.cat, plan = opt.kind === "plan", M = JSON.parse(JSON.stringify(opt.model || { lines: [], pts: [], sond: [] })), cur = null, mode = "", sel = null, base = "farbe", map, layer, grp, calPts = [];
     var PROV = { swisstopo: [["farbe", "km_bFarbe"], ["grau", "km_bGrau"], ["luft", "km_aerial"], ["luftstr", "km_aerialStr"]], geoadmin: [["kataster", "km_bKat"], ["av", "km_bAV"], ["leer", "km_bLeer"], ["viewer", "km_bViewer"]] };
-    try { var sb = localStorage.getItem("lvd-km-base"); if (sb && ["farbe", "grau", "luft", "luftstr", "kataster", "leer", "av"].indexOf(sb) >= 0) base = sb; } catch (e) { }
+    /* Start immer mit dem Luftbild (Wunsch 30.11.2026, auch im Planungsfokus statt Parzellenplan); Wechsel während der Arbeit wie bisher. Testhilfe: window.__LVD_KM_BASE0 */
+    if (!plan) base = ["farbe", "grau", "luft", "luftstr", "kataster", "leer", "av"].indexOf(window.__LVD_KM_BASE0) >= 0 ? window.__LVD_KM_BASE0 : "luft";
     var provOf = function (b) { return PROV.geoadmin.some(function (o) { return o[0] === b; }) ? "geoadmin" : "swisstopo"; };
     M.sond = M.sond || []; M.notes = M.notes || []; M.areas = M.areas || []; M.wl = M.wl || []; M.geb = M.geb || [];
     var LY = plan ? null : (opt.layoutA || null), lyEdited = false, lyTarget = null, lyD = { t: "kost", c: window.__LVD_DOCK_DEFAULT !== "open" };   /* Layout A «Planungsfokus» (Startbildschirm); UX-Runde 2 P2: unterer Bereich startet eingeklappt (Karte hat Vorrang), Kennzahl oder Reiter öffnet ihn, eigene Wahl gemerkt (lvd-ly-dock) */
-    if (LY) { var sbSet = false; try { sbSet = !!localStorage.getItem("lvd-km-base"); } catch (e) { } if (!sbSet) base = "kataster"; }   /* Planungsfokus startet mit dem Parzellenplan (V119); eigene Wahl geht vor */
     if (LY) try { var ld0 = JSON.parse(localStorage.getItem("lvd-ly-dock") || "null"); if (ld0 && typeof ld0 === "object") { if (["prof", "aus", "kost", "pos", "offen", "warn"].indexOf(ld0.t) >= 0) lyD.t = ld0.t; lyD.c = !!ld0.c; } } catch (e) { }
     /* Schmale Bildschirme (861–1100 px): unterer Bereich startet eingeklappt, damit die Karte Platz hat; eigene Wahl dort gemerkt (lvd-ly-dockn), breite Bildschirme unverändert */
     var lyNq = window.matchMedia ? window.matchMedia("(min-width:861px) and (max-width:1100px)") : { matches: false }, lyWideC = lyD.c;
@@ -727,6 +737,7 @@
       '<label class="kmbl" for="kmCol">' + esc(tt("km_col")) + '</label><select id="kmCol">' + COL.map(function (c) { return '<option value="' + c[0] + '">' + esc(tt(c[1])) + "</option>"; }).join("") + "</select>" + "</div>" +
       '<div class="kmgrp" role="group" aria-label="' + esc(tt("km_g_edit")) + '"><span class="kmgl" aria-hidden="true">' + esc(tt("km_g_edit")) + "</span>" +
       '<button type="button" class="btn small" data-k="medit" aria-pressed="false">' + esc(tt("km_edit")) + "</button>" +
+      '<button type="button" class="btn small" data-k="mpaint" aria-pressed="false" title="' + esc(tt("km_paintT")) + '">' + esc(tt("km_paint")) + "</button>" +
       '<div class="kmeop" id="kmEop" role="group" aria-label="' + esc(tt("eo_t")) + '" hidden>' + ["pt", "line", "ins", "del", "seg", "split", "join"].map(function (k) { return '<button type="button" class="btn ghost small kmtgl" data-eop="' + k + '" aria-pressed="false" title="' + esc(tt("eo_" + k + "_t")) + '">' + esc(tt("eo_" + k)) + "</button>"; }).join("") + "</div>" +
       '<button type="button" class="btn small" data-k="mruler" aria-pressed="false">' + esc(tt("km_ruler")) + "</button>" +
       '<button type="button" class="btn ghost small" data-k="undo">' + esc(tt("km_undo")) + "</button>" +
@@ -749,6 +760,7 @@
       '<div class="kmmain"><div class="kmleft">' +
       '<div id="kmMap" class="kmmap" tabindex="0" role="application" aria-label="' + esc(tt("km_mapLbl")) + '"></div><div class="kmask" id="kmAsk" hidden role="group"></div><div class="kmask kmctx" id="kmCtx" hidden role="group"></div><div class="kmprops" id="kmProps" hidden role="dialog"></div><div class="kmprops kmsv" id="kmSv" hidden role="dialog"></div>' +
       (plan ? "" : '<iframe id="kmView" class="kmframe" hidden title="map.geo.admin.ch" referrerpolicy="no-referrer"></iframe>') +
+      '<div class="kmmsb kmpaint" id="kmPaint" role="group" aria-label="' + esc(tt("km_paint")) + '" hidden></div>' +
       '<div class="kmmsb" id="kmMsb" role="group" aria-label="' + esc(tt("ms_t")) + '" hidden><span id="kmMsN" role="status"></span>' +
         '<label>' + esc(tt("ms_x")) + ' <input id="kmMsX" type="text" inputmode="decimal" value="2" size="4"></label><label>' + esc(tt("ms_y")) + ' <input id="kmMsY" type="text" inputmode="decimal" value="0" size="4"></label>' +
         '<button type="button" class="btn small" data-ms="join" title="' + esc(tt("ms_join_t")) + '">' + esc(tt("ms_join")) + '</button><button type="button" class="btn small" data-ms="copy" title="' + esc(tt("ms_copy_t")) + '">' + esc(tt("ms_copy")) + '</button><button type="button" class="btn small" data-ms="par" title="' + esc(tt("ms_par_t")) + '">' + esc(tt("ms_par")) + '</button>' +
@@ -783,7 +795,7 @@
       tools.setAttribute("aria-label", tt("ws_tools")); mid.setAttribute("aria-label", tt("ws_layers")); side.setAttribute("aria-label", tt("ws_props"));
       var pick = function (sel) { return dlg.querySelector(sel); };
       var grp = function (title, sels) { var g = E("div", "kmtg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", title); g.appendChild(E("span", "kmgl", esc(title))); sels.forEach(function (q) { var n = pick(/^[#.\[]|^label/.test(q) ? q : '[data-k="' + q + '"]'); if (n) g.appendChild(n); }); return g; };
-      tools.appendChild(grp(tt("ws_sel"), ["medit", "#kmEop"]));
+      tools.appendChild(grp(tt("ws_sel"), ["medit", "mpaint", "#kmEop"]));
       tools.appendChild(grp(tt("ws_draw"), ["mcal", "mline", "mpt", "mabz", "mwl", "#kmWlT", "mgeb", "route", "dxfin", "#kmDxfF", "msond", "marea", "avfl"]));
       tools.appendChild(grp(tt("ws_note"), ["mtext", "marrow", "msline", "mrect", "label[for=kmCol]", "#kmCol"]));
       tools.appendChild(grp(tt("ws_measure"), ["mruler", "undo", "redo", "end", "clear", "label[for=kmStep]", "#kmStep"]));
@@ -853,7 +865,7 @@
             dlg.querySelectorAll(".lydtabs [role=tab]").forEach(function (b) { add("ly_cgView", tt("ly_dock") + ": " + lab(b).replace(/\s*\(\d+\)$/, ""), function () { var t = b.getAttribute("data-dt"); if (md === "e" && ["prof", "aus", "pos"].indexOf(t) >= 0) setMode("s"); lyD.t = t; lyD.c = false; lyDock(); b.focus(); }); });
             [["e", "ly_mE"], ["s", "ly_mS"], ["x", "ly_mX"]].forEach(function (o) { if (o[0] !== md) add("ly_cgCmd", tt("ly_mode") + ": " + tt(o[1]), function () { setMode(o[0]); }); });
             var q = function (s) { return dlg.querySelector(s); };
-            [[".nc-theme", tt("ly_themeD")], [".lymidtog,.kmmidtog", null], [".lysbtn", tt("km_search")], [".lybtn", tt("km_src")], ["[data-k=save]", null], ["[data-k=apply]", null], ["[data-pfb]", null], ["[data-hpk]", tt("hp_ctx")], ["[data-lywarn]", null]].forEach(function (a) { var b = q(a[0]); if (b && !b.disabled) add("ly_cgCmd", a[1] || lab(b), function () { b.click(); }); });
+            [[".nc-theme", tt("ly_themeD")], [".lymidtog,.kmmidtog", null], [".lysbtn", tt("km_search")], [".lybtn", tt("km_src")], ["[data-k=save]", null], ["[data-k=apply]", null], ["[data-k=newproj]", null], ["[data-pfb]", null], ["[data-hpk]", tt("hp_ctx")], ["[data-lywarn]", null]].forEach(function (a) { var b = q(a[0]); if (b && !b.disabled) add("ly_cgCmd", a[1] || lab(b), function () { b.click(); }); });
             dlg.querySelectorAll(".lyviewb button, .lyviewb select").forEach(function (b) { if (b.tagName === "BUTTON" && !b.disabled) add("ly_cgCmd", lab(b), function () { b.click(); }); });
             dlg.querySelectorAll("[data-lylang]").forEach(function (b) { if (b.getAttribute("aria-pressed") !== "true") add("ly_cgCmd", tt("ly_lang") + ": " + b.textContent, function () { b.click(); }); });
             add("ly_cgCmd", tt("ly_dock") + " ⇅ (Strg+J)", function () { lyD.c = !lyD.c; lyDock(); });
@@ -954,6 +966,7 @@
           var kp = bar.querySelector("#lyKpi"), ka = E("button", "btn ghost small lykall", '<span aria-hidden="true">▾</span>'); ka.type = "button"; ka.setAttribute("aria-controls", "lyKpi"); ka.setAttribute("aria-expanded", "false"); ka.setAttribute("aria-label", tt("ly_kAll")); ka.title = tt("ly_kAll"); bar.appendChild(ka);
           var tog = function () { var o = !kp.classList.contains("all"); kp.classList.toggle("all", o); ka.setAttribute("aria-expanded", o ? "true" : "false"); ka.firstChild.textContent = o ? "▴" : "▾"; };
           ka.addEventListener("click", tog);
+          if (LY && LY.newProj) { var npb = E("button", "btn ghost small", esc(tt("np_btn"))); npb.type = "button"; npb.hidden = true; npb.setAttribute("data-k", "newproj"); dlg.appendChild(npb); }   /* 30.11.2026: Neues Projekt jederzeit */
           if (opt.start) { var ldb = E("button", "btn ghost small", esc(tt("btnLoad"))); ldb.type = "button"; ldb.hidden = true; ldb.setAttribute("data-k", "ldjson"); var ldi = document.createElement("input"); ldi.type = "file"; ldi.accept = ".json,application/json"; ldi.hidden = true; ldi.tabIndex = -1; ldi.setAttribute("aria-hidden", "true");   /* UX-Runde P8: «Laden (JSON)» in der Ausgabe von Layout A */
             dlg.appendChild(ldb); dlg.appendChild(ldi); ldb.addEventListener("click", function () { ldi.value = ""; ldi.click(); }); ldi.addEventListener("change", function () { var f = ldi.files && ldi.files[0]; if (f) { close(); opt.start.load(f); } }); } kp.addEventListener("click", function (e) { if (e.target.closest("button:not(.lyc)")) return; if (window.matchMedia && window.matchMedia("(max-width:860px)").matches) tog(); });
         })();
@@ -979,12 +992,12 @@
         (function () {   /* Multifunktionsleiste (Ribbon) wie in CAD/Civil-Programmen: Register mit Gruppen über der Zeichenfläche. Ergänzung – jeder Knopf löst den bestehenden
                             Befehl aus (kein neuer Zustand, keine Funktion verschoben). Minimierbar (lvd-ribbon), nur ab 861 px. */
           var D = function (t) { return "#lyT_" + t; };
-          var G = { ldjson: "⇩", medit: "✥", mline: "╱", mpt: "▣", mabz: "Y", avfl: "▦", mwl: "◫", mgeb: "⌂", route: "↝", msond: "◎", marea: "▱", mtext: "T", marrow: "➚", msline: "〰", mrect: "▭", mruler: "📏", undo: "↶", redo: "↷", end: "■", clear: "✕", dxfin: "⇪", save: "💾", apply: "✔" };
+          var G = { newproj: "✚", ldjson: "⇩", medit: "✥", mline: "╱", mpt: "▣", mabz: "Y", avfl: "▦", mwl: "◫", mgeb: "⌂", route: "↝", msond: "◎", marea: "▱", mtext: "T", marrow: "➚", msline: "〰", mrect: "▭", mruler: "📏", undo: "↶", redo: "↷", end: "■", clear: "✕", dxfin: "⇪", save: "💾", apply: "✔" };
           var TABS = [
             /* UX-Runde 2 P3: Zeichnen, Ändern, Beschriften und Einfügen nur noch in der Werkzeugspalte (vorher doppelt: Start/Zeichnen/Ändern/Beschriften/Einfügen);
                die Leiste zeigt nur, was die Spalte nicht hat: Analyse, Ausgabe, Ansicht */
             ["an", [["rb_pEval", [D("prof"), D("aus"), D("kost"), D("pos"), D("offen"), D("warn")]], ["rb_pProf", ["[data-pfb]"]]]],
-            ["out", [["rb_pPrint", ["#bPrint"]], ["rb_pExp", ["#bXlsx", "#bReport", "#bPrintFull", "#bPrintSum"]], ["rb_pFile", ["#bSave", "[data-k=ldjson]"]]]],   /* UX-Runde P8: gleiche Gruppierung wie die klassische Seite */
+            ["out", [["rb_pPrint", ["#bPrint"]], ["rb_pExp", ["#bXlsx", "#bReport", "#bPrintFull", "#bPrintSum"]], ["rb_pFile", ["#bSave", "[data-k=ldjson]", "[data-k=newproj]"]]]],   /* UX-Runde P8: gleiche Gruppierung wie die klassische Seite */
             ["view", [["rb_pMap", [".lybtn", ".lysbtn"]], ["rb_pShow", ["[data-k=lbl]", "[data-k=band]", "[data-k=pit]", "[data-k=bend]", "[data-k=v3d]"]], ["rb_pWin", [".nc-theme", ".lycmdk-b", "[data-hpk]"]]]]
           ];
           var rb = E("section", "lyrb"); rb.setAttribute("aria-label", tt("rb_label"));
@@ -1341,8 +1354,29 @@
     var undoSt = [], curN = null, curA = null, tmp = [], layers = {}, lastMove = 0, noteCol = "#0b6b72";
     var NT = { text: "km_nText", arrow: "km_nArrow", sline: "km_nLine", rect: "km_nRect" };
     var redoSt = [], msel = {};
-    var snap = function () { lyEdited = true; undoSt.push(JSON.stringify(M, noDxf)); if (undoSt.length > 100) undoSt.shift(); redoSt.length = 0; };
+    var snap = function () { if (window.__LVD_DIRTY) window.__LVD_DIRTY(); lyEdited = true; undoSt.push(JSON.stringify(M, noDxf)); if (undoSt.length > 100) undoSt.shift(); redoSt.length = 0; };
     function isOn(id) { return !!((sel && sel.id === id) || msel[id]); }
+    function selMod(id, op) { if (sel) { msel[sel.id] = 1; sel = null; } if (op === "add") msel[id] = 1; else delete msel[id]; var k = Object.keys(msel).filter(function (x) { return findObj(x); }); if (k.length === 1) { sel = { id: k[0] }; msel = {}; } refresh(); }
+    /* Verbinden mehrerer Linien (30.11.2026): Reihenfolge über die nächsten Enden (Lücke ≤ 5 m); gleiche Rohre/Oberfläche/Verlegeart → eine Linie,
+       sonst Kette (Linien bleiben getrennt, Enden zusammengeführt, ohne Schacht verkettet – Kosten je Oberfläche bleiben richtig). Ein Rückgängig-Schritt. */
+    function joinSel() {
+      var Ls = selIds().map(findObj).filter(function (f) { return f && M.lines.indexOf(f.o) >= 0 && f.o.pts.length > 1; }).map(function (f) { return f.o; }), G = 5;
+      if (Ls.length < 2) { toast(dlg, tt("ms_joinNeed")); return; }
+      var last = function (l) { return l.pts[l.pts.length - 1]; }, near = function (l, q) { return Ls.some(function (o) { return o !== l && (AD.dist(o.pts[0], q) <= G || AD.dist(last(o), q) <= G); }); };
+      var start = null, rv = false; Ls.forEach(function (l) { if (start) return; var a = near(l, l.pts[0]), z = near(l, last(l)); if (!a && z) { start = l; rv = false; } else if (a && !z) { start = l; rv = true; } }); if (!start) start = Ls[0];
+      var rest = Ls.filter(function (l) { return l !== start; }), seq = [{ l: start, r: rv }], tail = rv ? start.pts[0] : last(start);
+      while (rest.length) { var bst = null; rest.forEach(function (o) { [[o.pts[0], false], [last(o), true]].forEach(function (x) { var d = AD.dist(x[0], tail); if (d <= G && (!bst || d < bst.d)) bst = { o: o, r: x[1], d: d }; }); });
+        if (!bst) { toast(dlg, tt("jc_gap")); return; } seq.push({ l: bst.o, r: bst.r }); tail = bst.r ? bst.o.pts[0] : last(bst.o); rest.splice(rest.indexOf(bst.o), 1); }
+      var u0 = undoSt.length; snap(); seq.forEach(function (x) { if (x.r) reverseLine(x.l); });
+      var same = function (a, b) { var A = cfgOf(a), B = cfgOf(b); return pipeTxt(A) === pipeTxt(B) && (A.fl || "") === (B.fl || "") && A.art === B.art; };
+      var cu = seq[0].l, nM = 0, nK = 0;
+      for (var i = 1; i < seq.length; i++) { var nx = seq[i].l;
+        if (cu.e && cu.e === nx.s) { cu = nx; continue; }   /* treffen sich schon an einem Schacht */
+        if (same(cu, nx)) { var r = joinLines(cu, nx, G + 0.5); if (r && r !== "shaft") { cu = r; nM++; continue; } }
+        var q = last(cu); if (AD.dist(q, nx.pts[0]) > 0.05) nx.pts.unshift(q.slice()); else nx.pts[0] = q.slice(); delete cu.e; delete cu.to; delete nx.s; delete nx.from; cu.nx = nx.id; cu.eK = 1; nx.pv = cu.id; nx.sK = 1; nK++; cu = nx; }
+      undoSt.splice(u0 + 1); sel = { id: seq[0].l.id }; msel = {}; if (M.lines.indexOf(seq[0].l) < 0) sel = { id: cu.id }; refresh();
+      toast(dlg, tt("jc_done").replace("{n}", seq.length).replace("{m}", nM).replace("{k}", nK), tt("km_undoBtn"), function () { undo(); });
+    }
     function selIds() { var a = []; if (sel && findObj(sel.id)) a.push(sel.id); Object.keys(msel).forEach(function (k) { if (a.indexOf(k) < 0 && findObj(k)) a.push(k); }); return a; }
     var findObj = function (id) { var a = [M.lines, M.pts, M.sond, M.notes, M.areas, M.wl, M.geb]; for (var i = 0; i < a.length; i++) { var o = byId(a[i], id); if (o) return { arr: a[i], o: o }; } return null; };
     function select(id) { sel = { id: id }; msel = {}; refresh(); showProps(id); }
@@ -1362,7 +1396,7 @@
       if (!noSnap) snap(); o.pts.splice(pj.seg + 1, 0, q); return pj.seg + 1;
     }
     function bindObj(lay, id, noMove) {
-      lay.on("click", function (e) { L.DomEvent.stop(e); if (Date.now() - lastMove < 250) return; if (e.originalEvent && (e.originalEvent.shiftKey || e.originalEvent.ctrlKey || e.originalEvent.metaKey) && (mode === "edit" || !mode)) {   /* Mehrfachauswahl: im Bearbeiten-Modus und ohne Werkzeug */ var ids = selIds(); if (sel) { msel[sel.id] = 1; sel = null; } if (msel[id]) delete msel[id]; else msel[id] = 1; ids = Object.keys(msel); refresh(); return; } var fo = mode === "edit" && e.latlng ? findObj(id) : null;
+      lay.on("click", function (e) { L.DomEvent.stop(e); if (Date.now() - lastMove < 250) return; if (e.originalEvent && (e.originalEvent.shiftKey || e.originalEvent.ctrlKey || e.originalEvent.metaKey) && (mode === "edit" || !mode)) {   /* Mehrfachauswahl: im Bearbeiten-Modus und ohne Werkzeug */ selMod(id, e.originalEvent.shiftKey ? "add" : "rem"); return; } var fo = mode === "edit" && e.latlng ? findObj(id) : null;
         if (fo && isPolyObj(fo) && editOp === "ins") { var closed = fo.arr === M.areas, k = insertAtClick(fo.o, e.latlng, closed); sel = { id: id }; msel = {}; refresh(); showProps(id); return; }
         if (fo && fo.arr === M.lines && editOp === "split" && fo.o.pts.length > 1) { snap(); var k2 = insertAtClick(fo.o, e.latlng, false, true), sp = k2 > 0 ? splitAtIdx(fo.o, k2) : false; if (!sp) { undoSt.pop(); toast(dlg, tt("eo_splitNo")); refresh(); return; } sel = { id: id }; msel = {}; refresh(); showProps(id); toast(dlg, tt("eo_split_done")); return; }
         select(id); });
@@ -1376,11 +1410,13 @@
       if (!grpMv && isPolyObj(f)) { if (editOp === "seg") return startSegMove(e, f, id); if (editOp !== "line" && !(e.originalEvent && e.originalEvent.altKey)) return; }   /* Punkt-/Einfüge-/Lösch-/Teilen-Art: Strich verschiebt nicht die ganze Linie (Alt = trotzdem ganz) */
       L.DomEvent.stop(e); if (!grpMv) { sel = { id: id }; msel = {}; } snap();
       var objs = (grpMv ? ids : [id]).map(findObj).filter(Boolean).map(function (x) { return { o: x.o, pts: x.o.pts ? x.o.pts.map(function (p) { return p.slice(); }) : null, pt: x.o.pt ? x.o.pt.slice() : null }; }), hasPt = objs.some(function (b) { return !!b.pt; }), raf = 0;
-      var start = AD.pt(e.latlng), moved = false;
+      var start = AD.pt(e.latlng), moved = false, mv = {}; objs.forEach(function (b) { mv[b.o.id] = 1; });
+      objs.forEach(function (b) { if (!b.pts || M.lines.indexOf(b.o) < 0) return; var n = b.pts.length, gAt = function (k) { return M.geb.some(function (g) { return !mv[g.id] && g.lid === b.o.id && AD.dist(g.pt, b.pts[k]) <= 0.3; }); };   /* 30.11.2026: Enden an Schacht/Abzweiger/Einführung bleiben stehen, nur die übrigen Punkte wandern */
+        b.f0 = (b.o.s && !mv[b.o.s] && byId(M.pts, b.o.s)) || gAt(0); b.fN = (b.o.e && !mv[b.o.e] && byId(M.pts, b.o.e)) || gAt(n - 1); });
       map.dragging.disable();
       function mm(ev) {
         var c = AD.pt(ev.latlng), dx = c[0] - start[0], dy = c[1] - start[1]; if (dx || dy) moved = true;
-        objs.forEach(function (b) { if (b.pts) b.o.pts = b.pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); if (b.pt) b.o.pt = [b.pt[0] + dx, b.pt[1] + dy]; if (layers[b.o.id] && layers[b.o.id].upd) layers[b.o.id].upd(); });
+        objs.forEach(function (b) { if (b.pts) { b.o.pts = b.pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); if (b.f0) b.o.pts[0] = b.pts[0].slice(); if (b.fN) b.o.pts[b.pts.length - 1] = b.pts[b.pts.length - 1].slice(); } if (b.pt) b.o.pt = [b.pt[0] + dx, b.pt[1] + dy]; if (layers[b.o.id] && layers[b.o.id].upd) layers[b.o.id].upd(); });
         if (hasPt && !raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); updTotal();
       }
       function up() { map.off("mousemove", mm); document.removeEventListener("mouseup", up); map.dragging.enable(); if (moved) { lastMove = Date.now(); refresh(); if (!grpMv) showProps(id); } else undoSt.pop(); }
@@ -1425,15 +1461,16 @@
       var oSel = isOn(o.id), pobj = oSel ? [] : M.pts.concat(M.wl, M.geb, M.sond);   /* nicht gewählte Objekte: kein Griff über einem Schacht/Werkloch/Hauseinführung, damit diese anklick- und ziehbar bleiben */
       o.pts.forEach(function (q, j) {
         if (pobj.some(function (p) { return AD.dist(p.pt, q) <= 0.3 || (M.pts.indexOf(p) >= 0 && inFoot(p, q)) || (M.wl.indexOf(p) >= 0 && inFoot(p, q, true)); })) return;   /* auch innerhalb des Schacht-/Werklochumrisses */
-        var m = vmark(AD.ll(q), "kmv", 14), st = null, isL = M.lines.indexOf(o) >= 0, jt = null;
+        var m = vmark(AD.ll(q), "kmv", 14), st = null, isL = M.lines.indexOf(o) >= 0, jt = null, fg = null;
         m.on("dragstart", function () { snap(); if (isL) st = linkStart(o, j); });
         m.on("drag", function (e) { var c = AD.pt(e.target.getLatLng());
           jt = null; if (isL && (j === 0 || j === o.pts.length - 1)) {   /* Linienende rastet am Ende einer anderen Linie ein: nach dem Loslassen Verbinden anbieten */
             var cp = map.latLngToContainerPoint(AD.ll(c)), bb = null; M.lines.forEach(function (x) { if (x === o || x.pts.length < 2) return; [x.pts[0], x.pts[x.pts.length - 1]].forEach(function (q2) { var qq = map.latLngToContainerPoint(AD.ll(q2)), dd = Math.hypot(qq.x - cp.x, qq.y - cp.y); if (dd <= 18 && (!bb || dd < bb.d)) bb = { d: dd, q: q2, o: x }; }); });
             if (bb) { jt = bb; c = bb.q.slice(); e.target.setLatLng(AD.ll(c)); }
           }
+          fg = null; if (isL && !jt) { fg = fangAt(o, j, c); if (fg) { c = fg.c.slice(); e.target.setLatLng(AD.ll(c)); fangMark(fg); } else fangMark(null); }   /* Fang Linie → Schacht/Einführung/Linie (30.11.2026) */
           if (st && st.any) { c = linkMove(st, o, j, c); e.target.setLatLng(AD.ll(c)); } else o.pts[j] = c; updL(o); updTotal(); });
-        m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; var jj = jt; jt = null; refresh(); showProps(o.id); if (jj) toast(dlg, tt("jn_ask"), tt("jn_do"), function () { finishJoin(joinLines(o, jj.o, 0.5)); }); });
+        m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; var jj = jt, ff = fg; jt = null; fg = null; fangMark(null); var fm = isL ? (ff ? fangLink(o, j, ff) : fangLoose(o, j)) : ""; refresh(); showProps(o.id); if (jj) toast(dlg, tt("jn_ask"), tt("jn_do"), function () { finishJoin(joinLines(o, jj.o, 0.5)); }); else if (fm) { if (ff && ff.k === "mid") { var wh = j === 0 ? "from" : "to"; if (!askTap(o, wh)) toast(dlg, fm, tt("km_undoBtn"), function () { undo(); }); } else toast(dlg, fm, tt("km_undoBtn"), function () { undo(); }); } });
         m.on("dblclick", function (e) { L.DomEvent.stop(e); if (poly && o.pts.length > minPts) { snap(); o.pts.splice(j, 1); refresh(); } });
         m.on("contextmenu", function (e) { L.DomEvent.stop(e); ctxT = Date.now(); vertexMenu(o, j, e); });
         m.on("click", function (e) {
@@ -1476,7 +1513,7 @@
       if (!isG) m.on("drag", function (e) { o[key] = AD.pt(e.target.getLatLng());
         if (gb) { var gx = o.pt[0] - gb.s[0], gy = o.pt[1] - gb.s[1]; gb.a.forEach(function (b) { if (b.pts) b.o.pts = b.pts.map(function (p) { return [p[0] + gx, p[1] + gy]; }); if (b.pt) b.o.pt = [b.pt[0] + gx, b.pt[1] + gy]; if (layers[b.o.id] && layers[b.o.id].upd) layers[b.o.id].upd(); }); M.pts.forEach(function (sp) { if (sp !== o && !gb.a.some(function (b) { return b.o === sp; })) return; M.lines.forEach(function (l) { if (l.s === sp.id) l.pts[0] = sp.pt.slice(); if (l.e === sp.id) l.pts[l.pts.length - 1] = sp.pt.slice(); }); }); } if (key === "pt" && M.pts.indexOf(o) >= 0) M.lines.forEach(function (l) { if (l.s === o.id) l.pts[0] = o.pt.slice(); if (l.e === o.id) l.pts[l.pts.length - 1] = o.pt.slice(); updL(l); });
         if (wlA) wlA.forEach(function (x) { x.l.pts[x.k] = o.pt.slice(); updL(x.l); }); });
-      m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; refresh(); showProps(o.id);
+      m.on("dragend", function () { lastMove = Date.now(); sel = { id: o.id }; if (key === "pt" && M.pts.indexOf(o) >= 0) lnkN += ptAuto(o);   /* Fang Schacht → Linie: am Ablageort Linienenden anhängen, durchlaufende Linien teilen */ refresh(); showProps(o.id);
         if (lnkN) { window.__KM_LNK = lnkN; toast(dlg, tt("km_lnk_done").replace("{n}", lnkN), tt("km_undoBtn"), function () { var ub = $("[data-k=undo]"); if (ub) ub.click(); }); lnkN = 0; } });
     }
     function noteLayers(n, edit, on) {
@@ -1603,8 +1640,8 @@
     }
     if (opt.focusId) setTimeout(function () { try { if (findObj(opt.focusId)) exSelect(opt.focusId); } catch (e) { } }, 700);   /* aus dem Datensatz geöffnet: Objekt direkt gewählt */
     window.__LYREF = function () { if (dlg.open) refresh(); };   /* Planungsfokus nach Änderungen ausserhalb der Karte (z. B. Preise erfasst) neu zeichnen */
-    window.__KM = { lblStat: function () { declutter(); return lblStat; }, shaftInfo: function (id) { var p = byId(M.pts, id), g = p && shaftGeom(p); return g ? { poly: g.poly, extra: g.extra.length, sp: g.sp, px: g.px, ew: p.pt[0], ns: p.pt[1] } : null; }, bandCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.dashArray === "6 5" && !x.options.pit; }).length; }, pits: function () { return lastPits; }, pitCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.pit; }).length; }, unfold: function () { folded = {}; rows(); [].slice.call(document.querySelectorAll("#kmObj .kmmore2")).forEach(function (d) { d.open = true; }); }, ov: function () { return ovl; }, M: function () { return M; }, refresh: function () { refresh(); }, select: function (id) { select(id); }, map: function () { return map; }, ll: function (p) { return AD.ll(p); }, fit: function () { fitAll(); } };   /* nur für Tests */
-    var MODES = { ruler: "mruler", geo: "mgeo", line: "mline", pt: "mpt", abz: "mabz", sond: "msond", cal: "mcal", edit: "medit", area: "marea", wl: "mwl", geb: "mgeb", text: "mtext", arrow: "marrow", sline: "msline", rect: "mrect" };
+    window.__KM = { select: function (id) { exSelect(id); }, lblStat: function () { declutter(); return lblStat; }, shaftInfo: function (id) { var p = byId(M.pts, id), g = p && shaftGeom(p); return g ? { poly: g.poly, extra: g.extra.length, sp: g.sp, px: g.px, ew: p.pt[0], ns: p.pt[1] } : null; }, bandCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.dashArray === "6 5" && !x.options.pit; }).length; }, pits: function () { return lastPits; }, pitCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.pit; }).length; }, unfold: function () { folded = {}; rows(); [].slice.call(document.querySelectorAll("#kmObj .kmmore2")).forEach(function (d) { d.open = true; }); }, ov: function () { return ovl; }, M: function () { return M; }, refresh: function () { refresh(); }, select: function (id) { select(id); }, map: function () { return map; }, ll: function (p) { return AD.ll(p); }, fit: function () { fitAll(); } };   /* nur für Tests */
+    var MODES = { ruler: "mruler", geo: "mgeo", line: "mline", pt: "mpt", abz: "mabz", sond: "msond", cal: "mcal", edit: "medit", paint: "mpaint", area: "marea", wl: "mwl", geb: "mgeb", text: "mtext", arrow: "marrow", sline: "msline", rect: "mrect" };
     /* Schachtzeichen: Form nach Bauart (KES/ES Rechteck, ES mit Kreuz, KS Kreis, KS80U gestrichelt, PLS Doppelrand, Sonstige Raute), massstäblich in Leitungsrichtung (Mindestgrösse 14 px);
        Grabenband: gestrichelt grau links/rechts der Leitung, Breite wie im Kostenvoranschlag (KVE.grabenBreite), ab Zoomstufe 17 */
     var BAND_ON = true, PIT_ON = true, BEND_ON = true; try { BAND_ON = localStorage.getItem("lvd-km-band") !== "0"; PIT_ON = localStorage.getItem("lvd-km-pit") !== "0"; BEND_ON = localStorage.getItem("lvd-km-bend") !== "0"; } catch (e) { }
@@ -1750,8 +1787,8 @@
       if (plan) $("[data-k=mcal]").textContent = mode === "cal" ? tt("pl_calOn") : tt("pl_cal");
       $("[data-k=end]").disabled = !(cur || curN || curA || (mode === "ruler" && rul.length)); $("[data-k=redo]").disabled = !redoSt.length; $("[data-k=undo]").disabled = !(undoSt.length || tmp.length); $("[data-k=clear]").disabled = !(rul.length || M.lines.length || M.pts.length || M.sond.length || M.notes.length || M.areas.length || M.wl.length || M.geb.length); $("[data-k=center]").disabled = !mode || mode === "edit";
       gstepRender();
-      $("#kmHelp").textContent = mode === "ruler" ? tt("km_helpRuler") : mode === "geo" ? tt(!gcp.length ? "ov_g1" : !gcp[gcp.length - 1].t ? (gcp.length === 1 ? "ov_g2" : "ov_g4") : gcp.length === 1 ? "ov_g3" : "ov_g5") : mode === "cal" ? tt("pl_helpCal") : mode === "edit" ? tt("km_helpEdit") : mode === "text" ? tt("km_helpText") : mode === "arrow" || mode === "rect" ? tt("km_helpTwo") : mode ? tt("km_helpOn") : plan && !cal.scale ? tt("pl_calNeed") : base === "av" && !avCfg().u ? tt("km_avHelp") : tt("km_helpOff");
-      map.getContainer().style.cursor = mode && mode !== "edit" ? "crosshair" : "";
+      $("#kmHelp").textContent = mode === "paint" ? tt(paintSrc ? "km_helpPaint2" : "km_helpPaint1") : mode === "ruler" ? tt("km_helpRuler") : mode === "geo" ? tt(!gcp.length ? "ov_g1" : !gcp[gcp.length - 1].t ? (gcp.length === 1 ? "ov_g2" : "ov_g4") : gcp.length === 1 ? "ov_g3" : "ov_g5") : mode === "cal" ? tt("pl_helpCal") : mode === "edit" ? tt("km_helpEdit") : mode === "text" ? tt("km_helpText") : mode === "arrow" || mode === "rect" ? tt("km_helpTwo") : mode ? tt("km_helpOn") : plan && !cal.scale ? tt("pl_calNeed") : base === "av" && !avCfg().u ? tt("km_avHelp") : tt("km_helpOff");
+      map.getContainer().style.cursor = mode === "paint" ? PAINT_CUR : mode && mode !== "edit" ? "crosshair" : "";
       var vw = base === "viewer"; dlg.querySelectorAll(".kmbar [data-k^=m],[data-k=center],[data-k=end],[data-k=fit]").forEach(function (b) { if (vw) b.disabled = true; else if (b.dataset.k !== "end" && b.dataset.k !== "center") b.disabled = false; });
       if (vw) $("#kmHelp").textContent = tt("km_viewerHelp");
     }
@@ -1816,8 +1853,8 @@
         else toast(dlg, tt("km_ortHas").replace("{l}", x.label), tt("km_ortShow"), go);
       })["catch"](function () { toast(dlg, "⚠ " + tt("km_searchErr")); });
     }
-    function startView() {   /* leeres Projekt: Ort aus den Projektangaben, sonst zuletzt benutzter Ausschnitt (UI-Einstellung lvd-km-view, nicht im Projekt) */
-      try { var lv = JSON.parse(localStorage.getItem("lvd-km-view") || "null"); if (lv && isFinite(lv.lat) && isFinite(lv.lng) && lv.z >= 9) map.setView([lv.lat, lv.lng], lv.z, { animate: false }); } catch (e) { }
+    function startView() {   /* leeres Projekt: immer Chur (Graubünden, Wunsch 30.11.2026); ist in den Projektangaben eine Gemeinde eingetragen, geht diese vor */
+      map.setView(CHUR, 15, { animate: false });
       var ort = String(opt.ort || "").trim(); if (ort) geoHits(ort, 1).then(function (h) { if (h[0] && !stMoved && mEmpty()) map.setView([h[0].lat, h[0].lon], 16, { animate: false }); })["catch"](function () { });
     }
     function stPos() {   /* im sichtbaren Kartenbereich zentrieren (Karte liegt in Layout A unter Kopf- und Multifunktionsleiste) */
@@ -2193,15 +2230,33 @@
     }
     function ctxOpenAt(cp) {
       if (base === "viewer" || mode === "geo" || mode === "cal") return; askHide(); var ll = map.containerPointToLatLng(cp), c = AD.pt(ll), h = hitAt(cp), items = [], title, sub = plan ? "" : tt("km_cx_coord").replace("{e}", fmt0(c[0])).replace("{n}", fmt0(c[1]));
+      /* 30.11.2026: beim Zeichnen nur Zeichenbefehle (vorher traf der Rechtsklick die offene Linie: «Löschen», «Kopieren» …) */
+      var dL = mode === "line" && cur && byId(M.lines, cur), dA = mode === "area" && curA && byId(M.areas, curA), dN = curN && byId(M.notes, curN), dO = dL || dA || dN;
+      if (dO && dO.pts.length) {
+        var si0 = snapInfo(c), cc = si0 ? si0.c : c, addHere = function () { var q = dO.pts[dO.pts.length - 1]; if (!q || AD.dist(q, cc) > 0.01) dO.pts.push(cc.slice()); };
+        title = tt(dL ? "cx_drawL" : "cx_draw");
+        items.push({ t: tt(dL ? "cx_endHere" : "cx_endHereO"), fn: function () { snap(); addHere(); endLine(); } });
+        items.push({ t: tt("cx_undoPt").replace("{n}", dO.pts.length), fn: function () { snap(); dO.pts.pop(); if (!dO.pts.length) endLine(); else refresh(); } });
+        if (dL) {
+          var ns = nearShaft(cc, 15, true);
+          if (ns) items.push({ t: tt("cx_endConn").replace("{o}", ns.p.mode === "abz" ? tt("km_abzN").replace("{n}", M.pts.filter(function (x) { return x.mode === "abz"; }).indexOf(ns.p) + 1) : tt("km_schN").replace("{n}", M.pts.indexOf(ns.p) + 1)).replace("{d}", fmt(ns.d)), fn: function () { snap(); var q = dL.pts[dL.pts.length - 1]; if (!q || AD.dist(q, ns.p.pt) > 0.01) dL.pts.push(ns.p.pt.slice()); endLine(); } });
+          items.push({ t: tt("cx_endSch"), fn: function () { snap(); addHere(); var p = newShaft(dL.pts[dL.pts.length - 1].slice(), "neu"); p.pt = dL.pts[dL.pts.length - 1].slice(); endLine(); } });
+          items.push({ t: tt("cx_endAbz"), fn: function () { snap(); addHere(); var p = newShaft(dL.pts[dL.pts.length - 1].slice(), "abz"); p.pt = dL.pts[dL.pts.length - 1].slice(); endLine(); } });
+          FLS.filter(function (f) { return f !== cfgOf(dL).fl; }).forEach(function (f) { items.push({ t: tt("cx_surf").replace("{f}", tt("km_pal_" + f)), ghost: 1, fn: function () { switchSurface(f); } }); });
+        }
+        ctxShow(cp, title, sub, items); return;
+      }
       if (h) {
         var o = h.o; title = h.k === "lines" ? tt("km_lineN").replace("{n}", M.lines.indexOf(o) + 1) : h.k === "pts" ? tt("km_schN").replace("{n}", M.pts.indexOf(o) + 1) : h.k === "wl" ? tt("km_wlN").replace("{n}", M.wl.indexOf(o) + 1) : h.k === "geb" ? tt("km_gebN").replace("{n}", M.geb.indexOf(o) + 1) : tt("km_sondN").replace("{n}", M.sond.indexOf(o) + 1);
         if (!(msel[o.id] && Object.keys(msel).length > 1)) { sel = { id: o.id }; msel = {}; } refresh();   /* Rechtsklick in eine Mehrfachauswahl wirkt auf alle gewählten Objekte, sonst nur auf das getroffene */
         var nSel = selIds().length;
+        var nJ = selIds().filter(function (i) { var x = findObj(i); return x && M.lines.indexOf(x.o) >= 0; }).length; if (nSel > 1 && nJ > 1) items.push({ t: tt("jc_ctx").replace("{n}", nJ), fn: function () { joinSel(); } });
         items.push({ t: tt("km_cx_props"), fn: function () { propsOpen(o, cp); } });
         if (FT) items.push({ t: tt("ft_add"), fn: function () { ftPickObj(o.id); } });
         items.push({ t: tt("km_cx_copy").replace("{n}", nSel), fn: function () { clipCopy(); } });
         if (clip) items.push({ t: tt("km_cx_paste"), fn: function () { clipPaste(c); } });
         items.push({ t: tt("km_cx_sim"), fn: function () { selectSimilar(o); } });
+        if (paintKind(findObj(o.id))) items.push({ t: tt("cx_paint"), fn: function () { paintSrc = { id: o.id, k: paintKind(findObj(o.id)) }; if (mode !== "paint") { var pb0 = $("[data-k=mpaint]"); if (pb0) pb0.click(); } refresh(); toast(dlg, tt("pa_srcSet").replace("{o}", paintName(findObj(o.id)))); } });
         items.push({ t: tt("km_cx_del").replace("{n}", nSel), fn: function () { delSel(); } });
         if (h.k === "lines") {
           var cur0 = cfgOf(o).fl; FLS.filter(function (f) { return f !== cur0; }).forEach(function (f) { items.push({ t: tt("cx_surf").replace("{f}", tt("km_pal_" + f)), fn: function () { splitLine(o, h, f); } }); });   /* Belagswechsel direkt: «Oberfläche ab hier: Wiese» usw. */
@@ -2223,6 +2278,7 @@
         if (nSel2) items.push({ t: tt("km_cx_del").replace("{n}", nSel2), fn: function () { delSel(); } });
         if (FT) items.push({ t: tt("ft_ctx"), fn: function () { ftPick({ obj: null, pt: c.slice(), acc: null, src: "map" }); } });
         if (!plan) { items.push({ t: tt("km_sv_here"), ghost: 1, fn: function () { svOpen(c, null, false); } }); if (svKey()) items.push({ t: tt("km_sv_emb"), ghost: 1, fn: function () { svOpen(c, null, true); } }); }
+        if (dlg.classList.contains("nc-m-e")) { var keep = [tt("km_cx_sch"), tt("km_cx_wl"), tt("km_cx_line"), tt("km_cx_paste")]; items = items.filter(function (it) { return it.t && (keep.indexOf(it.t) >= 0 || (lastCmd && it.t === tt("km_cx_rep").replace("{c}", lastCmd.t))); }); }   /* Modus «Einfach»: kurz; Standard/Experte: alles */
       }
       ctxShow(cp, title, sub, items);
     }
@@ -2270,6 +2326,7 @@
         if ((e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) && e.target === mp) { e.preventDefault(); ctxT = Date.now(); var sz = map.getSize(); ctxOpenAt(L.point(sz.x / 2, sz.y / 2)); }
       });
     })();
+    function pfReRow(id) { setTimeout(function () { rows(); var row = dlg.querySelector('#kmObj [data-rid="' + id + '"]'), f = row && (row.querySelector('[aria-label="' + tt("km_lt_pfArt") + '"]') || row.querySelector('[aria-label="' + tt("km_lt_fl") + '"]')); if (f) f.focus(); }, 0); }   /* Art-Feld ein-/ausblenden, Fokus behalten */
     function flOpts() { return [["", "– " + tt("km_lt_choose") + " –"]].concat(FLS.map(function (a) { return [a, tt("km_lt_fl_" + a)]; })); }
     function lineEd(l, host, quick) {
       var c = cfgOf(l), art = ARTS.map(function (a) { return [a, tt("km_lt_art_" + a)]; }), fl = [["", "– " + tt("km_lt_choose") + " –"]].concat(FLS.map(function (a) { return [a, tt("km_lt_fl_" + a)]; }));
@@ -2278,7 +2335,6 @@
       var sum = document.createElement("p"); sum.className = "kmsum"; sum.setAttribute("role", "status");
       var xs = document.createElement("div"); xs.className = "kmxs";
       function paint() {
-        abc.hidden = c.fl !== "pflaster";
         PIPES.forEach(function (p) { var n = c.rt[p[0]] || 0, w = chips.querySelector('[data-t="' + p[0] + '"]'); w.querySelector("b").textContent = n; w.classList.toggle("on", n > 0); });
         var miss = cfgMissing(c).map(function (k) { return tt(k === "rt" ? "km_lt_pipes" : "km_lt_fl"); }), len = lineLen(l.pts);
         sum.className = "kmsum" + (miss.length ? " warn" : ""); sum.textContent = (lineTxt(l, tt) || "–") + " · " + fmt(len) + " m" + (miss.length ? " · " + tt("km_lt_miss").replace("{x}", miss.join(", ")) : "") + (parseFloat(c.T || "0.6") > 1.0 && !c.gesp ? " · " + tt("km_lt_gespHint") : "");
@@ -2297,14 +2353,15 @@
       host.appendChild(chips);
       var g = document.createElement("div"); g.className = "kmlg";
       g.appendChild(cell(tt("km_lt_art"), sel1(tt("km_lt_art"), art, c.art, function (v) { c.art = v; changed(); })));
-      g.appendChild(cell(tt("km_lt_fl"), sel1(tt("km_lt_fl"), fl, c.fl, function (v) { c.fl = v; if (v) c.flSrc = "hand"; else delete c.flSrc; changed(); })));
+      g.appendChild(cell(tt("km_lt_fl"), sel1(tt("km_lt_fl"), fl, c.fl, function (v) { var was = c.fl; c.fl = v; if (v) c.flSrc = "hand"; else delete c.flSrc; changed(); if ((v === "pflaster") !== (was === "pflaster")) { lineEd(l, host, quick); var f0 = host.querySelector('[aria-label="' + tt(v === "pflaster" ? "km_lt_pfArt" : "km_lt_fl") + '"]'); if (f0) f0.focus(); } })));
+      if (c.fl === "pflaster") g.appendChild(cell(tt("km_lt_pfArt"), sel1(tt("km_lt_pfArt"), [["betonstein", tt("pf_a_betonstein")], ["platten", tt("pf_a_platten")], ["natur", tt("pf_a_natur")]], c.pfArt || c.ab || "betonstein", function (v) { c.pfArt = v; if (c.ab) c.ab = v; changed(); })));   /* 30.11.2026: Pflästerung = Oberfläche + Art (Abbruch und Wiederherstellung gleiche Art) */
       g.appendChild(cell(tt("km_lt_T"), inp(tt("km_lt_T"), c.T, "kmn", function (v) { c.T = v.replace(",", ".").trim(); changed(); })));
       g.appendChild(cell(tt("km_lt_B"), inp(tt("km_lt_B"), c.B, "kmn", function (v) { c.B = v.replace(",", ".").trim(); changed(); })));
-      var abc = cell(tt("km_lt_ab"), sel1(tt("km_lt_ab"), [["betonstein", tt("km_ab_betonstein")], ["platten", tt("km_ab_platten")], ["natur", tt("km_ab_natur")], ["", tt("km_ab_none")]], c.ab, function (v) { c.ab = v; changed(); }));
-      g.appendChild(abc); host.appendChild(g);
-      var dt = document.createElement("details"); dt.className = "kmmore"; dt.open = !!(c.gesp || c.kr || c.b90 || c.b45 || c.schutz || (c.bau && c.bau !== "proj"));
+      host.appendChild(g);
+      var dt = document.createElement("details"); dt.className = "kmmore"; dt.open = !!(c.gesp || c.kr || c.b90 || c.b45 || c.schutz || (c.bau && c.bau !== "proj") || (c.fl === "pflaster" && !c.ab));
       var dsum = document.createElement("summary"); dsum.textContent = tt("km_lt_more2"); dt.appendChild(dsum);
       var dg = document.createElement("div"); dg.className = "kmlg";
+      if (c.fl === "pflaster") dg.appendChild(cell(tt("km_lt_ab"), sel1(tt("km_lt_ab"), [["1", tt("km_yes")], ["0", tt("km_pf_noAb")]], c.ab ? "1" : "0", function (v) { c.ab = v === "1" ? (c.pfArt || "betonstein") : ""; changed(); })));   /* Sonderfall: neue Fläche ohne Abbruch */
       dg.appendChild(cell(tt("km_lt_gesp"), sel1(tt("km_lt_gesp"), [["0", tt("km_no")], ["1", tt("km_yes")]], c.gesp ? "1" : "0", function (v) { c.gesp = v === "1"; changed(); })));
       dg.appendChild(cell(tt("km_lt_bau"), sel1(tt("km_lt_bau"), [["proj", tt("km_lt_bauP")], ["allein", tt("km_lt_bauA")], ["koop", tt("km_lt_bauK")]], c.bau || "proj", function (v) { c.bau = v; changed(); })));
       dg.appendChild(cell(tt("km_lt_schutz"), inp(tt("km_lt_schutz"), c.schutz || "", "kmn", function (v) { c.schutz = v.replace(/[^0-9.,]/g, "").replace(",", "."); changed(); })));
@@ -2339,6 +2396,7 @@
         if (l.route) linkHint(r, tt("km_rt_lk"), null); if (l.dxf != null) linkHint(r, tt("km_dxfLk").replace("{l}", dxfLbl(l.dxf) || l.dxf || "0") + (l.dxfBel ? " · " + tt("km_dxfBel").replace("{b}", l.dxfBel) : ""), null);   /* Routenlinie entsteht immer ohne Verbindung (kein from/to, kein Schacht); Hinweis ohne Löschen-Knopf */
         [["from", "km_lk_from"], ["to", "km_lk_to"]].forEach(function (a) { var bl = byId(M.lines, l[a[0]]); if (bl) linkHint(r, tt(a[1]).replace("{n}", M.lines.indexOf(bl) + 1), function () { delete l[a[0]]; delete l.abz; if (a[0] === "from") delete l.baseDir; }, a[0]); });
         if (l.abz) { var ab = l.abz, bb = byId(M.lines, l.from || l.to); linkHint(r, ab.mode === "entn" ? tt("tp_hint_entn").replace("{x}", ab.x).replace("{dn}", ab.dn).replace("{n}", bb ? M.lines.indexOf(bb) + 1 : "?") : tt("tp_hint_tst").replace("{n}", bb ? M.lines.indexOf(bb) + 1 : "?"), null); }
+        var cs = connSug(l); if (cs.length) { var cw = document.createElement("div"); cw.className = "kmcsug"; cw.setAttribute("role", "group"); cw.setAttribute("aria-label", tt("cs_title")); cw.innerHTML = '<p class="hint">' + esc(tt("cs_title")) + "</p>"; cs.forEach(function (sg) { var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn small"; bt.setAttribute("data-cs", sg.j + ":" + sg.k); bt.textContent = sg.t; bt.addEventListener("click", sg.fn); cw.appendChild(bt); }); r.appendChild(cw); }   /* Verbinden mit einem Klick */
         btns(r, l.id); return r;
       };
       M.lines.forEach(function (l, i) { h.appendChild(row_lines(l, i)); });
@@ -2362,7 +2420,8 @@
           rw.appendChild(ri); rw.appendChild(rb); r.appendChild(cell(tt("km_rot"), rw)); }   /* Drehung relativ zur Leitungsrichtung (0 = längere Seite längs) */
         if (p.typ === "OTHER" || !p.typ) { r.appendChild(cell(tt("km_shL"), inp(tt("km_shL"), p.dl || "", "kmn", function (v) { p.dl = v.replace(",", ".").trim(); draw(); legend(); }))); r.appendChild(cell(tt("km_shW"), inp(tt("km_shW"), p.dw || "", "kmn", function (v) { p.dw = v.replace(",", ".").trim(); draw(); legend(); }))); }   /* Sonstige: Länge/Breite für das massstäbliche Zeichen (Vorgabe 1.00 × 1.00 m) */
         if (p.mode !== "deckel") { r.appendChild(cell(tt("km_mu"), inp(tt("km_mu"), p.mu || "", "kmn", function (v) { p.mu = v; rcRender(); }))); var mn = parseInt(p.mu, 10); if (mn > 0) { var mh = document.createElement("p"); mh.className = "hint"; mh.textContent = tt("km_mu_hint").replace("{t}", typFor(mn)); r.appendChild(mh); } }
-        r.appendChild(cell(tt("km_lt_fl"), sel1(tt("km_lt_fl"), flOpts(), p.fl || "", function (v) { p.fl = v; })));
+        r.appendChild(cell(tt("km_lt_fl"), sel1(tt("km_lt_fl"), flOpts(), p.fl || "", function (v) { var was = p.fl; p.fl = v; if ((v === "pflaster") !== (was === "pflaster")) pfReRow(p.id); })));
+        if (p.fl === "pflaster") r.appendChild(cell(tt("km_lt_pfArt"), sel1(tt("km_lt_pfArt"), [["betonstein", tt("pf_a_betonstein")], ["platten", tt("pf_a_platten")], ["natur", tt("pf_a_natur")]], p.pfArt || "betonstein", function (v) { p.pfArt = v; })));
         r.appendChild(cell(tt("km_pm_lbl"), sel1(tt("km_pm_lbl"), PMO(), p.mode || "neu", function (v) { p.mode = v; draw(); rows(); })));
         if (p.mode === "deckel") {
           r.appendChild(cell(tt("km_pm_dr"), sel1(tt("km_pm_dr"), [["hoeher", tt("km_pm_hoeher")], ["tiefer", tt("km_pm_tiefer")]], p.dr || "hoeher", function (v) { p.dr = v; })));
@@ -2383,7 +2442,8 @@
         var r = rowOf(p); head(r, tt("km_wlN").replace("{n}", i + 1), p.sid);
         r.appendChild(cell(tt("km_name"), inp(tt("km_name"), p.name || "", "kmw", function (v) { p.name = v; }, 1)));
         r.appendChild(cell(tt("km_wlT"), sel1(tt("km_wlT"), [["ts", tt("km_wlts")], ["bo", tt("km_wlbo")], ["sg", tt("km_wlsg")], ["zs", tt("km_wlzs")]], p.wt, function (v) { p.wt = v; })));
-        r.appendChild(cell(tt("km_lt_fl"), sel1(tt("km_lt_fl"), flOpts(), p.fl || "", function (v) { p.fl = v; })));
+        r.appendChild(cell(tt("km_lt_fl"), sel1(tt("km_lt_fl"), flOpts(), p.fl || "", function (v) { var was = p.fl; p.fl = v; if ((v === "pflaster") !== (was === "pflaster")) pfReRow(p.id); })));
+        if (p.fl === "pflaster") r.appendChild(cell(tt("km_lt_pfArt"), sel1(tt("km_lt_pfArt"), [["betonstein", tt("pf_a_betonstein")], ["platten", tt("pf_a_platten")], ["natur", tt("pf_a_natur")]], p.pfArt || "betonstein", function (v) { p.pfArt = v; })));
         btns(r, p.id); return r;
       };
       M.wl.forEach(function (p, i) { h.appendChild(row_wl(p, i)); });
@@ -2527,6 +2587,14 @@
       snap(); c.T = need.toFixed(2); lineSync(l); lastCfg = JSON.parse(JSON.stringify(c)); delete lastCfg.flSrc;
       if (!quiet) toast(dlg, tt("km_depthUp").replace("{t}", need.toFixed(2)).replace("{c}", String(minCover())).replace("{dn}", lineDN(l)), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
       return true;
+    }
+    /* Knopf «Tiefe anheben» (30.11.2026): Tiefe T so, dass Mindestüberdeckung + 5 cm Bettung + DN eingehalten ist (auf 5 cm aufgerundet, nie gesenkt);
+       eine von Hand gesetzte, zu kleine Überdeckung an der Linie wird dabei entfernt (Überdeckung folgt wieder der Tiefe). Rückgängig wie jede Änderung. */
+    function fixT(l) { var c = cfgOf(l), T = pfNum(c.T), x = minCover() + 0.05 + lineDN(l) / 1000, need = Math.round(Math.ceil(x / 0.05 - 1e-9) * 0.05 * 100) / 100; return Math.max(T != null ? T : 0.6, need); }
+    function depthFix(id) {
+      var l = byId(M.lines, id); if (!l) return; var c = cfgOf(l), n = M.lines.indexOf(l) + 1, T0 = pfNum(c.T), t = fixT(l);
+      snap(); if (l.pfC != null && String(l.pfC).trim() !== "") delete l.pfC; c.T = t.toFixed(2); lineSync(l); refresh(); hzRender(); rcRender(); if (PF.on) pfRender();
+      toast(dlg, tt("rc_fixDone").replace("{n}", n).replace("{a}", (T0 != null ? T0 : 0.6).toFixed(2)).replace("{t}", t.toFixed(2)).replace("{c}", (Math.round(coverOf(l) * 100) / 100).toFixed(2)), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
     }
     function depthSoon(l) { touchedL[l.id] = 1; clearTimeout(depthTm); depthTm = setTimeout(function () { if (byId(M.lines, l.id) && ensureDepth(l)) { draw(); costSoon(); rows(); } }, 1100); }   /* erst nach einer Pause, damit das Tippen nicht gestört wird */
     function coverOf(l) { var o = pfNum(l.pfC); return o != null ? o : coverDefault(l); }
@@ -2702,7 +2770,7 @@
         if (hz && hz.P && !l.hzArt) { var dv = 0, dw = 0; hz.P.forEach(function (q) { var ch = hz.h0 + (hz.h1 - hz.h0) * (hz.L ? q[0] / hz.L : 0), df = q[1] - ch; if (df < dv) dv = df; if (df > dw) dw = df; }); if (-dv > PFD) it.push([l.id, "y", tt("pf_valley").replace("{n}", n).replace("{m}", Math.round(-dv))]); else if (dw > PFD) it.push([l.id, "y", tt("pf_hill").replace("{n}", n).replace("{m}", Math.round(dw))]); }
         var cmin = pfNum(PFC.min), cmax = pfNum(PFC.max), cv = null;
         if (!l.hzArt) cv = coverOf(l); else if (l.hzArt === "bohr" && hz && hz.P) { var a0 = pfNum(l.hzH0), a1 = pfNum(l.hzH1), g0 = a0 != null ? a0 : hz.h0, g1 = a1 != null ? a1 : hz.h1; cv = Math.min.apply(null, hz.P.map(function (q) { return q[1] - (g0 + (g1 - g0) * (hz.L ? q[0] / hz.L : 0)); })) - lineDN(l) / 2000; }
-        if (cv != null && cmin != null && cv < cmin - 1e-9) it.push([l.id, "r", tt("rc_cov_min").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmin)]);
+        if (cv != null && cmin != null && cv < cmin - 1e-9) it.push([l.id, "r", tt("rc_cov_min").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmin), 0, !l.hzArt && c.fl !== "roh" ? fixT(l) : null]);
         if (cv != null && cmax != null && cv > cmax + 1e-9 && !l.hzArt) it.push([l.id, "y", tt("rc_cov_max").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmax)]);
         if (hz && hz.max > GR) it.push([l.id, "y", tt("rc_steil").replace("{n}", n).replace("{m}", Math.round(hz.max)).replace("{g}", GR)]);
         if (L0 > R) it.push([l.id, "y", tt("rc_dist").replace("{n}", n).replace("{l}", f1(L0)).replace("{r}", R)]);
@@ -2754,11 +2822,11 @@
     function rcLive(it) {   /* neue Prüfmeldungen beim Zeichnen sofort einblenden (rot und Rohrbilanz) */
       var cur0 = {}; it.forEach(function (x) { cur0[x[2]] = x; }); var old = rcSeen; rcSeen = cur0; if (!old || !dlg.open) return;
       var nw = it.filter(function (x) { return !old[x[2]] && (x[1] === "r" || x[3]); });
-      nw.sort(function (a, b) { return (a[1] === "r" ? 0 : 1) - (b[1] === "r" ? 0 : 1); }); if (nw.length) toast(dlg, (nw[0][1] === "r" ? "⛔ " : "⚠ ") + nw[0][2]);
+      nw.sort(function (a, b) { return (a[1] === "r" ? 0 : 1) - (b[1] === "r" ? 0 : 1); }); if (nw.length) { var f0 = nw[0]; if (f0[4]) toast(dlg, "⛔ " + f0[2], tt("rc_fix").replace("{t}", f0[4].toFixed(2)), function () { depthFix(f0[0]); }); else toast(dlg, (f0[1] === "r" ? "⛔ " : "⚠ ") + f0[2]); }
     }
     function rcRender() {
       var h = $("#kmChk"); if (!h) return; var it = rcCheck(), ic = { r: "⛔ ", y: "⚠ ", i: "ℹ " }; rcLive(it);
-      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + "</h3>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\">" + ic[x[1]] + esc(x[2]) + "</button></li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
+      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + "</h3>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\">" + ic[x[1]] + esc(x[2]) + "</button>" + (x[4] ? "<button type=\"button\" class=\"btn small kmrcfix\" data-rcfix=\"" + x[0] + "\">" + esc(tt("rc_fix").replace("{t}", x[4].toFixed(2))) + "</button>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
     }
     /* Vorschläge: Schächte an Knicken und im Richtabstand, Werklöcher an Abzweigen */
     function sugCompute() {
@@ -2929,6 +2997,23 @@
       return p.filter(function (_, i) { return keep[i]; });
     }
     /* Leitung aus einem DXF-Linienzug */
+    /* LV03 exakt (30.11.2026): Die einfache Umrechnung (+2 000 000 / +1 000 000) weicht regional bis über 1 m ab (Chur 0.9 m). swisstopo REFRAME liefert an 3×3 Rasterpunkten
+       über die DXF-Ausdehnung die exakte Verschiebung (FINELTRA); dazwischen bilinear interpoliert (mm-genau). Nur Koordinaten werden gesendet. Ohne Verbindung bleibt die Näherung mit Hinweis. */
+    var REFRAME = "https://geodesy.geo.admin.ch/reframe/lv03tolv95";
+    function lv03Grid(it, cb) {
+      var x0 = 1e12, x1 = -1e12, y0 = 1e12, y1 = -1e12; it.forEach(function (s) { (s.t ? [s.p] : s.p).forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
+      if (x0 > x1 || !window.fetch) { cb(null); return; } var n = x1 - x0 < 2 && y1 - y0 < 2 ? 1 : 3, P = [], done = false;
+      for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) P.push([n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), n === 1 ? (y0 + y1) / 2 : y0 + (y1 - y0) * j / (n - 1)]);
+      var to = setTimeout(function () { if (!done) { done = true; cb(null); } }, 9000);
+      Promise.all(P.map(function (q) { return fetch(REFRAME + "?easting=" + (q[0] - 2e6).toFixed(3) + "&northing=" + (q[1] - 1e6).toFixed(3) + "&format=json").then(function (r) { if (!r.ok) throw new Error("reframe " + r.status); return r.json(); }).then(function (j) { var E = parseFloat(j.easting), N = parseFloat(j.northing); if (!(E > 2.4e6 && N > 1e6)) throw new Error("reframe"); return [E - q[0], N - q[1]]; }); }))
+        .then(function (d) { if (done) return; done = true; clearTimeout(to); cb({ x0: x0, x1: x1, y0: y0, y1: y1, n: n, d: d }); })["catch"](function () { if (done) return; done = true; clearTimeout(to); cb(null); });
+    }
+    function lv03At(G, q) {   /* Verschiebung an q (bilinear im 3×3-Raster) */
+      if (G.n === 1) return G.d[0]; var u = G.x1 > G.x0 ? Math.max(0, Math.min(1, (q[0] - G.x0) / (G.x1 - G.x0))) * 2 : 0, v = G.y1 > G.y0 ? Math.max(0, Math.min(1, (q[1] - G.y0) / (G.y1 - G.y0))) * 2 : 0;
+      var i = Math.min(1, Math.floor(u)), j = Math.min(1, Math.floor(v)), fu = u - i, fv = v - j, D = function (a, b) { return G.d[b * 3 + a]; };
+      return [0, 1].map(function (k) { return (1 - fu) * (1 - fv) * D(i, j)[k] + fu * (1 - fv) * D(i + 1, j)[k] + (1 - fu) * fv * D(i, j + 1)[k] + fu * fv * D(i + 1, j + 1)[k]; });
+    }
+    function lv03Apply(G, it) { var mx = 0; it.forEach(function (s) { var f = function (q) { var d = lv03At(G, q); mx = Math.max(mx, Math.hypot(d[0], d[1])); return [Math.round((q[0] + d[0]) * 1000) / 1000, Math.round((q[1] + d[1]) * 1000) / 1000]; }; if (s.t) s.p = f(s.p); else s.p = s.p.map(f); }); return mx; }
     function dxfToLine(s) { var b = dxfBel(s), cf = clone(lastCfg); if (b && b.rt) cf.rt = b.rt; var l = { id: nid("l"), pts: s.p.map(function (q) { return q.slice(); }), rid: null, rohr: clone(opt.defRohr), cfg: cf, dxf: s.l }; if (b) l.dxfBel = b.t; lineSync(l); M.lines.push(l); return l; }
     function dxfFit(pts) { try { map.fitBounds(L.latLngBounds(pts.map(AD.ll)).pad(0.1), { maxZoom: 19 }); } catch (x) { } }
     /* Importfenster: je Layer «anzeigen» und «als Leitung übernehmen» */
@@ -2938,6 +3023,7 @@
       var sk = Object.keys(res.skip).map(function (k) { return k + " " + res.skip[k]; }).join(", ");
       a.innerHTML = '<p class="kmrt-t" id="kmDxfT"><b>' + esc(tt("km_dxfT")) + "</b> · " + esc(fname) + '</p><p class="hint">' + esc(tt("km_dxfInfo2").replace("{g}", nL).replace("{t}", res.nTxt).replace("{k}", ln.length).replace("{c}", res.sys)) +
         (sk ? " " + esc(tt("km_dxfSkip").replace("{s}", sk)) : "") + (res.bad ? " " + esc(tt("km_dxfBad").replace("{n}", res.bad)) : "") + (res.simp ? " " + esc(tt("km_dxfSimp").replace("{m}", String(res.simp))) : "") + (M.dxf ? " " + esc(tt("km_dxfRepl")) : "") + "</p>" + (res.scheme === "sc" ? '<p class="hint kmdxsc">ℹ ' + esc(tt("dx_sc")) + "</p>" : "") +
+        (res.ref ? '<p class="hint kmdxref' + (res.ref === "reframe" ? "" : " reqmsg") + '" role="status">' + esc(res.ref === "reframe" ? tt("dx_ref_ok").replace("{d}", fmt2(res.refD)) : tt("dx_ref_no")) + "</p>" : "") +
         '<table class="kmdxtab"><thead><tr><th scope="col">' + esc(tt("km_dxfLays")) + '</th><th scope="col">' + esc(tt("km_dxfShow")) + '</th><th scope="col">' + esc(tt("km_dxfAsLine")) + "</th></tr></thead><tbody>" +
         ln.map(function (l, i) { var L1 = res.lay[l], lb = dxfLbl(l); return '<tr><th scope="row"><input type="color" class="kmdxcol" data-dxc="' + esc(l) + '" value="' + esc(hexCol(L1.c)) + '" aria-label="' + esc(tt("km_dxfCol") + ": " + (lb || l)) + '" title="' + esc(tt("km_dxfCol_t")) + '">' + (lb ? esc(lb) + ' <span class="hint kmdxc">' + esc(l) + "</span>" : esc(l)) + ' <span class="hint">(' + L1.n + ")</span></th>" +
           '<td><input type="checkbox" data-dxs="' + esc(l) + '" checked aria-label="' + esc(tt("km_dxfShow") + ": " + l) + '"></td><td>' + (L1.k ? '<input type="checkbox" data-dxl="' + esc(l) + '" aria-label="' + esc(tt("km_dxfAsLine") + ": " + l + " (" + L1.k + ")") + '"> <span class="hint">' + L1.k + "</span>" : "–") + "</td></tr>"; }).join("") +
@@ -2951,7 +3037,7 @@
         var show = {}, want = {}; a.querySelectorAll("[data-dxs]").forEach(function (c) { show[c.getAttribute("data-dxs")] = c.checked; }); a.querySelectorAll("[data-dxl]").forEach(function (c) { if (c.checked) want[c.getAttribute("data-dxl")] = 1; });
         endLine(); var old = M.dxf || null, sn = JSON.stringify(M, noDxf); undoSt.push(sn); redoSt.length = 0; lyEdited = true;
         var lay = {}; ln.forEach(function (l) { var R0 = res.lay[l]; lay[l] = { c: colU[l] || R0.c, n: R0.n, k: R0.k, on: show[l] !== false }; if (colU[l]) lay[l].fc = 1; if (R0.w) lay[l].w = R0.w; if (R0.d) lay[l].d = R0.d; if (R0.g != null) lay[l].g = R0.g; });
-        M.dxf = { name: fname, sys: res.sys, lay: lay, it: res.it, sc: res.scheme || "" };
+        M.dxf = { name: fname, sys: res.sys, lay: lay, it: res.it, sc: res.scheme || "" }; if (res.ref) M.dxf.ref = res.ref;
         var made = res.it.filter(function (s) { return s.k && want[s.l]; }).map(dxfToLine);
         a.remove(); dxfCache = null; if (made.length) sel = { id: made[0].id }; refresh(); dxfPanel();   /* dxfPanel zeichnet auch neu */
         var tg = $(".kmmidtog"); if (tg && tg.getAttribute("aria-expanded") !== "true") tg.click();   /* Fenster «Ebenen» mit der Layerliste zeigen */
@@ -2995,7 +3081,7 @@
     function dxfPanel() {
       dxfDraw(); var d = $("#kmDxfD"), b = $("#kmDxfB"); if (!d || !b) return; var D = M.dxf; d.hidden = !D; if (!D) { b.innerHTML = ""; return; }
       var ln = Object.keys(D.lay).sort(function (x, y) { var gx = D.lay[x].g == null ? 9 : D.lay[x].g, gy = D.lay[y].g == null ? 9 : D.lay[y].g; return gx - gy || x.localeCompare(y); });
-      b.innerHTML = '<p class="hint">' + esc(D.name || "DXF") + " · " + D.it.length + " " + esc(tt("km_dxfObj")) + " · " + esc(D.sys || "LV95") + '</p><div class="kmbar"><button type="button" class="btn ghost small" data-dxa="on">' + esc(tt("km_dxfAllOn")) + '</button><button type="button" class="btn ghost small" data-dxa="off">' + esc(tt("km_dxfAllOff")) + "</button></div>" +
+      b.innerHTML = '<p class="hint">' + esc(D.name || "DXF") + " · " + D.it.length + " " + esc(tt("km_dxfObj")) + " · " + esc(D.sys || "LV95") + (D.sys === "LV03" ? " (" + esc(tt(D.ref === "reframe" ? "dx_ref_ex" : "dx_ref_ap")) + ")" : "") + "</p>" + (D.sys === "LV03" && D.ref !== "reframe" ? '<div class="kmbar"><button type="button" class="btn small" data-dxa="ref">' + esc(tt("dx_ref_btn")) + "</button></div>" : "") + '<div class="kmbar"><button type="button" class="btn ghost small" data-dxa="on">' + esc(tt("km_dxfAllOn")) + '</button><button type="button" class="btn ghost small" data-dxa="off">' + esc(tt("km_dxfAllOff")) + "</button></div>" +
         (D.sc ? '<p class="hint kmdxsc">' + esc(tt("dx_scShort")) + "</p>" : "") +
         '<ul class="kmdxl">' + ln.map(function (l) { var L1 = D.lay[l], lb = dxfLbl(l); return '<li><input type="color" class="kmdxcol" data-dxc="' + esc(l) + '" value="' + esc(hexCol(L1.c)) + '" aria-label="' + esc(tt("km_dxfCol") + ": " + (lb || l)) + '" title="' + esc(tt("km_dxfCol_t")) + '"><label class="check"><input type="checkbox" data-dxo="' + esc(l) + '"' + (L1.on ? " checked" : "") + '><span>' + (lb ? esc(lb) + ' <span class="hint kmdxc">' + esc(l) + "</span>" : esc(l)) + ' <span class="hint">(' + L1.n + ")</span></span></label>" +
           (L1.k ? '<button type="button" class="btn ghost small" data-dxk="' + esc(l) + '" title="' + esc(tt("km_dxfLayLine_t")) + '" aria-label="' + esc(tt("km_dxfLayLine") + ": " + l) + '">' + esc(tt("km_dxfLayLine")) + "</button>" : "") + "</li>"; }).join("") + "</ul>" +
@@ -3010,6 +3096,11 @@
         var a = e.target.closest("[data-dxa]"), k = e.target.closest("[data-dxk]"), D = M.dxf; if (!D) return;
         if (k) { var ly = k.getAttribute("data-dxk"), its = D.it.filter(function (s) { return s.k && s.l === ly; }); if (!its.length) return; snap(); var made = its.map(dxfToLine); sel = { id: made[0].id }; refresh(); toast(dlg, tt("km_dxfDone").replace("{n}", made.length), tt("km_undoBtn"), function () { undo(); }); return; }
         if (!a) return; var w = a.dataset.dxa;
+        if (w === "ref") { a.disabled = true; toast(dlg, tt("dx_ref_run")); lv03Grid(D.it, function (G) { a.disabled = false; if (!G || M.dxf !== D) { toast(dlg, tt("dx_ref_no")); return; }   /* bestehendes LV03-DXF nachträglich exakt */
+            snap(); var mv = M.lines.filter(function (l) { return l.dxf != null; }), ends = {}; mv.forEach(function (l) { ends[l.id] = 1; }); var mp = M.pts.filter(function (p) { return mv.some(function (l) { return l.s === p.id || l.e === p.id; }); });
+            var dm = lv03Apply(G, D.it); D.ref = "reframe"; dxfCache = null; refresh(); dxfPanel();
+            var go = function () { snap(); mv.forEach(function (l) { l.pts = l.pts.map(function (q) { var d = lv03At(G, q); return [q[0] + d[0], q[1] + d[1]]; }); }); mp.forEach(function (p) { var d = lv03At(G, p.pt); p.pt = [p.pt[0] + d[0], p.pt[1] + d[1]]; }); refresh(); toast(dlg, tt("dx_ref_moved").replace("{n}", mv.length + mp.length), tt("km_undoBtn"), function () { undo(); }); };
+            if (mv.length || mp.length) toast(dlg, tt("dx_ref_ok").replace("{d}", fmt2(dm)) + " " + tt("dx_ref_move").replace("{n}", mv.length + mp.length), tt("dx_ref_mv"), go); else toast(dlg, tt("dx_ref_ok").replace("{d}", fmt2(dm)), tt("km_undoBtn"), function () { undo(); }); }); return; }
         if (w === "col" || w === "orig") { var v1 = ($("#kmDxfAllC2") || {}).value || DXF_VIOLET; Object.keys(D.lay).forEach(function (l) { var L0 = D.lay[l]; if (w === "col") { L0.c0 = L0.c0 || L0.c; L0.c = v1; L0.fc = 1; } else { if (L0.c0) L0.c = L0.c0; delete L0.fc; } }); lyEdited = true; dxfPanel(); return; }
         if (w === "on" || w === "off") { Object.keys(D.lay).forEach(function (l) { D.lay[l].on = w === "on"; }); lyEdited = true; dxfPanel(); }
         else if (w === "new") { var fi = $("#kmDxfF"); if (fi) { fi.value = ""; fi.click(); } }
@@ -3044,7 +3135,48 @@
         row(tt("km_sum_obj"), esc(tt("km_sum_objv").replace("{s}", M.pts.filter(function (x) { return x.mode !== "abz"; }).length).replace("{w}", M.wl.length).replace("{g}", M.geb.length))) +
         row(tt("km_sum_warn"), (nm + nw ? "<b>" + (nm + nw) + "</b> " : "0 ") + '<button type="button" class="btn ghost small" data-sumgo>' + esc(tt("km_sum_go")) + "</button>") + "</dl>";
     }
-    function refresh() { draw(); rows(); costSoon(); if (LY) exRender(); chgUpd(); }
+    /* ---------- Pinsel (30.11.2026): Eigenschaften von einem Objekt auf gleichartige Objekte übertragen; bleibt aktiv bis Esc / «Fertig» ----------
+       Linien: Rohre (rt), Graben (Verlegeart, Tiefe, Breite, geböscht, Bauart, Schutz), Oberfläche (inkl. Abbruch) – wählbar; nie Geometrie, Name, Bögen/Kreuzungen, Verknüpfungen.
+       Schacht: Typ, Masse, Mehrfachrohre, Oberfläche, Art (neu/Anschluss/Deckel) mit Deckel-Angaben; Abzweiger: Typ; Werkloch: Art, Oberfläche; Einführung: Mauer, Abdichtung, Gebäudetyp; Sondage: Masse. */
+    var paintSrc = null, PAINTC = { r: 1, g: 1, f: 1 }, PAINT_CUR = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M14 3l7 7-8 8-7-7z' fill='%23ffffff' stroke='%230a4f55' stroke-width='1.6'/><path d='M6 11l7 7-3 3c-2 2-6 2-8 1 2-1 1-4 1-5z' fill='%230b6b72' stroke='%230a4f55' stroke-width='1.2'/></svg>\") 2 22, copy";
+    try { var pc0 = JSON.parse(localStorage.getItem("lvd-km-paint") || "null"); if (pc0 && typeof pc0 === "object") ["r", "g", "f"].forEach(function (k) { if (k in pc0) PAINTC[k] = pc0[k] ? 1 : 0; }); } catch (e) { }
+    var PAINT_L = { r: ["rt"], g: ["art", "T", "B", "gesp", "bau", "schutz"], f: ["fl", "ab", "pfArt"] }, PAINT_F = { pt: ["typ", "dl", "dw", "mu", "fl", "pfArt", "mode", "dr", "df"], abz: ["abzTyp"], wl: ["wt", "fl", "pfArt"], geb: ["cm", "abd", "gt"], sond: ["l", "b", "t"] };
+    function paintKind(f) { if (!f) return ""; if (f.arr === M.lines) return f.o.pts.length > 1 ? "line" : ""; if (f.arr === M.pts) return f.o.mode === "abz" ? "abz" : "pt"; if (f.arr === M.wl) return "wl"; if (f.arr === M.geb) return "geb"; if (f.arr === M.sond) return "sond"; return ""; }
+    function paintName(f) {
+      var k = paintKind(f), o = f.o, nm = String(o.nm || o.name || "").trim(); if (nm) return nm;
+      if (k === "abz") return tt("km_abzN").replace("{n}", M.pts.filter(function (x) { return x.mode === "abz"; }).indexOf(o) + 1);
+      return tt({ line: "km_lineN", pt: "km_schN", wl: "km_wlN", geb: "km_gebN", sond: "km_sondN" }[k] || "km_lineN").replace("{n}", f.arr.indexOf(o) + 1);
+    }
+    function paintDesc(f) { var k = paintKind(f), o = f.o; if (k === "line") return lineTxt(o, tt) || ""; if (k === "pt") return [o.typ, tt("km_pm_" + ({ anschluss: "ans", deckel: "dk" }[o.mode] || "neu"))].filter(Boolean).join(" · "); if (k === "wl") return tt("km_wl" + (o.wt || "sg")); if (k === "abz") return o.abzTyp || tt("km_abz_auto"); return ""; }
+    function paintMode() { if (mode !== "paint") { paintSrc = null; return; } var ids = selIds(); if (!paintSrc && ids.length === 1) { var f = findObj(ids[0]); if (paintKind(f)) paintSrc = { id: f.o.id, k: paintKind(f) }; } }
+    function paintClick(h) {
+      if (!h) { toast(dlg, tt("pa_miss")); return; }
+      var f = findObj(h.o.id), k = paintKind(f); if (!k) { toast(dlg, tt("pa_none")); return; }
+      var sf = paintSrc && findObj(paintSrc.id); if (!sf) paintSrc = null;
+      if (!paintSrc) { paintSrc = { id: f.o.id, k: k }; sel = { id: f.o.id }; msel = {}; refresh(); toast(dlg, tt("pa_srcSet").replace("{o}", paintName(f))); return; }
+      if (f.o.id === paintSrc.id) { toast(dlg, tt("pa_self")); return; }
+      if (k !== paintSrc.k) { toast(dlg, tt("pa_kind").replace("{a}", tt("pa_k_" + paintSrc.k)).replace("{b}", tt("pa_k_" + k))); return; }
+      var ch = 0, eq = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); }, cp = function (v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); };
+      snap();
+      if (k === "line") {
+        if (!PAINTC.r && !PAINTC.g && !PAINTC.f) { undoSt.pop(); toast(dlg, tt("pa_nothing")); return; }
+        var cs = cfgOf(sf.o), ct = cfgOf(f.o);
+        Object.keys(PAINT_L).forEach(function (g) { if (!PAINTC[g]) return; PAINT_L[g].forEach(function (x) { if (eq(cs[x], ct[x])) return; ch++; if (cs[x] === undefined) delete ct[x]; else ct[x] = cp(cs[x]); }); });
+        if (PAINTC.f && ch) { if (ct.fl) ct.flSrc = "hand"; else delete ct.flSrc; }
+        if (ch) { lineSync(f.o); depthSoon(f.o); }
+      } else PAINT_F[k].forEach(function (x) { if (eq(sf.o[x], f.o[x])) return; ch++; if (sf.o[x] === undefined) delete f.o[x]; else f.o[x] = cp(sf.o[x]); });
+      if (!ch) { undoSt.pop(); toast(dlg, tt("pa_same").replace("{o}", paintName(f))); return; }
+      refresh(); toast(dlg, tt("pa_done").replace("{o}", paintName(f)).replace("{s}", paintName(sf)), tt("km_undoBtn"), function () { undo(); });
+    }
+    dlg.addEventListener("change", function (e) { var ri = e.target.closest && e.target.closest("[data-rqi]"); if (ri && LY && LY.setRec) { var rq = ri.getAttribute("data-rqi").split(":"); LY.setRec(rq[0], +rq[1], rq[2], ri.value); lyEdited = true; costSoon(); return; } });   /* Pflichtangabe direkt im Hinweis */
+    dlg.addEventListener("change", function (e) { var c = e.target.closest && e.target.closest("[data-pac]"); if (!c) return; PAINTC[c.getAttribute("data-pac")] = c.checked ? 1 : 0; try { localStorage.setItem("lvd-km-paint", JSON.stringify(PAINTC)); } catch (x) { } });   /* Wahl «Rohre/Graben/Oberfläche» nur im Browser */
+    function paintBar() {
+      var b = $("#kmPaint"); if (!b) return; var on = mode === "paint"; b.hidden = !on; if (!on) { b.innerHTML = ""; return; }
+      var sf = paintSrc && findObj(paintSrc.id), st = sf ? '<span class="kmpa-s"><b>' + esc(tt("pa_src")) + ":</b> " + esc(paintName(sf)) + (paintDesc(sf) ? ' <span class="kmpa-d">· ' + esc(paintDesc(sf)) + "</span>" : "") + "</span>" : '<span class="kmpa-s">' + esc(tt("pa_pick")) + "</span>";
+      var ck = sf && paintSrc.k === "line" ? '<span class="kmpa-c" role="group" aria-label="' + esc(tt("pa_what")) + '">' + ["r", "g", "f"].map(function (g) { return '<label><input type="checkbox" data-pac="' + g + '"' + (PAINTC[g] ? " checked" : "") + "> " + esc(tt("pa_" + g)) + "</label>"; }).join("") + "</span>" : "";
+      b.innerHTML = '<span class="kmpa-i" aria-hidden="true">🖌</span>' + st + ck + (sf ? '<button type="button" class="btn ghost small" data-pa="new">' + esc(tt("pa_new")) + "</button>" : "") + '<button type="button" class="btn small" data-pa="end">' + esc(tt("pa_end")) + "</button>";
+    }
+    function refresh() { draw(); rows(); costSoon(); if (LY) exRender(); chgUpd(); paintBar(); }
     var costT = 0, costLast = null;
     function costSoon() {
       legend(); markerSync(); msbRender(); eopRender(); hzAuto(); if (!plan) setTimeout(pfLoadActive, 150); evalRender(); rcRender(); sumRender(); hzRender(); palRender(); if (!pfInit) { pfInit = 1; pfWire(); } pfRender(); if (!sugInit) { sugInit = 1; sugRender(); } if (!opt.cost) return; clearTimeout(costT);
@@ -3202,6 +3334,7 @@
     function addPt(ll) {
       var startL = null, tapL = null; askHide(); ctxHide(); if (Date.now() - ctxT < 500) return;
       if (!mode) return;
+      if (mode === "paint") { paintClick(hitAt(map.latLngToContainerPoint(ll))); return; }   /* Pinsel: Objekte sind nicht interaktiv, Treffer über die Kartenposition */
       if (mode === "edit") { if (Date.now() - lastMove < 250) return; sel = null; msel = {}; refresh(); return; }
       var c = AD.pt(ll), si = mode && mode !== "geo" && mode !== "cal" ? snapInfo(c) : null; if (si) c = si.c;
       if (mode === "ruler") { rul.push(c); refresh(); return; }
@@ -3259,6 +3392,57 @@
       var l, w, u; if (isWl) { var wd = WL_D[p.wt] || WL_D.ts; l = wd[0]; w = wd[1]; u = nearDir(p.pt); } else { var sp = shaftSpec(p); l = sp.l; w = sp.w; u = shaftDir(p); }
       if (!u) u = [1, 0]; var a = Math.abs(dx * u[0] + dy * u[1]), b = Math.abs(-dx * u[1] + dy * u[0]);
       return a <= (l / 2 + m) * k && b <= (w / 2 + m) * k;
+    }
+    /* ---------- Fang in beide Richtungen (30.11.2026) ----------
+       Griff einer Linie ziehen: Ende rastet im Schacht-/Abzweigerumriss (+30 cm) in der Mitte ein, an einer Gebäudeeinführung (18 px) oder auf einer fremden Linie (T-Abzweigung);
+       Zwischenpunkt im Schachtumriss teilt die Linie am Schacht. Loslassen verbindet fest; ein Ende, das aus dem Umriss gezogen wird, löst sich. */
+    function fangAt(l, j, c) {
+      var n = l.pts.length, end = j === 0 || j === n - 1, best = null;
+      M.pts.forEach(function (p) { if ((end && (l.s === p.id && j === n - 1 || l.e === p.id && j === 0)) || !inFoot(p, c)) return; var d = AD.dist(p.pt, c); if (!best || d < best.d) best = { k: "pt", o: p, c: p.pt.slice(), d: d }; });
+      if (best || !end) return best;
+      var cp = map.latLngToContainerPoint(AD.ll(c));
+      M.geb.forEach(function (g) { var q = map.latLngToContainerPoint(AD.ll(g.pt)), d = Math.hypot(q.x - cp.x, q.y - cp.y); if (d <= 18 && (!best || d < best.d)) best = { k: "geb", o: g, c: g.pt.slice(), d: d }; });
+      if (best) return best;
+      M.lines.forEach(function (x) { if (x === l || x.pts.length < 2) return; var h = segHit(cp, x.pts); if (!h || h.d > 12) return; var a = map.latLngToContainerPoint(AD.ll(x.pts[0])), z = map.latLngToContainerPoint(AD.ll(x.pts[x.pts.length - 1])), qq = map.latLngToContainerPoint(AD.ll(h.q));
+        if (Math.hypot(qq.x - a.x, qq.y - a.y) <= 18 || Math.hypot(qq.x - z.x, qq.y - z.y) <= 18) return; var pj = projPoly(x.pts, c) || { q: h.q, seg: h.seg };   /* Knoten exakt auf der Linie (Landeskoordinaten), nicht pixelgerundet */
+        if (!best || h.d < best.d) best = { k: "mid", o: x, c: [Math.round(pj.q[0] * 1000) / 1000, Math.round(pj.q[1] * 1000) / 1000], d: h.d, seg: pj.seg }; });
+      return best;
+    }
+    var fangLay = null;
+    function fangMark(fg) { if (!fangLay) fangLay = L.layerGroup().addTo(map); fangLay.clearLayers(); if (!fg) return; L.circleMarker(AD.ll(fg.c), { radius: 11, color: "#f28c00", weight: 3, fill: false, interactive: false }).addTo(fangLay); }
+    function fangName(k, o) { var arr = k === "pt" ? M.pts : k === "geb" ? M.geb : M.lines; if (o.name || o.nm) return o.name || o.nm; if (k === "pt" && o.mode === "abz") return tt("km_abzN").replace("{n}", M.pts.filter(function (x) { return x.mode === "abz"; }).indexOf(o) + 1); return tt(k === "pt" ? "km_schN" : k === "geb" ? "km_gebN" : "km_lineN").replace("{n}", arr.indexOf(o) + 1); }
+    function fangLink(l, j, fg) {   /* Rückgabe: Meldung */
+      var n = l.pts.length, end = j === 0 || j === n - 1, nm = fangName(fg.k === "mid" ? "line" : fg.k, fg.o);
+      if (fg.k === "geb") { l.pts[j] = fg.o.pt.slice(); if (l.gid && l.gid !== fg.o.id) { var og = byId(M.geb, l.gid); if (og && og.lid === l.id) delete og.lid; } l.gid = fg.o.id; fg.o.lid = l.id; return tt("fg_geb").replace("{o}", nm); }
+      if (fg.k === "mid") { var bs = fg.o; bs.pts.splice(fg.seg + 1, 0, fg.c.slice()); l.pts[j] = fg.c.slice(); if (j === 0) { delete l.s; l.from = bs.id; } else { delete l.e; l.to = bs.id; } delete l.hz; return tt("fg_mid").replace("{o}", nm); }
+      if (end) { var k = j === 0 ? "s" : "e"; if (l[k] === fg.o.id) { l.pts[j] = fg.o.pt.slice(); return ""; } l.pts[j] = fg.o.pt.slice(); l[k] = fg.o.id; delete l[j === 0 ? "from" : "to"]; delete l.hz; if (j === 0) delete l.baseDir; return tt("fg_pt").replace("{o}", nm); }
+      var p = fg.o, l2 = { id: nid("l"), pts: l.pts.slice(j).map(function (q) { return q.slice(); }), rid: null, rohr: clone(l.rohr), cfg: clone(cfgOf(l)), e: l.e || null, to: l.to || null, hzArt: l.hzArt, hzF: l.hzF };   /* Zwischenpunkt auf Schacht: Linie am Schacht teilen */
+      l2.pts[0] = p.pt.slice(); l.pts = l.pts.slice(0, j + 1); l.pts[j] = p.pt.slice(); l.e = p.id; l.to = null; l2.s = p.id; delete l.hz;
+      if (l.nx) { l2.nx = l.nx; l2.eK = l.eK; var nl = byId(M.lines, l.nx); if (nl) nl.pv = l2.id; delete l.nx; delete l.eK; } if (l.hzH1 != null) { l2.hzH1 = l.hzH1; delete l.hzH1; }
+      if (l.gid) { var g = byId(M.geb, l.gid); if (g && AD.dist(g.pt, l2.pts[l2.pts.length - 1]) < AD.dist(g.pt, l.pts[0])) { l2.gid = l.gid; g.lid = l2.id; delete l.gid; } }
+      lineSync(l2); M.lines.splice(M.lines.indexOf(l) + 1, 0, l2); return tt("fg_split").replace("{o}", nm);
+    }
+    /* Vorschläge im Eigenschaftenfeld: je freies Linienende das nächste Ziel bis 5 m – Schacht/Abzweiger, Einführung, Linienende (zu einer Linie), Linienmitte (Abzweigung) */
+    function connSug(l) {
+      var out = [], n = l.pts.length; if (n < 2 || (plan && !cal.scale)) return out;
+      [[0, "s", "from"], [n - 1, "e", "to"]].forEach(function (a) {
+        var j = a[0], c = l.pts[j], g0 = l.gid && byId(M.geb, l.gid); if (l[a[1]] || l[a[2]] || (g0 && AD.dist(g0.pt, c) <= 0.3) || (j === 0 && l.pv) || (j === n - 1 && l.nx)) return;
+        var best = null, D = 5, tk = function (b) { if (b.d <= D && (!best || b.d < best.d - 0.01)) best = b; };
+        M.pts.forEach(function (p) { if (p.id !== l.s && p.id !== l.e) tk({ k: "pt", o: p, d: AD.dist(p.pt, c) }); });
+        M.geb.forEach(function (g) { tk({ k: "geb", o: g, d: AD.dist(g.pt, c) }); });
+        M.lines.forEach(function (x) { if (x === l || x.pts.length < 2) return; [0, x.pts.length - 1].forEach(function (k) { tk({ k: "end", o: x, d: AD.dist(x.pts[k], c) }); });
+          var pj = projPoly(x.pts, c); if (pj && AD.dist(pj.q, x.pts[0]) > 0.5 && AD.dist(pj.q, x.pts[x.pts.length - 1]) > 0.5) tk({ k: "mid", o: x, d: AD.dist(pj.q, c), c: [Math.round(pj.q[0] * 100) / 100, Math.round(pj.q[1] * 100) / 100], seg: pj.seg }); });
+        if (!best) return; var b = best, w = tt(j === 0 ? "cs_start" : "cs_end"), nm = fangName(b.k === "end" || b.k === "mid" ? "line" : b.k, b.o), d = fmt(b.d);
+        out.push({ j: j, k: b.k, t: tt(b.k === "end" ? "cs_join" : b.k === "mid" ? "cs_mid" : "cs_pt").replace("{w}", w).replace("{o}", nm).replace("{d}", d), fn: function () {
+          if (b.k === "end") { finishJoin(joinLines(l, b.o, D + 0.5)); return; }
+          snap(); var msg = fangLink(l, j, { k: b.k, o: b.o, c: b.k === "mid" ? b.c : b.o.pt.slice(), seg: b.seg }); sel = { id: l.id }; msel = {}; refresh(); showProps(l.id);
+          if (b.k === "mid" && askTap(l, j === 0 ? "from" : "to")) return; toast(dlg, msg, tt("km_undoBtn"), function () { undo(); }); } });
+      });
+      return out;
+    }
+    function fangLoose(l, j) {   /* Ende aus dem Schachtumriss gezogen → Verbindung lösen */
+      var n = l.pts.length, k = j === 0 ? "s" : j === n - 1 ? "e" : null; if (!k || !l[k]) return ""; var p = byId(M.pts, l[k]); if (!p || inFoot(p, l.pts[j])) return "";
+      delete l[k]; return tt("fg_loose").replace("{o}", fangName("pt", p));
     }
     /* Schacht/Abzweiger: Linienenden im Fangbereich fest anhängen (Ende in die Schachtmitte), durchlaufende Linien am Schacht teilen; Rückgabe: Anzahl angehängter Linien */
     function ptAuto(p) {
@@ -3365,8 +3549,8 @@
       sel = null; msel = made; refresh(); toast(dlg, tt("ms_copied").replace("{n}", Object.keys(made).length), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
     }
     function msbRender() {
-      var b = $("#kmMsb"); if (!b) return; var ids = selIds(), on = mode === "edit" && ids.length > 0; b.hidden = !on; if (!on) return;
-      $("#kmMsN").textContent = tt("ms_n").replace("{n}", ids.length); var f = ids.length === 1 && findObj(ids[0]); b.querySelector('[data-ms=par]').disabled = !(f && M.lines.indexOf(f.o) >= 0); b.querySelector('[data-ms=join]').disabled = !(ids.length === 2 && ids.every(function (i) { var x = findObj(i); return x && M.lines.indexOf(x.o) >= 0; }));
+      var b = $("#kmMsb"); if (!b) return; var ids = selIds(), on = mode !== "paint" && ((mode === "edit" && ids.length > 0) || ids.length > 1); b.hidden = !on; if (!on) return;   /* 30.11.2026: Mehrfachauswahl in jedem Werkzeug */
+      $("#kmMsN").textContent = tt("ms_n").replace("{n}", ids.length); var f = ids.length === 1 && findObj(ids[0]); b.querySelector('[data-ms=par]').disabled = !(f && M.lines.indexOf(f.o) >= 0); var nLj = ids.filter(function (i) { var x = findObj(i); return x && M.lines.indexOf(x.o) >= 0 && x.o.pts.length > 1; }).length, jb = b.querySelector('[data-ms=join]'); jb.textContent = tt("ms_join") + (nLj > 1 ? " (" + nLj + ")" : ""); jb.title = tt("ms_join_t") + " (J)"; jb.disabled = nLj < 2;
     }
     function del(id) {
       var f = findObj(id); if (!f) return; snap(); f.arr.splice(f.arr.indexOf(f.o), 1);
@@ -3438,6 +3622,31 @@
       if (!lyDock.q) try { if (lyNq.matches) localStorage.setItem("lvd-ly-dockn", JSON.stringify({ c: lyD.c })); else { lyWideC = lyD.c; localStorage.setItem("lvd-ly-dock", JSON.stringify(lyD)); } } catch (e) { }
       if (PF) pfRender(); setTimeout(function () { try { map.invalidateSize({ animate: false }); } catch (e) { } }, 30);
     }
+    /* Neues Projekt (30.11.2026): jederzeit im Planungsfokus; mit Inhalt Rückfrage «Als JSON sichern und neu / Ohne Sichern neu / Abbrechen», danach Startkarte */
+    function newProj() {
+      if (!LY || !LY.newProj) return; lyProjClose(); endLine(); var hasC = !mEmpty() || (LY.hasContent && LY.hasContent()); if (!hasC) { close(); LY.newProj(false); return; }
+      var a = $("#kmNewP"); if (a) a.remove(); a = document.createElement("div"); a.id = "kmNewP"; a.className = "kmroute kmnewp"; a.setAttribute("role", "alertdialog"); a.setAttribute("aria-modal", "true"); a.setAttribute("aria-labelledby", "kmNewPT"); a.setAttribute("aria-describedby", "kmNewPQ");
+      a.innerHTML = '<p class="kmrt-t" id="kmNewPT"><b>' + esc(tt("np_t")) + '</b></p><p class="hint" id="kmNewPQ">' + esc(tt("np_q").replace("{p}", LY.proj || tt("ly_noProj"))) + "</p>" +
+        '<div class="kmbar"><button type="button" class="btn small" data-np="save">' + esc(tt("np_save")) + '</button><button type="button" class="btn ghost small" data-np="go">' + esc(tt("np_go")) + '</button><button type="button" class="btn ghost small" data-np="x">' + esc(tt("np_x")) + "</button></div>";
+      canvas0().appendChild(a); a.querySelector("[data-np=save]").focus();
+      var fin = function () { a.remove(); var t = $("[data-k=newproj]"); if (t && t.offsetParent) t.focus(); };
+      a.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); fin(); } });
+      a.addEventListener("click", function (ev) { var b = ev.target.closest("[data-np]"); if (!b) return; var w = b.getAttribute("data-np"); if (w === "x") { fin(); return; }
+        if (lyEdited) doSave();   /* gezeichnete, noch nicht übernommene Kartenobjekte ins Projekt, damit die Sicherung vollständig ist */
+        a.remove(); close(); LY.newProj(w === "save"); });
+    }
+    /* Pflichtangabe (30.11.2026): Datensatz mit Kartenobjekt → Karte bleibt, Objekt wird gewählt, Feld in den Eigenschaften fokussiert; ohne Kartenobjekt → Feld im Hinweis (app.js) */
+    var REQ_CTL = { graben: { T: "km_lt_T", name: "km_name" }, schacht: { typ: "km_typ", name: "km_name" }, werkloch: { ts: "km_wlT", name: "km_name" }, geb: { name: "km_name" } };
+    function reqObj(uid) { if (!uid) return null; var r = null; [["lines", "rid"], ["pts", "sid"], ["wl", "sid"], ["geb", "sid"], ["areas", "rid"]].forEach(function (a) { if (!r) (M[a[0]] || []).forEach(function (o) { if (!r && o[a[1]] === uid) r = o; }); }); return r; }
+    function reqJump(v) {
+      var q = String(v || "").split(":"), uid = LY && LY.recUid ? LY.recUid(q[0], +q[1]) : null, o = reqObj(uid); if (!o) return false;
+      exSelect(o.id); setTimeout(function () {
+        var row = dlg.querySelector('#kmObj [data-rid="' + o.id + '"]'), k = (REQ_CTL[q[0]] || {})[q[2]], c = row && k ? row.querySelector('[aria-label="' + tt(k).replace(/"/g, '\\"') + '"]') : null, lab = LY.reqLab ? LY.reqLab(q[0], q[2]) : q[2];
+        if (c) { try { c.scrollIntoView({ block: "center" }); } catch (x) { } c.focus(); c.classList.add("kmreqhl"); setTimeout(function () { c.classList.remove("kmreqhl"); }, 2500); toast(dlg, tt("rq_here").replace("{f}", lab)); }
+        else toast(dlg, tt("rq_rec").replace("{f}", lab), tt("rq_recGo"), function () { lyGo("gof:" + v); });
+      }, 120);
+      return true;
+    }
     function lyGo(t) {
       if (t === "map") return; if (cur || curN || curA || tmp.length) endLine();
       if (!lyEdited) { close(); LY.go(t); return; }
@@ -3451,7 +3660,7 @@
       if ($("#lyProjD")) { lyProjClose(); return; } var kb = document.getElementById("kopfbox"); if (!kb) return;
       var dr = document.createElement("section"); dr.id = "lyProjD"; dr.className = "lydrawer"; dr.setAttribute("aria-labelledby", "lyProjT");
       dr.innerHTML = '<div class="lydr-h"><h2 id="lyProjT">' + esc(tt("ly_projT")) + '</h2><button type="button" class="lydr-x" data-lyprojx aria-label="' + esc(tt("ly_projX")) + '" title="' + esc(tt("ly_projX")) + ' (Esc)">×</button></div><div class="lydr-b"></div>' +
-        '<div class="lydr-f"><button type="button" class="btn small" data-lyprojx>' + esc(tt("ly_projOk")) + '</button><span class="hint">' + esc(tt("ly_projHint")) + "</span></div>";
+        '<div class="lydr-f"><button type="button" class="btn small" data-lyprojx>' + esc(tt("ly_projOk")) + '</button>' + (LY && LY.newProj ? '<button type="button" class="btn ghost small" data-k="newproj">' + esc(tt("np_btn")) + "</button>" : "") + '<span class="hint">' + esc(tt("ly_projHint")) + "</span></div>";
       var body = dr.querySelector(".lydr-b"); [].slice.call(kb.children).forEach(function (n) { if (n.classList.contains("kopfzeile")) body.appendChild(n); });
       dlg.appendChild(dr); dr._from = from || null;
       dr.addEventListener("input", lyProjSync); dr.addEventListener("change", lyProjSync);
@@ -3580,7 +3789,8 @@
       ["input", "change"].forEach(function (n) { dlg.addEventListener(n, function (e) { if (e.target.closest && e.target.closest("#kmObj,#kmProps,#kmQuick")) lyEdited = true; }); });
       var dtl = dlg.querySelector(".lydtabs"); if (dtl) dtl.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var bs = [].slice.call(dtl.querySelectorAll("[role=tab]")), i0 = bs.indexOf(document.activeElement); if (i0 < 0) return; var nb = bs[(i0 + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; nb.focus(); e.preventDefault(); });
     }
-    map.on("click", function (e) { if (rtPickFn && rtPickFn(e.latlng)) return; var t = e.originalEvent && e.originalEvent.target; if (mode === "edit" && t && t.closest && t.closest(".leaflet-marker-icon,.leaflet-interactive")) return; addPt(e.latlng); });
+    map.on("click", function (e) { if (rtPickFn && rtPickFn(e.latlng)) return; var t = e.originalEvent && e.originalEvent.target, oe0 = e.originalEvent;
+      if (oe0 && (oe0.shiftKey || oe0.ctrlKey || oe0.metaKey) && !(cur || curA || curN || tmp.length) && mode !== "geo" && mode !== "cal" && mode !== "ruler") { var hs = hitAt(e.containerPoint); if (hs) { selMod(hs.o.id, oe0.shiftKey ? "add" : "rem"); return; } }   /* 30.11.2026: Umschalt = hinzufügen, Strg = entfernen (wie CAD) */ if (mode === "edit" && t && t.closest && t.closest(".leaflet-marker-icon,.leaflet-interactive")) return; addPt(e.latlng); });
     map.on("mousemove", function (e) { var t = Date.now(); if (t - (snapPreview.t || 0) < 25) return; snapPreview.t = t; var oe = e.originalEvent; liveTip(e.latlng, oe && oe.shiftKey); }); map.on("mouseout", function () { hideTip(); if (snapLayer) snapLayer.clearLayers(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Shift") shiftDown = true; }); document.addEventListener("keyup", function (e) { if (e.key === "Shift") shiftDown = false; });
     map.on("dblclick", function () { if (mode === "line" || mode === "sline" || mode === "area") endLine(); });
@@ -3613,7 +3823,9 @@
         if (/^AutoCAD Binary DXF/.test(String.fromCharCode.apply(null, by.subarray(0, 22)))) { toast(dlg, "⚠ " + tt("km_dxfBin")); return; }
         try { t = new TextDecoder("utf-8", { fatal: true }).decode(by); } catch (e) { t = new TextDecoder("windows-1252").decode(by); }   /* UTF-8, sonst ANSI (Windows-1252) */
         var res; try { res = dxfParse(t); } catch (e) { if (window.console) console.error(e); res = { it: [] }; }
-        if (!res.it.length) { toast(dlg, "⚠ " + tt("km_dxfNone")); return; } dxfAsk(res, f.name); };
+        if (!res.it.length) { toast(dlg, "⚠ " + tt("km_dxfNone")); return; }
+        if (res.sys !== "LV03") { dxfAsk(res, f.name); return; }
+        toast(dlg, tt("dx_ref_run")); lv03Grid(res.it, function (G) { if (G) { res.refD = lv03Apply(G, res.it); res.ref = "reframe"; } else res.ref = "approx"; dxfAsk(res, f.name); }); };
       rd.readAsArrayBuffer(f);
     });
 
@@ -3634,7 +3846,7 @@
         ovDraw(); return;
       }
       var ebt = e.target.closest("[data-eop]"); if (ebt) { editOp = ebt.getAttribute("data-eop"); try { localStorage.setItem("lvd-km-eop", editOp); } catch (x) { } eopRender(); draw(); return; }
-      var mbt = e.target.closest("[data-ms]"); if (mbt) { var mk2 = mbt.getAttribute("data-ms"); if (mk2 === "copy" || mk2 === "par") copySel(mk2); else if (mk2 === "join") { var js = selIds().map(findObj).filter(function (f) { return f && M.lines.indexOf(f.o) >= 0; }); if (js.length !== 2) toast(dlg, tt("ms_joinNeed")); else finishJoin(joinLines(js[0].o, js[1].o)); } else if (mk2 === "del") delSel(); else if (mk2 === "clr") { sel = null; msel = {}; refresh(); } return; }
+      var mbt = e.target.closest("[data-ms]"); if (mbt) { var mk2 = mbt.getAttribute("data-ms"); if (mk2 === "copy" || mk2 === "par") copySel(mk2); else if (mk2 === "join") joinSel(); else if (mk2 === "del") delSel(); else if (mk2 === "clr") { sel = null; msel = {}; refresh(); } return; }
       var pb = e.target.closest(".kmpalb"); if (pb) { switchSurface(pb.getAttribute("data-f")); return; }
       if (e.target.closest("[data-sumgo]")) { var te = $("#kmTabE"); if (te) te.click(); return; }
       var hzb = e.target.closest("[data-hz]"); if (hzb) { if (hzb.dataset.hz === "load") hzLoad(); return; }
@@ -3642,16 +3854,19 @@
       var lyk = e.target.closest("[data-lyk]"); if (lyk) {   /* UX-Runde P6: Wegweiser im leeren Kostenreiter → Werkzeugspalte (Handy: Werkzeugblatt), Fokus auf «Linie zeichnen» */
         if (window.__LYMOB && window.matchMedia && window.matchMedia("(max-width:860px)").matches) window.__LYMOB.show("tools");
         var tk = $("#kmToolsBody [data-k=mline]"); if (tk) { tk.focus(); tk.classList.add("lyhl"); setTimeout(function () { tk.classList.remove("lyhl"); }, 1600); } return; }
-      var gfb = e.target.closest("[data-lygof]"); if (gfb && LY) { lyGo("gof:" + gfb.getAttribute("data-lygof")); return; }
+      var pab = e.target.closest("[data-pa]"); if (pab) { if (pab.getAttribute("data-pa") === "new") { paintSrc = null; sel = null; msel = {}; refresh(); } else { var pmb = $("[data-k=mpaint]"); if (pmb && mode === "paint") pmb.click(); } return; }   /* Pinsel-Leiste */
+      var gfb = e.target.closest("[data-lygof]"); if (gfb && LY) { if (!reqJump(gfb.getAttribute("data-lygof"))) lyGo("gof:" + gfb.getAttribute("data-lygof")); return; }
+      var rfx = e.target.closest("[data-rcfix]"); if (rfx) { depthFix(rfx.getAttribute("data-rcfix")); return; }
       var ftb = e.target.closest("[data-foto],[data-fv]"); if (ftb) { if (ftb.dataset.foto) ftPickObj(ftb.dataset.foto); else ftView(ftb.dataset.fv); return; }
       var b = e.target.closest("[data-k],[data-z],[data-d],[data-n]"); if (!b) return; askHide();
       if (b.dataset.n) { var nn = b.dataset.n.split("|"); return nudge(nn[0], nn[1]); }
       if (b.dataset.z) return show(b.dataset.z); if (b.dataset.d) return del(b.dataset.d);
       var k = b.getAttribute("data-k");
-      if (/^m(ruler|line|pt|abz|sond|text|arrow|sline|rect|area|wl|geb)$/.test(k) || k === "route") lastCmd = { k: k, t: String(b.getAttribute("aria-label") || b.getAttribute("title") || b.textContent).replace(/\s+/g, " ").trim().slice(0, 40) };
+      if ((/^m(ruler|line|pt|abz|sond|text|arrow|sline|rect|area|wl|geb)$/.test(k) && mode !== k.slice(1)) || k === "route") lastCmd = {   /* nur beim Einschalten merken (sonst «Wiederholen: Zeichnen aktiv») */ k: k, t: String(b.getAttribute("aria-label") || b.getAttribute("title") || b.textContent).replace(/\s+/g, " ").trim().slice(0, 40) };
       if (k === "close") { if (LY) lyGo("proj"); else close(); }
-      else if (/^m(geo|ruler|line|pt|abz|sond|cal|edit|text|arrow|sline|rect|area|wl|geb)$/.test(k)) { var m = k.slice(1); if (m === "geo") { useParcel(); ov0 = JSON.stringify(ovl); if (ovl && !gcpKeep && ovl.gcp && ovl.gcp.length) { var oG = JSON.stringify(ovl.gcp); ovl.gcp = []; ovl.rms = null; toast(dlg, tt("ov_gNew"), tt("km_undoBtn"), function () { if (ovl) { ovl.gcp = JSON.parse(oG); gcp = ovl.gcp; gcpPanel(); refresh(); } }); } gcp = ovl ? (ovl.gcp = ovl.gcp || []) : []; gcpStay = gcpKeep; gcpKeep = false; setTimeout(gcpPanel, 0); }   /* «Passpunkte setzen» = neue Ausrichtung; «Passpunkt hinzufügen» verfeinert */ if (m === "ruler") rul = []; hideTip(); if (mode === "line" || mode === "sline" || mode === "area") endLine(); tmp = []; calPts = []; if (plan) $("#kmCalF").hidden = true; mode = mode === m ? "" : m; refresh(); }
+      else if (/^m(geo|ruler|line|pt|abz|sond|cal|edit|paint|text|arrow|sline|rect|area|wl|geb)$/.test(k)) { var m = k.slice(1); if (m === "geo") { useParcel(); ov0 = JSON.stringify(ovl); if (ovl && !gcpKeep && ovl.gcp && ovl.gcp.length) { var oG = JSON.stringify(ovl.gcp); ovl.gcp = []; ovl.rms = null; toast(dlg, tt("ov_gNew"), tt("km_undoBtn"), function () { if (ovl) { ovl.gcp = JSON.parse(oG); gcp = ovl.gcp; gcpPanel(); refresh(); } }); } gcp = ovl ? (ovl.gcp = ovl.gcp || []) : []; gcpStay = gcpKeep; gcpKeep = false; setTimeout(gcpPanel, 0); }   /* «Passpunkte setzen» = neue Ausrichtung; «Passpunkt hinzufügen» verfeinert */ if (m === "ruler") rul = []; hideTip(); if (mode === "line" || mode === "sline" || mode === "area") endLine(); tmp = []; calPts = []; if (plan) $("#kmCalF").hidden = true; mode = mode === m ? "" : m; paintMode(); refresh(); }
       else if (k === "avfl") avFl();
+      else if (k === "newproj") newProj();
       else if (k === "center") addPt(map.getCenter());
       else if (k === "end") endLine();
       else if (k === "sv") { var cc = map.getCenter(); svOpen(toLV95(cc.lat, cc.lng), null, true); }
@@ -3680,6 +3895,7 @@
       try { opt.onSave(JSON.parse(JSON.stringify(M)), cal, { base: base, overlay: ovl, planCleared: planCleared }); lyEdited = false; toast(dlg, tt("km_saved")); } catch (e) { toast(dlg, tt("km_save_err")); }
     }
     dlg.addEventListener("cancel", function (e) { e.preventDefault();
+      if (mode === "paint") { mode = ""; paintMode(); refresh(); toast(dlg, tt("pa_off")); return; }
       if (mode === "geo") { var lg0 = gcp[gcp.length - 1]; if (lg0 && !lg0.t) gcp.pop(); else { mode = ""; dlg.querySelectorAll("[data-k=mgeo]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); } ovDraw(); gcpPanel(); refresh(); return; }
       if (cur || curN || curA || tmp.length || (mode === "ruler" && rul.length)) { if (mode === "ruler") rul = []; endLine(); toast(dlg, tt("km_escDone")); return; } var la = $("#lyAsk"); if (la && !la.hidden) { la.hidden = true; return; } if (LY) lyGo("proj"); else close(); });
     /* Tastatur: Enter/Leertaste = Punkt in Kartenmitte, Umschalt+Enter = beenden, Entf = Objekt löschen, Strg+Z = Rückgängig */
@@ -3687,6 +3903,7 @@
       var t = e.target, ed = t.matches && t.matches("input,select,textarea");
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !ed) { e.preventDefault(); undo(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); doSave(); return; }
+      if (!ed && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "j" || e.key === "J") && !(cur || curA || curN)) { var nj = selIds().filter(function (i) { var x = findObj(i); return x && M.lines.indexOf(x.o) >= 0; }).length; if (nj > 1) { e.preventDefault(); joinSel(); return; } }   /* J = Verbinden (wie CAD-Befehl JOIN) */
       if (LY && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {   /* Arbeitsplatz-Kürzel (kollisionsfrei mit dem Bestand) */
         var kk = e.key.toLowerCase();
         if (kk === "j") { e.preventDefault(); lyD.c = !lyD.c; lyDock(); return; }
@@ -3884,8 +4101,7 @@
     }
     hzSeed(); wsLate(); dlg.showModal(); map.invalidateSize(); if (opt.view && opt.view.c) map.setView(opt.view.c, opt.view.z, { animate: false }); else if (!plan && mEmpty()) startView(); else fitAll(); ovDraw(); refresh(); if (opt.edited) lyEdited = true;
     chgMark();
-    if (!plan) { stShow(); var vT = null, vSave = function () { clearTimeout(vT); try { if (!dlg.open) return; var c0 = map.getCenter(); if (map.getZoom() >= 9) localStorage.setItem("lvd-km-view", JSON.stringify({ lat: +c0.lat.toFixed(6), lng: +c0.lng.toFixed(6), z: map.getZoom() })); } catch (e) { } };   /* letzter Kartenausschnitt (UI-Einstellung, nicht im Projekt) */
-      map.on("dragstart", function () { stMoved = true; }); map.on("moveend", function () { clearTimeout(vT); vT = setTimeout(vSave, 250); }); window.addEventListener("pagehide", vSave); dlg.addEventListener("close", function () { window.removeEventListener("pagehide", vSave); }); }
+    if (!plan) { stShow(); map.on("dragstart", function () { stMoved = true; }); }
     if (!plan && opt.autoPlan && !ovl && opt.planImg && opt.planImg.img) { $("#kmOvPlan").click(); } if (!stEl) (plan ? $("[data-k=mcal]") : $("#kmQ")).focus();
   }
 

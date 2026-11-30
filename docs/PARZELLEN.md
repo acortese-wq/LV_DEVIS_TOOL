@@ -24,4 +24,4 @@ Stand 30.11.2026. App-Konzept und Urheber: Alessandro Cortese.
 
 ## Geprüft
 - Echt gegen api3.geo.admin.ch am 30.11.2026 (Chur): Polygone in LV95, Attribute `number`, `egris_egrid`, `identnd`, `ak`.
-- Test `t153` mit nachgebildetem Dienst (Länge je Parzelle, Rand, Reihenfolge, Gemeinde, Erhalt der Angaben, Handerfassung, Excel, Assistent, Sprachen, ohne Internet, ohne Trasse, axe).
+- Test `t163` mit nachgebildetem Dienst (Länge je Parzelle, Rand, Reihenfolge, Gemeinde, Erhalt der Angaben, Handerfassung, Excel, Assistent, Sprachen, ohne Internet, ohne Trasse, axe).

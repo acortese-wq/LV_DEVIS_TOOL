@@ -11,7 +11,7 @@ async function run(b, dsf) {
       return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="none" stroke="red"/></svg>` }); }
     if (/wmts\.geo\.admin\.ch.*cadastralwebmap/.test(u)) wmtsC++;
     return /wmts|wms\.geo|api3|SearchServer/.test(u) ? r.fulfill({ status: 204 }) : r.fallback(); });
-  await pg.evaluate(() => { window.__LVD.loadDemo(); localStorage.setItem('lvd-layout', 'a'); localStorage.setItem('lvd-km-base', 'kataster'); }); await pg.waitForTimeout(1200); await pg.reload(); await open(pg);
+  await pg.evaluate(() => { window.__LVD.loadDemo(); localStorage.setItem('lvd-layout', 'a'); }); await pg.addInitScript(() => { window.__LVD_KM_BASE0 = 'kataster'; }); await pg.waitForTimeout(1200); await pg.reload();   /* Start mit Parzellenplan (Testhilfe; im Betrieb startet die Karte mit dem Luftbild) */ await open(pg);
   const check = () => pg.evaluate(() => {
     const m = window.__KM.map(), c = m.getContainer().getBoundingClientRect(), R = 6378137, un = (x, y) => [(2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * 180 / Math.PI, x / R * 180 / Math.PI];
     const ims = [...document.querySelectorAll('#kmMap .leaflet-image-layer')]; let worst = 0, cov = false;

@@ -66,7 +66,21 @@
   heal();
   (function () { try { var q = /[?&]lang=(de|fr|it|en)\b/.exec(location.search); if (q) S.lang = q[1]; } catch (e) { } })();   /* Sprache aus der Adresse geht vor */
   var saveT, savePending = false, syncHold = false;
-  function save() { savePending = true; clearTimeout(saveT); saveT = setTimeout(function () { savePending = false; var el = document.getElementById("saveState"), ok = true;
+  /* Sichern-Erinnerung (30.11.2026): Änderungen seit der letzten JSON-Sicherung zählen (höchstens eine je 1.5 s); nach 10 Min. oder 30 Änderungen – was zuerst eintritt – Leiste
+     «Jetzt sichern / Später» (Später = weitere 10 Min.). Nur mit Projektinhalt; Zustand nur in dieser Sitzung. Testhilfe: window.__LVD_SVR = { min, n } */
+  var SVR = { n: 0, t0: 0, snooze: 0, last: 0, on: false }; setTimeout(function () { SVR.on = true; }, 2500);
+  function svrCfg() { var c = window.__LVD_SVR || {}; return { ms: (c.min != null ? c.min : 10) * 60000, n: c.n || 30 }; }
+  function svrDirty() { if (!SVR.on) return; var now = Date.now(); if (now - SVR.last < 1500) return; try { if (!hasContent()) return; } catch (e) { return; } SVR.last = now; if (!SVR.n) SVR.t0 = now; SVR.n++; svrCheck(); }
+  function svrReset() { SVR.n = 0; SVR.t0 = 0; SVR.snooze = 0; var b = document.getElementById("lvSvr"); if (b) b.remove(); }
+  function svrCheck() { var c = svrCfg(); if (!SVR.n || Date.now() < SVR.snooze) return; if (Date.now() - SVR.t0 >= c.ms || SVR.n >= c.n) svrShow(); }
+  function svrShow() {
+    var host = document.querySelector("dialog[open]") || document.body, b = document.getElementById("lvSvr"); if (b && b.parentNode !== host) { b.remove(); b = null; }
+    if (!b) { b = document.createElement("div"); b.id = "lvSvr"; b.className = "lvsvr no-print"; b.setAttribute("role", "status"); host.appendChild(b);
+      b.addEventListener("click", function (e) { var x = e.target.closest("[data-svr]"); if (!x) return; if (x.getAttribute("data-svr") === "now") { var sv = document.querySelector("dialog.kmlya[open] [data-k=save]"); if (sv) sv.click(); saveJson(); } else { SVR.snooze = Date.now() + svrCfg().ms; SVR.t0 = Date.now(); b.remove(); } }); }
+    b.innerHTML = '<span>💾 ' + esc(fill(tt("sv_rem"), { n: SVR.n, m: Math.max(1, Math.round((Date.now() - SVR.t0) / 60000)) })) + '</span><button type="button" class="btn small" data-svr="now">' + esc(tt("sv_now")) + '</button><button type="button" class="btn ghost small" data-svr="later">' + esc(tt("sv_later")) + "</button>";
+  }
+  setInterval(svrCheck, 30000); window.__LVD_DIRTY = function () { svrDirty(); };
+  function save() { svrDirty(); savePending = true; clearTimeout(saveT); saveT = setTimeout(function () { savePending = false; var el = document.getElementById("saveState"), ok = true;
     if (syncHold) { if (el) { el.className = "savestate no-print err"; el.textContent = tt("sy_hold"); } return; }   /* anderes Fenster hat geändert: nicht still überschreiben */
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ok = false; }
     if (el) { var d = new Date(); el.className = "savestate no-print" + (ok ? "" : " err"); el.textContent = ok ? fill(tt("ux_saved"), { t: ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) }) : tt("ux_saveErr"); } saveErrDlg(ok); }, 300); }
@@ -646,7 +660,7 @@
     }
     if (c.fl) {
       r.roh = c.fl === "roh"; if (!r.belag) r.belag = newRec("graben", 1).belag;
-      setSurface(r, c.fl, c.ab);
+      setSurface(r, c.fl, c.ab, c.pfArt);
     }
     if (c.bau && c.bau !== "proj") r.bau = c.bau; else if (c.bau === "proj") r.bau = "proj";
     if (c.schutz !== undefined) r.schutzL = String(c.schutz || "");
@@ -659,10 +673,11 @@
     }
   }
   /* Oberfläche in einen Datensatz übertragen; Pflästerung: Abbruch der bestehenden Pflästerung gemäss Auswahl */
-  function setSurface(r, fl, ab) {
+  function setSurface(r, fl, ab, art) {   /* art (30.11.2026, nur wenn im Feld «Art» gewählt): Wiederherstellung in derselben Art wie der Abbruch */
     if (!r.belag) r.belag = newRec("graben", 1).belag;
     r.belag.mode = { belag: "bit", wiese: "humus", pflaster: "pflaster", roh: "none" }[fl] || r.belag.mode;
-    if (fl === "pflaster") { r.belag.pflaster = r.belag.pflaster || {}; var a = ab == null ? "betonstein" : ab; r.belag.pflaster.abbruchAlt = a !== ""; if (a) r.belag.pflaster.abbruchArt = a; }
+    if (fl === "pflaster") { var P = r.belag.pflaster = r.belag.pflaster || {}, a = ab == null ? (art || "betonstein") : ab; P.abbruchAlt = a !== ""; if (a) P.abbruchArt = a; else if (art) P.abbruchArt = art;
+      if (art) { var mt = { betonstein: "betonverbund", platten: "beton", natur: "natur" }[art]; if (mt) { P.material = mt; var dk = String(P.dicke || ""); if (mt === "betonverbund" ? ["60", "80"].indexOf(dk) < 0 : ["40", "50"].indexOf(dk) < 0) P.dicke = mt === "betonverbund" ? "60" : "40"; } } }
   }
   /* Weitere Rohrtypen derselben Linie (nur Kies/Betonkies): eigene Rohranlage mit Lieferung, Verlegen, Muffen, Einzug, Kalibrieren */
   function lineExtras(l, r, L) {
@@ -696,7 +711,8 @@
     var ws = wl(out).slice().sort(function (a, b) { var r = { stop: 0, amber: 1, info: 2 }; return r[a.sev] - r[b.sev]; });
     var oTk = {}; out.elems.forEach(function (e) { e.lines.forEach(function (l) { if (l.open && l.tk && l.tk !== "freiKeinEP") oTk[l.tk] = 1; }); });
     var ofd = ofDock(), warn = (out.nOffen ? '<p class="lyoff">⚠ ' + esc(fill(tt("k_offen"), { n: out.nOffen })) + "</p>" : "") + (ws.length ? '<ul class="warns">' + ws.map(function (w) { return '<li class="' + w.sev + '"><b>' + esc(w.tab ? tt("tab_" + w.tab) + " · " + w.el : (w.el || "")) + "</b> · " + esc(fill(tt("w_" + w.id), w.args)) + (oTk[w.id] ? ' <button type="button" class="btn ghost small" data-act="offen" data-ofk="' + esc(w.id) + '">' + esc(tt("of_btnHin")) + "</button>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="hint">' + esc(tt("ly_warnNone")) + "</p>");
-    if (rq.length) warn = '<div class="lyreq"><p class="lyoff">⚠ ' + esc(fill(tt(rq.length === 1 ? "rq_miss1" : "rq_missN"), { n: rq.length })) + '</p><ul class="warns">' + rq.map(function (x) { return '<li class="stop"><button type="button" class="btn ghost small" data-lygof="' + x.tab + ":" + x.idx + ":" + x.key + '">' + esc(tt("tab_" + x.tab) + " · " + x.el) + "</button> " + esc(x.lab) + "</li>"; }).join("") + "</ul></div>" + warn;
+    if (rq.length) warn = '<div class="lyreq"><p class="lyoff">⚠ ' + esc(fill(tt(rq.length === 1 ? "rq_miss1" : "rq_missN"), { n: rq.length })) + '</p><ul class="warns">' + rq.map(function (x) { var inl = !recOnMap(x.tab, x.idx) && ["name", "L", "T", "n", "B", "ts"].indexOf(x.key) >= 0, id = "rqi_" + x.tab + "_" + x.idx + "_" + x.key;   /* 30.11.2026: ohne Kartenobjekt Feld direkt hier ausfüllen */
+      return '<li class="stop"><button type="button" class="btn ghost small" data-lygof="' + x.tab + ":" + x.idx + ":" + x.key + '">' + esc(tt("tab_" + x.tab) + " · " + x.el) + "</button> " + (inl ? '<label class="lyrqi" for="' + id + '">' + esc(x.lab) + '</label> <input type="text" class="lyrqin" id="' + id + '" data-rqi="' + x.tab + ":" + x.idx + ":" + x.key + '"' + (x.key === "name" ? "" : ' inputmode="decimal"') + ' autocomplete="off">' : esc(x.lab)) + "</li>"; }).join("") + "</ul></div>" + warn;
     return { V: r2(V), of: ofd.h, nOf: ofd.n, st: st, nInc: nInc, nReq: rq.length, nPos: out.summary.length, nWarn: ws.filter(function (w) { return w.sev !== "info"; }).length + (out.nOffen ? 1 : 0) + rq.length, kost: !isEmptyOut(out) ? '<div class="lykost">' + '<div class="lykost-a">' + kostTable(out) + "</div>" + dockKostX(out) + "</div>" : emptyKost(), pos: pos, aus: aus, warn: warn };
   }
   var LYTABS = ["graben", "schacht", "belag", "werkloch", "geb"];
@@ -770,7 +786,7 @@
         else if (L.length === 1 && pristine("schacht", L[0]) && !used[ensureUid(L[0])]) r = L[0];
         else { r = newRec("schacht", L.length + 1); L.push(r); st.sn++; }
       }
-      used[ensureUid(r)] = 1; r.fromMap = 1; p.sid = r.uid; st.s++; r.typ = p.typ; if (p.name) r.name = p.name; if (p.fl) { setSurface(r, p.fl); r.roh = p.fl === "roh"; }
+      used[ensureUid(r)] = 1; r.fromMap = 1; p.sid = r.uid; st.s++; r.typ = p.typ; if (p.name) r.name = p.name; if (p.fl) { setSurface(r, p.fl, null, p.pfArt); r.roh = p.fl === "roh"; }
       var md = p.mode || "neu"; if (md === "anschluss" || md === "deckel") r.modus = md; else if (r.modus === "anschluss" || r.modus === "deckel") r.modus = "neu";
       if (md === "deckel") { r.deckelRichtung = p.dr || "hoeher"; r.deckelFormat = p.df || "rund"; }
       if ((md === "deckel" || md === "anschluss") && r.grube === undefined) { r.grube = true; r.dkL = r.dkL || "1.00"; r.dkB = r.dkB || "1.00"; r.dkT = r.dkT || "0.60"; r.anL = r.anL || "1.50"; r.anB = r.anB || "1.00"; }   /* ältere Datensätze: Grube, Aushub und Oberfläche ab jetzt mitrechnen */
@@ -785,7 +801,7 @@
         else { r = newRec("belag", Bl.length + 1); Bl.push(r); st.fn++; }
       }
       used[ensureUid(r)] = 1; r.fromMap = 1; f.rid = r.uid; st.f++;
-      r.fl = f.fl || ""; if (r.fl) { r.belagX = newRec("graben", 1).belag; setSurface({ belag: r.belagX }, r.fl, f.ab); } else delete r.belagX;
+      r.fl = f.fl || ""; if (r.fl) { r.belagX = newRec("graben", 1).belag; setSurface({ belag: r.belagX }, r.fl, f.ab, f.pfArt); } else delete r.belagX;
       var bl = solveBL(A, P); r.indiv = "false"; r.bk = f.belag.bk; r.wi = f.belag.wi; r.d = String(f.belag.d || "0.08"); r.B = String(Math.round(bl[0] * 1000) / 1000); r.L = String(Math.round(bl[1] * 1000) / 1000);
     });
     /* Gebäudeeinführungen: je Punkt ein Datensatz (Anzahl 1) */
@@ -896,7 +912,7 @@
     if (WL.length) {
       if (!rw) { if (S.tab === "werkloch" && cfg) rw = cfg; else if (W.length === 1 && pristine("werkloch", W[0])) rw = W[0]; else { rw = newRec("werkloch", W.length + 1); W.push(rw); if (st) st.wn++; } }
       ensureUid(rw); var cnt = { ts: 0, bo: 0, sg: 0, zs: 0 }; WL.forEach(function (p) { p.sid = rw.uid; cnt[p.wt] = (cnt[p.wt] || 0) + 1; });
-      ["ts", "bo", "sg", "zs"].forEach(function (k) { rw[k] = cnt[k] ? String(cnt[k]) : ""; }); rw.wlMap = true; if (st) st.w = WL.length; var wf = WL.filter(function (p) { return p.fl; })[0]; if (wf) setSurface(rw, wf.fl);
+      ["ts", "bo", "sg", "zs"].forEach(function (k) { rw[k] = cnt[k] ? String(cnt[k]) : ""; }); rw.wlMap = true; if (st) st.w = WL.length; var wf = WL.filter(function (p) { return p.fl; })[0]; if (wf) setSurface(rw, wf.fl, null, wf.pfArt);
     } else W.forEach(function (r) { if (r.wlMap) { ["ts", "bo", "sg", "zs"].forEach(function (k) { r[k] = ""; }); r.wlMap = false; } });
     sondSync();
   }
@@ -916,7 +932,11 @@
           defRohr: { sys: g ? cfg.rohrSystem : "k55", dn: g ? cfg.dn : "55", len: g ? cfg.len : "10", n: g ? cfg.n : "1" }, defTyp: g ? "KES150" : tab === "schacht" && cfg ? cfg.typ : "KES150", defGeb: { cm: tab === "geb" && cfg ? cfg.cm : "", abd: tab === "geb" && cfg ? cfg.abd : "hauff" }, defBelag: tab === "belag" && cfg ? { bk: cfg.bk, d: cfg.d, wi: cfg.wi } : { bk: "gehweg", d: "0.08", wi: "B" },
           recName: function (id) { return recName("graben")(id) || recName("schacht")(id) || recName("belag")(id) || recName("werkloch")(id) || recName("geb")(id); },
           onClose: function () { if (ex.layoutA) return; var o = $(ex.focus || "#kmOpen"); if (o) o.focus(); },
-          layoutA: ex.layoutA ? { flash: function () { return lyFlash && Date.now() - lyFlash.t < 2500 ? lyFlash : null; }, recs: function () { return TABS.map(function (t) { return [t, (S.recs[t] || []).length, tt("tab_" + t)]; }); }, proj: S.kopf.projekt || "", ort: S.kopf.ort || "", go: lyGo, after: function (t) { if (t === "stay") setTimeout(function () { lyOpen(); }, 0); else lyGo(t); }, setPref: lySetPref,
+          layoutA: ex.layoutA ? { flash: function () { return lyFlash && Date.now() - lyFlash.t < 2500 ? lyFlash : null; }, recs: function () { return TABS.map(function (t) { return [t, (S.recs[t] || []).length, tt("tab_" + t)]; }); }, proj: S.kopf.projekt || "", ort: S.kopf.ort || "", go: lyGo,
+            recUid: function (tab, i) { var r = (S.recs[tab] || [])[i]; return r ? r.uid || null : null; }, reqLab: function (tab, k) { var q = reqInfo(tab, {}); var j = q.keys.indexOf(k); return j >= 0 ? q.miss[j] : k; },
+            hasContent: hasContent, newProj: function (sv) { if (sv) saveJson(); var full = JSON.stringify(S), l = S.lang; S = defaults(); S.lang = l; heal(); save(); svrReset(); applyKopf(); applyLang(); renderForm(); renderResult();   /* 30.11.2026: Neues Projekt aus dem Planungsfokus, danach Startkarte */
+              setTimeout(function () { lyOpen(); setTimeout(function () { var d = document.querySelector("dialog.kmlya[open]"); KARTE.toast(d || document.body, tt(sv ? "np_doneS" : "newDone"), tt("km_undoBtn"), function () { var d2 = document.querySelector("dialog.kmdlg[open]"); if (d2) { d2.close(); d2.remove(); } S = JSON.parse(full); heal(); save(); applyKopf(); applyLang(); renderForm(); renderResult(); setTimeout(function () { lyOpen(); }, 50); }); }, 900); }, 50); },
+            setRec: function (tab, i, k, v) { var r = (S.recs[tab] || [])[i]; if (!r) return; r[k] = String(v).trim(); save(); }, after: function (t) { if (t === "stay") setTimeout(function () { lyOpen(); }, 0); else lyGo(t); }, setPref: lySetPref,
             lang: S.lang, setLang: function (l, keep) { S.lang = l; save(); applyLang(); setTimeout(function () { lyOpen(0, keep); }, 0); } } : null, autoPlan: !!ex.autoPlan, focusId: ex.focusId || "", planObjs: JSON.parse(JSON.stringify({ lines: S.plan.lines, pts: S.plan.pts, sond: S.plan.sond, wl: S.plan.wl, geb: S.plan.geb, areas: S.plan.areas, notes: S.plan.notes })), planScale: (S.plan.cal && S.plan.cal.scale) || 0,
           onSave: function (M, cal, fns) { var bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg; S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; save(); },
           onApply: function (M, cal, lenFn, fns) { var sn = snapState(), n0 = KVE.calc(S, LV).sum.netto, st = karteApply(M, cfg, Object.assign({ src: "karte" }, fns) && lenFn, Object.assign({ src: "karte" }, fns)), bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg;
@@ -964,6 +984,7 @@
     }); });
     return res;
   }
+  function recOnMap(tab, i) { var r = (S.recs[tab] || [])[i], u = r && r.uid, K = S.karte || {}; if (!u) return false; return [["lines", "rid"], ["pts", "sid"], ["wl", "sid"], ["geb", "sid"], ["areas", "rid"]].some(function (a) { return (K[a[0]] || []).some(function (o) { return o[a[1]] === u; }); }); }
   function reqGo(x) { return '<a href="#" class="wgo" data-gof="' + x.tab + ":" + x.idx + ":" + x.key + '">' + esc(tt("tab_" + x.tab) + " · " + x.el) + "</a>: " + esc(x.lab); }
   function emptyKost() {   /* UX-Runde P6: leerer Zustand statt Nulltabelle */
     return '<div class="lyempty"><p class="lyempty-t">' + esc(tt("ly_emptyK")) + '</p><div class="lyempty-b"><button type="button" class="btn small" data-lyk="tools">' + esc(tt("ly_emptyGo")) + "</button></div></div>";   /* Wegweiser zur Werkzeugspalte (kein zweiter Zeichenbefehl, vgl. P3) */
@@ -1498,7 +1519,7 @@
     return { rows: rows, rest: rest };
   }
   /* Speichert die erfassten Preise (Dialog und Dock-Reiter «Offene Positionen»); get(i, feld) liefert den Eingabewert der Zeile i */
-  function ofApply(rows, get) {
+  function ofApply(rows, get, msg) {
     var sn = snapState(), n = 0, m = 0;
     rows.forEach(function (r, i) {
       var p = epParse(get(i, "ep")), rec = S.recs[r.tab][r.idx];
@@ -1506,14 +1527,15 @@
       if (p.v) { rec.oep = rec.oep || {}; rec.oep[r.key] = { ep: p.v, text: get(i, "text"), why: get(i, "why") }; n++; }
       else if (rec.oep && rec.oep[r.key]) { delete rec.oep[r.key]; if (!Object.keys(rec.oep).length) delete rec.oep; m++; }
     });
-    save(); renderForm(); renderResult(); if (window.__LYREF) window.__LYREF(); undoToast(fill(tt("of_saved"), { n: n, m: m }), sn);
+    save(); renderForm(); renderResult(); if (window.__LYREF) window.__LYREF(); undoToast(msg || fill(tt("of_saved"), { n: n, m: m }), sn);
   }
   /* Dock-Reiter «Offene Positionen» im Planungstool: Preisfeld, Vorschlag (Interpolation) und Betrag je offene Position, ohne Dialog */
   function ofDock() {
     var R0 = offenRows(), R = { rows: R0.rows.filter(function (r) { return !r.erf; }) }, nErf = R0.rows.length - R.rows.length;
     var erfB = nErf ? '<p><button type="button" class="btn ghost small" data-act="offen">' + esc(fill(tt("of_erfB"), { n: nErf })) + "</button></p>" : "";
     if (!R.rows.length) { ofDockRows = []; return { h: '<p class="hint">' + esc(tt("of_none")) + "</p>" + erfB, n: 0 }; }
-    var h = '<p class="hint">' + esc(tt("of_dHint")) + '</p><div class="oftab"><table class="lytab ofdt"><thead><tr><th scope="col">' + esc(tt("of_c_pos")) + '</th><th scope="col" class="num">' + esc(tt("c_qty")) + '</th><th scope="col">' + esc(tt("of_c_ep")) + '</th><th scope="col">' + esc(tt("of_cVor")) + '</th><th scope="col" class="num">' + esc(tt("c_tot")) + "</th></tr></thead><tbody>" +
+    var nV = R.rows.filter(function (r) { return r.vor && !r.ep; }).length;
+    var h = '<p class="hint">' + esc(tt("of_dHint")) + '</p>' + (nV > 1 ? '<p><button type="button" class="btn small" data-ofvall>' + esc(fill(tt("of_vAll"), { n: nV })) + "</button></p>" : "") + '<div class="oftab"><table class="lytab ofdt"><thead><tr><th scope="col">' + esc(tt("of_c_pos")) + '</th><th scope="col" class="num">' + esc(tt("c_qty")) + '</th><th scope="col">' + esc(tt("of_c_ep")) + '</th><th scope="col">' + esc(tt("of_cVor")) + '</th><th scope="col" class="num">' + esc(tt("c_tot")) + "</th></tr></thead><tbody>" +
       R.rows.map(function (r, i) {
         var lab = r.el + " – " + r.txt, v = r.vor;
         return '<tr data-ofd="' + i + '"' + (r.erf ? ' class="erf"' : "") + '><td><span class="ofel">' + esc(r.el) + "</span>" + esc(r.txt) + '</td><td class="num">' + qf(r.qty) + " " + esc(r.unit) + '</td><td><input type="text" inputmode="decimal" data-of="' + i + '" data-f="ep" value="' + esc(r.ep) + '" placeholder="' + esc(v ? String(v.ep) : "") + '" aria-label="' + esc(tt("of_c_ep") + " (CHF/" + r.unit + ") – " + lab) + '"><input type="hidden" data-of="' + i + '" data-f="text" value="' + esc(r.text) + '"><input type="hidden" data-of="' + i + '" data-f="why" value="' + esc(r.why) + '"></td><td>' +
@@ -1601,7 +1623,7 @@
   function diaBlock(map, title, col) {
     var parts = diaParts(map), tot = parts.reduce(function (s0, x) { return s0 + x.v; }, 0); if (!(tot > 0)) return "";
     return '<div class="rp-dia"><h3>' + esc(title) + "</h3>" + diaSvg(parts, tot, title) + '<table class="rp-tab rp-diat"><thead><tr><th>' + esc(col) + '</th><th class="num">CHF</th><th class="num">' + esc(tt("rp_dia_pct")) + "</th></tr></thead><tbody>" +
-      parts.map(function (x) { return '<tr><td><svg class="rp-sw" width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="' + x.c + '"/></svg> ' + esc(x.k) + '</td><td class="num">' + chf(x.v) + '</td><td class="num">' + (x.v / tot * 100).toFixed(1) + " %</td></tr>"; }).join("") + "</tbody></table></div>";
+      parts.map(function (x) { return '<tr><td><span class="rp-dk"><svg class="rp-sw" width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="' + x.c + '"/></svg><span>' + esc(x.k) + '</span></span></td><td class="num">' + chf(x.v) + '</td><td class="num">' + (x.v / tot * 100).toFixed(1) + " %</td></tr>"; }).join("") + "</tbody></table></div>";
   }
   function reportDia(out) {
     var art = {}, bt = {}, add = function (m, k, v) { m[k] = (m[k] || 0) + v; }, lab = function (g, alt) { var t = g ? tt(g) : ""; return t && t !== g ? t : alt; };
@@ -1899,6 +1921,7 @@
     return !!(n || k.projekt || k.ort || k.sap || (K.lines || []).length || (K.pts || []).length || (K.notes || []).length || (S.plan && S.plan.img));
   }
   function saveJson() {   /* V145: Fotos (Bilder aus dem Gerätespeicher) werden mitgesichert */
+    svrReset();
     var c = JSON.parse(JSON.stringify(S)); delete c.ui; var ids = (S.fotos || []).map(function (f) { return f.id; });
     var go = function (img) { if (img && Object.keys(img).length) c.fotosImg = img; download(fname("json"), JSON.stringify({ v: 2, tool: "LV-Devis Tiefbau", lv: "V1.1 10.07.2026", data: c }, null, 1), "application/json"); };
     if (ids.length && window.FOTO) FOTO.getAll(ids).then(go, function () { go(null); }); else go(null);
@@ -1928,7 +1951,7 @@
           if (d.head) { m.kopf.sap = d.head.sap || ""; m.kopf.bem = d.head.bem || ""; }
           S = m;
         } else throw new Error("format");
-        S.lang = lang; heal(); save(); applyKopf(); applyLang(); KARTE.toast(document.body, tt("ld_done"), tt("km_undoBtn"), back);
+        S.lang = lang; heal(); save(); svrReset(); applyKopf(); applyLang(); KARTE.toast(document.body, tt("ld_done"), tt("km_undoBtn"), back);
       } catch (e) { if (JSON.stringify(S) !== full) back(); alert("JSON: " + (e.message === "format" ? tt("ld_bad") : e.message)); } finally { if (then) then(); }
     };
     rd.readAsText(file);
@@ -1992,11 +2015,21 @@
     });
     document.addEventListener("click", function (ev) { var o = ev.target.closest('[data-act="offen"]'); if (o) { ev.preventDefault(); offenOpen(o.getAttribute("data-ofk")); } });
     /* Dock-Reiter «Offene Positionen»: Betrag live, Vorschlag übernehmen, speichern */
+    /* 30.11.2026: Vorschlag bzw. Preis wird sofort übernommen und gerechnet (vorher erst nach «Speichern» – Positionen blieben scheinbar offen) */
+    var ofVorSet = function (i, b) { var P = document.querySelector("#lyP_offen"), t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), w = P.querySelector('[data-of="' + i + '"][data-f="why"]'), x = P.querySelector('[data-of="' + i + '"][data-f="text"]'); t.value = b.dataset.vor; w.value = b.dataset.why; if (!x.value) x.value = tt("of_schT"); };
+    var ofDockApply = function (only, msg) {   /* übernimmt die genannten Zeilen; weitere gültige Eingaben im Reiter gleich mit, ungültige bleiben stehen */
+      var P = document.querySelector("#lyP_offen"); if (!P) return; var rows = [], idx = [];
+      ofDockRows.forEach(function (r, i) { var t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), v = t ? String(t.value).trim() : "", pp = epParse(v); if (only.indexOf(i) >= 0 || (v && !pp.bad)) { rows.push(r); idx.push(i); } });
+      ofApply(rows, function (j, k) { var t = P.querySelector('[data-of="' + idx[j] + '"][data-f="' + k + '"]'); return t ? String(t.value).trim() : ""; }, msg);
+    };
+    document.addEventListener("change", function (ev) { var t = ev.target; if (!(t.closest && t.closest("#lyP_offen") && t.dataset && t.dataset.f === "ep")) return; var i = +t.dataset.of, pp = epParse(t.value); if (pp.bad) { t.setAttribute("aria-invalid", "true"); return; } if (!pp.v && !(ofDockRows[i] && ofDockRows[i].ep)) return; ofDockApply([i]); });
     var ofDU = function (i) { var P = document.querySelector("#lyP_offen"); if (!P) return; var t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), c = P.querySelector('[data-ofs="' + i + '"]'), r = ofDockRows[i], p = epParse(t ? t.value : ""); if (t) t.setAttribute("aria-invalid", p.bad ? "true" : "false"); if (c && r) c.textContent = p.v ? chf(r2(r.qty * +p.v)) : "–"; };
     document.addEventListener("input", function (ev) { var t = ev.target; if (t.closest && t.closest("#lyP_offen") && t.dataset && t.dataset.f === "ep") ofDU(+t.dataset.of); });
     document.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("#lyP_offen [data-ofvor]");
-      if (b) { var i = +b.dataset.ofvor, P = document.querySelector("#lyP_offen"), t = P.querySelector('[data-of="' + i + '"][data-f="ep"]'), w = P.querySelector('[data-of="' + i + '"][data-f="why"]'), x = P.querySelector('[data-of="' + i + '"][data-f="text"]'); t.value = b.dataset.vor; w.value = b.dataset.why; if (!x.value) x.value = tt("of_schT"); ofDU(i); t.focus(); return; }
+      if (b) { var i = +b.dataset.ofvor, r0 = ofDockRows[i]; ofVorSet(i, b); ofDockApply([i], fill(tt("of_vDone"), { p: chf(+b.dataset.vor), u: r0 ? r0.unit : "" })); return; }
+      var va = ev.target.closest && ev.target.closest("#lyP_offen [data-ofvall]");
+      if (va) { var ix = []; [].slice.call(document.querySelectorAll("#lyP_offen [data-ofvor]")).forEach(function (bb) { var k = +bb.dataset.ofvor, t0 = document.querySelector('#lyP_offen [data-of="' + k + '"][data-f="ep"]'); if (t0 && !String(t0.value).trim()) { ofVorSet(k, bb); ix.push(k); } }); if (ix.length) ofDockApply(ix, fill(tt("of_vAllDone"), { n: ix.length })); return; }
       var sv = ev.target.closest && ev.target.closest("#lyP_offen [data-ofdsave]");
       if (sv) {
         var P2 = document.querySelector("#lyP_offen"), bad = null; [].slice.call(P2.querySelectorAll('[data-f="ep"]')).forEach(function (t) { if (!bad && epParse(t.value).bad) bad = t; });
@@ -2069,7 +2102,7 @@
     });
     document.addEventListener("click", function (e) { [].slice.call(document.querySelectorAll(".resbar .morep[open]")).forEach(function (o) { if (!o.contains(e.target)) o.open = false; }); });
     $("#bNew").onclick = function () {   /* Handlungsfreiheit: kein Bestätigungsdialog, dafür «Rückgängig» (stellt das ganze Projekt wieder her) */
-      var full = JSON.stringify(S), had = hasContent(), l = S.lang; S = defaults(); S.lang = l; heal(); save(); applyKopf(); applyLang();
+      var full = JSON.stringify(S), had = hasContent(), l = S.lang; S = defaults(); S.lang = l; heal(); save(); svrReset(); applyKopf(); applyLang();
       if (had) KARTE.toast(document.body, tt("newDone"), tt("km_undoBtn"), function () { S = JSON.parse(full); heal(); save(); applyKopf(); applyLang(); renderForm(); renderResult(); });
     };
     $("#fileIn").addEventListener("change", function () { if (this.files[0]) load(this.files[0]); this.value = ""; });
@@ -2097,7 +2130,7 @@
     var st = karteApply(M, S.recs.graben[0], function (p) { return KARTE.total([p]); }, { src: "karte", area: KARTE.polyArea, perim: function () { return 0; } });
     S.karte = { lines: M.lines, pts: M.pts, sond: [], notes: [], areas: [], wl: M.wl, geb: M.geb, base: "farbe", bg: null, overlay: null }; syncDerived(S.recs.graben[0], st);
     [["l1", "Dorfstrasse West"], ["l3", "Dorfstrasse Ost"], ["l4", "Hausanschluss EFH"]].forEach(function (n) { var ln = M.lines.filter(function (x) { return x.id === n[0]; })[0], r = ln && recByUid("graben", ln.rid); if (r) r.name = n[1]; });
-    heal(); save(); applyKopf(); applyLang(); renderForm(); renderResult(); undoToast(tt("hp_demo_done"), sn); return true;
+    heal(); save(); svrReset(); applyKopf(); applyLang(); renderForm(); renderResult(); undoToast(tt("hp_demo_done"), sn); return true;
   }
   window.__LVD = { loadDemo: loadDemo, S: function () { return S; }, xlsxBytes: xlsxBytes, renderResult: renderResult, F: F, optLabel: optLabel, tt: tt, fill: fill, snap: snapState, commit: function (sn, msg) { save(); renderForm(); renderResult(); undoToast(msg, sn); } };
     var lyb = $("#bLyMap"); if (lyb) lyb.onclick = function () { lySetPref("a"); lyOpen(1); };

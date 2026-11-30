@@ -16,13 +16,11 @@ const K = require('./lib/k.js'), { chromium, ok, mk } = K;
   ok(!!row && /1\.80|221\.212|Hand/i.test(row.t) || !!row, 'offene Handaushub-Position steht in der Tabelle');
   ok(row && /^\d+(\.\d+)?$/.test(row.ph) && row.vorBtn, 'Preisvorschlag vorhanden (Platzhalter ' + (row && row.ph) + ' CHF), Knopf «Vorschlag»');
   const net0 = await pg.evaluate(() => KVE.calc(window.__LVD.S(), LV).sum.netto);
-  // Vorschlag übernehmen: füllt das Feld, rechnet aber noch nicht
-  await pg.click('#lyP_offen [data-ofvor]'); await pg.waitForTimeout(300);
-  const val = await pg.inputValue('#lyP_offen input[data-f=ep]'); ok(/^\d+(\.\d+)?$/.test(val) && Math.abs(+val - +row.ph) < 0.01, 'Vorschlag füllt das Preisfeld (' + val + ')');
-  const net1 = await pg.evaluate(() => KVE.calc(window.__LVD.S(), LV).sum.netto); ok(net0 === net1, 'Summe ändert sich erst nach «Speichern» (' + net0 + ' = ' + net1 + ')');
-  const amt = await pg.textContent('#lyP_offen [data-ofs="0"]'); ok(/\d/.test(amt), 'Betrag der Zeile live (' + amt.trim() + ')');
-  await pg.click('#lyP_offen [data-ofdsave]'); await pg.waitForTimeout(1200);
-  const net2 = await pg.evaluate(() => KVE.calc(window.__LVD.S(), LV).sum.netto); ok(net2 > net1, 'nach «Speichern» ist die Position in der Summe (' + net1 + ' → ' + net2 + ')');
+  // Vorschlag übernehmen: wird sofort gerechnet (30.11.2026, vorher erst nach «Speichern»)
+  const ep0 = row.ph; await pg.click('#lyP_offen [data-ofvor]'); await pg.waitForTimeout(1200);
+  const net2 = await pg.evaluate(() => KVE.calc(window.__LVD.S(), LV).sum.netto); ok(net2 > net0, 'Klick auf «Vorschlag»: Position sofort in der Summe (' + net0 + ' → ' + net2 + ')');
+  const tmsg = await pg.evaluate(() => [...document.querySelectorAll('.toast, .kmtoast, [role=status]')].map(e => e.textContent).join(' | '));
+  ok(/übernommen/.test(tmsg) && /gerechnet/.test(tmsg), 'Meldung «Vorschlag … übernommen – Position ist gerechnet» (' + tmsg.slice(0, 120) + ')');
   const saved = await pg.evaluate(() => { const R = window.__LVD.S().recs; for (const t in R) for (const r of R[t]) if (r.oep) { const k = Object.keys(r.oep)[0]; return r.oep[k]; } return null; });
   ok(saved && saved.ep && /Schätzung/.test(saved.why + ' ' + saved.text), 'gespeichert als eigener Preis mit Begründung «Schätzung …» (' + (saved && saved.why || '').slice(0, 60) + '…)');
   // Übernommener Preis: nicht mehr offen, kein Hinweis «mit eigenem Preis»
@@ -41,5 +39,15 @@ const K = require('./lib/k.js'), { chromium, ok, mk } = K;
   await pg.click('#lyP_warn [data-act=offen]'); await pg.waitForTimeout(500);
   ok(await pg.locator('#ofDlg[open]').count() === 1, 'Knopf öffnet den Preisdialog mit der passenden Zeile');
   ok((await pg.getAttribute('#ofDlg input[data-f=ep]', 'placeholder')) !== null, 'Dialog zeigt den Vorschlag als Platzhalter');
+  // Preis eintippen und Feld verlassen: sofort gerechnet; «Alle Vorschläge übernehmen» (bei mehreren Vorschlägen)
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); if (await pg.locator('#ofDlg[open]').count()) await pg.evaluate(() => document.querySelector('#ofDlg').close());
+  await pg.evaluate(() => { const S = window.__LVD.S(), sn = window.__LVD.snap(); S.recs.graben[0].T = '1.8'; S.recs.graben[0].hand = 'eng'; const r2 = JSON.parse(JSON.stringify(S.recs.graben[0])); delete r2.uid; r2.T = '2.4'; r2.name = 'G2'; S.recs.graben.push(r2); window.__LVD.commit(sn, 'x'); });
+  await pg.click('#lyT_offen'); await pg.waitForTimeout(600);
+  const nb = await pg.evaluate(() => KVE.calc(window.__LVD.S(), LV).nOffen);
+  const inp = pg.locator('#lyP_offen input[data-f=ep]').first(); await inp.fill('95'); await inp.press('Tab'); await pg.waitForTimeout(1200);
+  const na = await pg.evaluate(() => KVE.calc(window.__LVD.S(), LV).nOffen); ok(na < nb, 'Preis eintippen + Feld verlassen: sofort gerechnet (offen ' + nb + ' → ' + na + ')');
+  const va = await pg.locator('#lyP_offen [data-ofvall]').count();
+  if (va) { await pg.click('#lyP_offen [data-ofvall]'); await pg.waitForTimeout(1200); const nc = await pg.evaluate(() => { const o = KVE.calc(window.__LVD.S(), LV); return o.nOffen; }); ok(nc < na, '«Alle Vorschläge übernehmen»: offen ' + na + ' → ' + nc); }
+  else console.log('  info  nur ein Vorschlag übrig – Knopf «Alle» erscheint ab zwei');
   ok(pg.errs.length === 0, 'keine JS-Fehler ' + pg.errs.join('|')); await b.close();
 })();

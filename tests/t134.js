@@ -2,7 +2,7 @@
    - Startkarte im sichtbaren Kartenbereich: Suche «Adresse, Gemeinde oder Koordinate», 3 Vorlagen, Beispielprojekt, Projekt laden
    - Suche (Koordinate LV95 und geo.admin-Treffer) → Zoomstufe ≥ 17; Vorlage aktiviert nur das Werkzeug (keine Mengen)
    - verschwindet beim ersten Objekt/Werkzeug, Esc und × blenden aus
-   - Start in der Gemeinde aus den Projektangaben, sonst am zuletzt benutzten Ausschnitt (lvd-km-view)
+   - Start in der Gemeinde aus den Projektangaben, sonst immer in Chur mit Luftbild (30.11.2026, statt zuletzt benutzter Ausschnitt)
    - Parzellen-Hinweis: × und 6 s, pro Sitzung einmal; Handy 390 px ohne Überlauf; axe ohne Verstösse */
 process.env.LVD_LAYOUT_A = '1';
 const K = require('./lib/k.js'), { chromium, ok, INDEX, fs } = K;
@@ -45,12 +45,12 @@ const st = pg => pg.evaluate(() => { const c = document.querySelector('.kmstart'
   v = await pg.evaluate(() => ({ card: !!document.querySelector('.kmstart'), on: document.querySelector('#kmToolsBody [data-k=mline]').getAttribute('aria-pressed'), M: window.__KM.M().lines.length, toast: (document.querySelector('.kmtoast') || {}).textContent || '' }));
   ok(!v.card && v.on === 'true' && v.M === 0 && /Doppelklick/.test(v.toast), 'Vorlage «Grabenstrecke»: Werkzeug Linie aktiv, keine Objekte, Hinweis');
   ok(n0 === await pg.evaluate(() => JSON.stringify(window.__LVD.S().recs)), 'Vorlage erzeugt keine Mengen (Datensätze unverändert)');
-  // letzter Ausschnitt gemerkt (UI-Einstellung) → nächste Sitzung startet dort (frische Seite statt Neuladen: localStorage geht beim Neuladen unter Last verloren)
-  await pg.waitForTimeout(800); const LV = await pg.evaluate(() => localStorage.getItem('lvd-km-view')), inS = await pg.evaluate(() => JSON.stringify(window.__LVD.S()).indexOf('lvd-km-view'));
+  // nächste Sitzung: leeres Projekt startet immer in Chur mit Luftbild, auch wenn zuletzt anderswo gearbeitet wurde (Zürich)
+  await pg.evaluate(() => window.__KM.map().setView([47.3769, 8.5417], 17, { animate: false })); await pg.waitForTimeout(500);
   errs.push(...pg.errs); await pg.context().close();
-  pg = await pageA(b, null, new Function('localStorage.setItem("lvd-layout","a"); localStorage.setItem("lvd-km-view", ' + JSON.stringify(LV) + ');'));
-  v = await pg.evaluate(() => { const m = window.__KM.map(), c = m.getCenter(); return { z: m.getZoom(), d: c.distanceTo([46.8508, 9.5320]), card: !!document.querySelector('.kmstart') }; });
-  ok(!!LV && inS < 0 && v.z >= 17 && v.d < 5 && v.card, 'leeres Projekt startet am letzten Ausschnitt (Zoom ' + v.z + ', ' + Math.round(v.d) + ' m), nur UI-Einstellung');
+  pg = await pageA(b);
+  v = await pg.evaluate(() => { const m = window.__KM.map(), c = m.getCenter(); return { z: m.getZoom(), d: c.distanceTo([46.8508, 9.5320]), card: !!document.querySelector('.kmstart'), luft: document.querySelector('[data-lyb=luft]').getAttribute('aria-pressed'), kv: localStorage.getItem('lvd-km-view') }; });
+  ok(v.z === 15 && v.d < 5 && v.card && v.luft === 'true' && !v.kv, 'leeres Projekt startet in Chur (Zoom ' + v.z + ', ' + Math.round(v.d) + ' m) mit Luftbild, kein gemerkter Ausschnitt');
   // Esc blendet aus
   await pg.focus('#kmStQ'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
   ok(!(await pg.locator('.kmstart').count()) && (await pg.locator('dialog.kmdlg[open]').count()) === 1, 'Esc blendet die Startkarte aus (Karte bleibt offen)');
@@ -62,7 +62,8 @@ const st = pg => pg.evaluate(() => { const c = document.querySelector('.kmstart'
   pg = await pageA(b);
   await pg.evaluate(() => { const M = window.__KM.M(); M.pts.push({ id: 'pT', pt: [2759000, 1191000], typ: '', mode: 'neu' }); window.__KM.refresh(); });
   ok(!(await pg.locator('.kmstart').count()), 'erstes Objekt → Startkarte verschwindet');
-  // Parzellen-Hinweis: beim Laden (Zoom 8, Parzellen) schon erschienen → nach Schliessen nicht nochmals
+  // Parzellen-Hinweis: Parzellenplan bei kleiner Zoomstufe gewählt → Hinweis; nach Schliessen nicht nochmals
+  await pg.evaluate(() => { window.__KM.map().setZoom(10); document.querySelector('[data-lyb=kataster]').click(); }); await pg.waitForTimeout(800);
   const shown0 = await pg.evaluate(() => { const h = document.querySelector('.kmparzhint'); if (h) h.querySelector('button').click(); return !!h || sessionStorage.getItem('lvd-parzhint') === '1'; });
   await pg.evaluate(() => { const m = window.__KM.map(); document.querySelector('[data-lyb=farbe]').click(); m.setZoom(9); document.querySelector('[data-lyb=kataster]').click(); }); await pg.waitForTimeout(800);
   ok(shown0 && !(await pg.locator('.kmparzhint').count()), 'Parzellen-Hinweis erscheint pro Sitzung nur einmal');

@@ -12,7 +12,7 @@ Produktname: **NIUcost – Kostenrechner Tiefbau** (Logo als SVG in `src/shell.h
 - Skill «apple-design» (Emil Kowalski, emilkowalski/skills) liegt unter `.claude/skills/apple-design/` und wird von Claude Code in diesem Projekt automatisch angeboten (Bewegung, Material, Typografie im Apple-Stil; Audit in `docs/APPLE_AUDIT.md`).
 - 3D-Ansicht (`src/v3d.js`, nur Computer): schweizweit mit swisstopo (Gelände, Luftbild, Gebäude, Bäume) und GWR (EGID/Adresse per Klick), Schattenwurf nach Datum/Uhrzeit; Befunde und Chur-Abklärung in `docs/3D_SCHWEIZ.md`, Test `t145`.
 - Leitungsbestand schweizweit: Ebene «Leitungskataster (Kantone, geodienste.ch)» im Ebenen-Katalog der Karte (nur Anzeige), Abklärung Swisscom-Geoportal/LKCH in `docs/LEITUNGSKATASTER.md`, Test `t146`.
-- Betroffene Parzellen (Bericht, `src/parz.js`, seit 30.11.2026): Abfrage swisstopo CadastralWebMap (identify, LV95), exakte Länge je Parzelle, Puffer 1 m («Rand»), Zustimmungsspalten, Kartenbild als SVG, Handerfassung; Daten in `S.parz` (JSON, Excel-Blatt, Assistent, Skill-Ausgabe); Details `docs/PARZELLEN.md`, Test `t153`.
+- Betroffene Parzellen (Bericht, `src/parz.js`, seit 30.11.2026): Abfrage swisstopo CadastralWebMap (identify, LV95), exakte Länge je Parzelle, Puffer 1 m («Rand»), Zustimmungsspalten, Kartenbild als SVG, Handerfassung; Daten in `S.parz` (JSON, Excel-Blatt, Assistent, Skill-Ausgabe); Details `docs/PARZELLEN.md`, Test `t163`.
 - Skill für Claude-KI: `skill/lv-devis-tiefbau/` (Python-Portierung des Rechenkerns, `scripts/kve.py`). Neu erzeugen: `node tools/build_skill.mjs`.
 
 ## Redesign «Engineering-Arbeitsplatz» (Masterprompt 06.11.2026)
@@ -39,7 +39,8 @@ Reine Oberflächenänderungen: Build + betroffene Tests, z. B. `node tests/run.j
 
 ## Veröffentlichung
 Artefakt-URL (immer dieselbe aktualisieren): https://claude.ai/artifact/F2BDoDDnQFxmsbmzGnwKxx
-GitHub Pages: automatisch aus `claude/dreamy-cray-x10m0g` bei jedem Push → https://acortese-wq.github.io/LV_DEVIS_TOOL/ (Status über api.github.com …/deployments?environment=github-pages; Live-Seite aus der Arbeitsumgebung nicht erreichbar).
+GitHub Pages: automatisch aus `claude/dreamy-cray-x10m0g` bei jedem Push → https://acortese-wq.github.io/LV_DEVIS_TOOL/ (Status über `gh api repos/acortese-wq/LV_DEVIS_TOOL/deployments?environment=github-pages`). Repo kurz privat (Pages dabei abgeschaltet), am 30.11.2026 auf Wunsch des Benutzers wieder öffentlich, Pages neu eingeschaltet. Repo-Einstellungen (Sichtbarkeit, Pages) kann nur der Benutzer ändern.
+Geschützte Kopie (seit 26.11.2026): https://tiefbauleitung.com/app/niucost/ (Swizzonic, Verzeichnisschutz per cPanel, eigene Benutzer). Datei von Hand hochgeladen: `python3 build.py --release "tiefbauleitung.com geschuetzter Bereich" --days 90` → in `public_html/app/niucost/index.html`; nie ins öffentliche tiefbauleitung-Repo, keine Zugangsdaten im Chat oder Repo. Prüfung von aussen: ohne Anmeldung Status 401.
 
 ## Layout A «Planungsfokus» (abgeschlossen, im Hauptstand)
 Vom Benutzer am 05.11.2026 festgelegt (Masterprompt «Four Live Layouts», Referenzgrafik A–D):
