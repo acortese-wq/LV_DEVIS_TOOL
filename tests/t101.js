@@ -3,7 +3,7 @@ const K = require('./lib/k.js'), { chromium, ok, mk } = K;
 (async () => {
   const b = await chromium.launch(), pg = await mk(b, 1440, 900); const req = [];
   await pg.route('**/*', r => { const u = r.request().url(); if (/cadastralwebmap/.test(u)) { req.push(u); return r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64') }); } return /wmts|wms\.geo|api3|SearchServer|swisstopo/.test(u) ? r.fulfill({ status: 204 }) : r.fallback(); });
-  await pg.evaluate(() => { window.__LVD.loadDemo(); localStorage.setItem('lvd-layout', 'a'); localStorage.removeItem('lvd-km-base'); }); await pg.waitForTimeout(900);
+  await pg.evaluate(() => { window.__LVD.loadDemo(); localStorage.setItem('lvd-layout', 'a'); }); await pg.addInitScript(() => { window.__LVD_KM_BASE0 = 'kataster'; }); await pg.waitForTimeout(900);   /* Start mit Parzellenplan (Testhilfe) */
   await pg.reload(); for (let t = 0; t < 60 && !(await pg.locator('dialog.kmlya[open]').count()); t++) await pg.waitForTimeout(250); await pg.waitForTimeout(2200);
   // 1) Knopf neben dem Zoomfeld
   const g = await pg.evaluate(() => { const z = document.querySelector('.leaflet-control-zoom').getBoundingClientRect(), f = document.querySelector('.kmfitc'); if (!f) return null; const r = f.getBoundingClientRect(), a = f.querySelector('a'); return { zr: z.right, zt: z.top, fl: r.left, ft: r.top, w: r.width, label: a.getAttribute('aria-label'), svg: !!a.querySelector('svg') }; });

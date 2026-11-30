@@ -8474,14 +8474,15 @@ var FOTO = (function () {
   }
   function connTxt(o) { return Object.keys(o).sort(function (a, b) { return b - a; }).map(function (k) { return o[k] + "×K" + k; }).join(" + ") || "–"; }
 
+  var CHUR = [46.8508, 9.5320];   /* Startort der Karte: Chur GR (Bahnhof/Altstadt) */
   function open(opt) {
     var tt = opt.tt, cat = opt.cat, plan = opt.kind === "plan", M = JSON.parse(JSON.stringify(opt.model || { lines: [], pts: [], sond: [] })), cur = null, mode = "", sel = null, base = "farbe", map, layer, grp, calPts = [];
     var PROV = { swisstopo: [["farbe", "km_bFarbe"], ["grau", "km_bGrau"], ["luft", "km_aerial"], ["luftstr", "km_aerialStr"]], geoadmin: [["kataster", "km_bKat"], ["av", "km_bAV"], ["leer", "km_bLeer"], ["viewer", "km_bViewer"]] };
-    try { var sb = localStorage.getItem("lvd-km-base"); if (sb && ["farbe", "grau", "luft", "luftstr", "kataster", "leer", "av"].indexOf(sb) >= 0) base = sb; } catch (e) { }
+    /* Start immer mit dem Luftbild (Wunsch 30.11.2026, auch im Planungsfokus statt Parzellenplan); Wechsel während der Arbeit wie bisher. Testhilfe: window.__LVD_KM_BASE0 */
+    if (!plan) base = ["farbe", "grau", "luft", "luftstr", "kataster", "leer", "av"].indexOf(window.__LVD_KM_BASE0) >= 0 ? window.__LVD_KM_BASE0 : "luft";
     var provOf = function (b) { return PROV.geoadmin.some(function (o) { return o[0] === b; }) ? "geoadmin" : "swisstopo"; };
     M.sond = M.sond || []; M.notes = M.notes || []; M.areas = M.areas || []; M.wl = M.wl || []; M.geb = M.geb || [];
     var LY = plan ? null : (opt.layoutA || null), lyEdited = false, lyTarget = null, lyD = { t: "kost", c: window.__LVD_DOCK_DEFAULT !== "open" };   /* Layout A «Planungsfokus» (Startbildschirm); UX-Runde 2 P2: unterer Bereich startet eingeklappt (Karte hat Vorrang), Kennzahl oder Reiter öffnet ihn, eigene Wahl gemerkt (lvd-ly-dock) */
-    if (LY) { var sbSet = false; try { sbSet = !!localStorage.getItem("lvd-km-base"); } catch (e) { } if (!sbSet) base = "kataster"; }   /* Planungsfokus startet mit dem Parzellenplan (V119); eigene Wahl geht vor */
     if (LY) try { var ld0 = JSON.parse(localStorage.getItem("lvd-ly-dock") || "null"); if (ld0 && typeof ld0 === "object") { if (["prof", "aus", "kost", "pos", "offen", "warn"].indexOf(ld0.t) >= 0) lyD.t = ld0.t; lyD.c = !!ld0.c; } } catch (e) { }
     /* Schmale Bildschirme (861–1100 px): unterer Bereich startet eingeklappt, damit die Karte Platz hat; eigene Wahl dort gemerkt (lvd-ly-dockn), breite Bildschirme unverändert */
     var lyNq = window.matchMedia ? window.matchMedia("(min-width:861px) and (max-width:1100px)") : { matches: false }, lyWideC = lyD.c;
@@ -9649,8 +9650,8 @@ var FOTO = (function () {
         else toast(dlg, tt("km_ortHas").replace("{l}", x.label), tt("km_ortShow"), go);
       })["catch"](function () { toast(dlg, "⚠ " + tt("km_searchErr")); });
     }
-    function startView() {   /* leeres Projekt: Ort aus den Projektangaben, sonst zuletzt benutzter Ausschnitt (UI-Einstellung lvd-km-view, nicht im Projekt) */
-      try { var lv = JSON.parse(localStorage.getItem("lvd-km-view") || "null"); if (lv && isFinite(lv.lat) && isFinite(lv.lng) && lv.z >= 9) map.setView([lv.lat, lv.lng], lv.z, { animate: false }); } catch (e) { }
+    function startView() {   /* leeres Projekt: immer Chur (Graubünden, Wunsch 30.11.2026); ist in den Projektangaben eine Gemeinde eingetragen, geht diese vor */
+      map.setView(CHUR, 15, { animate: false });
       var ort = String(opt.ort || "").trim(); if (ort) geoHits(ort, 1).then(function (h) { if (h[0] && !stMoved && mEmpty()) map.setView([h[0].lat, h[0].lon], 16, { animate: false }); })["catch"](function () { });
     }
     function stPos() {   /* im sichtbaren Kartenbereich zentrieren (Karte liegt in Layout A unter Kopf- und Multifunktionsleiste) */
@@ -11888,8 +11889,7 @@ var FOTO = (function () {
     }
     hzSeed(); wsLate(); dlg.showModal(); map.invalidateSize(); if (opt.view && opt.view.c) map.setView(opt.view.c, opt.view.z, { animate: false }); else if (!plan && mEmpty()) startView(); else fitAll(); ovDraw(); refresh(); if (opt.edited) lyEdited = true;
     chgMark();
-    if (!plan) { stShow(); var vT = null, vSave = function () { clearTimeout(vT); try { if (!dlg.open) return; var c0 = map.getCenter(); if (map.getZoom() >= 9) localStorage.setItem("lvd-km-view", JSON.stringify({ lat: +c0.lat.toFixed(6), lng: +c0.lng.toFixed(6), z: map.getZoom() })); } catch (e) { } };   /* letzter Kartenausschnitt (UI-Einstellung, nicht im Projekt) */
-      map.on("dragstart", function () { stMoved = true; }); map.on("moveend", function () { clearTimeout(vT); vT = setTimeout(vSave, 250); }); window.addEventListener("pagehide", vSave); dlg.addEventListener("close", function () { window.removeEventListener("pagehide", vSave); }); }
+    if (!plan) { stShow(); map.on("dragstart", function () { stMoved = true; }); }
     if (!plan && opt.autoPlan && !ovl && opt.planImg && opt.planImg.img) { $("#kmOvPlan").click(); } if (!stEl) (plan ? $("[data-k=mcal]") : $("#kmQ")).focus();
   }
 

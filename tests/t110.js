@@ -3,7 +3,7 @@ const { chromium, ok, mk, getS } = require('./lib/k.js');
 (async () => {
   const b = await chromium.launch(); const pg = await mk(b, 1600, 1000);
   await pg.fill('#f_graben_L', '1'); await pg.waitForTimeout(500); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(800);
-  for (let i = 0; i < 9; i++) { await pg.click('.leaflet-control-zoom-in'); await pg.waitForTimeout(100); } await pg.waitForTimeout(400);
+  await pg.evaluate(() => window.__KM.map().setZoom(17, { animate: false })); await pg.waitForTimeout(400);
   const bx = await pg.locator('#kmMap').boundingBox(); const clk = async (dx, dy) => { await pg.mouse.click(bx.x + dx, bx.y + dy); await pg.waitForTimeout(300); };
   await pg.click('.kmmidtog'); await pg.waitForTimeout(200);
   await pg.locator('#kmMk button', { hasText: '2×K100' }).first().click(); await pg.locator('#kmMk button', { hasText: 'Pflästerung' }).click(); await pg.locator('#kmMk button', { hasText: 'KES175' }).click();
@@ -15,8 +15,8 @@ const { chromium, ok, mk, getS } = require('./lib/k.js');
   // Rückgängig
   await pg.evaluate(() => { const bt = document.querySelector('dialog .kmtoast button'); if (bt) bt.click(); }); await pg.waitForTimeout(400); t = await T(); ok(t[0] !== '0.75', 'Rückgängig nimmt die Anhebung zurück (' + t.join() + ')');
   // Mindestwert aus dem Feld: 0.8 m -> DN 100: 0.8+0.05+0.1 = 0.95
-  await pg.evaluate(() => { localStorage.setItem('lvd-km-pfc', JSON.stringify({ min: '0.8', max: '', ex: true })); }); await pg.addInitScript(() => localStorage.removeItem('lvd-km-view')); await pg.reload();   /* UX-Runde P1: leeres Projekt startet sonst am letzten Ausschnitt (wird beim Verlassen gespeichert) */ await pg.fill('#f_graben_L', '1'); await pg.waitForTimeout(400); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(800);
-  for (let i = 0; i < 9; i++) { await pg.click('.leaflet-control-zoom-in'); await pg.waitForTimeout(100); } await pg.waitForTimeout(300);
+  await pg.evaluate(() => { localStorage.setItem('lvd-km-pfc', JSON.stringify({ min: '0.8', max: '', ex: true })); }); await pg.reload(); await pg.fill('#f_graben_L', '1'); await pg.waitForTimeout(400); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(800);
+  await pg.evaluate(() => window.__KM.map().setZoom(17, { animate: false })); await pg.waitForTimeout(300);
   await pg.click('.kmmidtog'); await pg.waitForTimeout(200); await pg.locator('#kmMk button', { hasText: '2×K100' }).first().click(); await pg.locator('#kmMk button', { hasText: 'Pflästerung' }).click(); await pg.locator('#kmMk button', { hasText: 'KES175' }).click(); await pg.click('.kmmid [data-w=x]'); await pg.waitForTimeout(150);
   const bx2 = await pg.locator('#kmMap').boundingBox(); const clk2 = async (dx, dy) => { await pg.mouse.click(bx2.x + dx, bx2.y + dy); await pg.waitForTimeout(300); };
   await pg.click('[data-k=mline]'); await clk2(150, 250); await pg.locator('#kmAsk button', { hasText: 'Ohne Schacht' }).click(); await clk2(450, 250); await pg.click('[data-k=end]'); await pg.locator('#kmAsk button', { hasText: 'Ohne Schacht' }).click(); await pg.waitForTimeout(500);

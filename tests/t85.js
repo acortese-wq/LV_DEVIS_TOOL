@@ -1,5 +1,5 @@
 /* t85: Kartenquelle «Luftbild + Strassen» (5. Auswahlfeld) – swisstopo SWISSIMAGE mit amtlichem Strassenverzeichnis (Strassen + Namen);
-   Kacheln beider Ebenen werden angefragt, Wahl gemerkt und im Projekt gespeichert, Bericht-/Druckbild mit beiden Ebenen, map.geo.admin-Link,
+   Kacheln beider Ebenen werden angefragt, Wahl im Projekt gespeichert (Bericht), neu geöffnet wieder Luftbild (Start immer Luftbild, 30.11.2026), Bericht-/Druckbild mit beiden Ebenen, map.geo.admin-Link,
    Auswahl im klassischen Menü, kein Überlauf (1024/390/320 px), 4 Sprachen */
 const K = require('./lib/k.js'), { chromium, ok, mk, AXE } = K;
 const open = async pg => { for (let t = 0; t < 60 && !(await pg.locator('dialog.kmlya[open]').count()); t++) await pg.waitForTimeout(250); await pg.waitForTimeout(1500); };
@@ -18,7 +18,8 @@ const open = async pg => { for (let t = 0; t < 60 && !(await pg.locator('dialog.
   ok(kb === 'luftstr', 'im Projekt gespeichert (karte.base = ' + kb + ')');
   // Bericht-/Druckhintergrund: WMS mit beiden Ebenen
   req.length = 0; await pg.reload(); await open(pg);
-  ok(await pg.getAttribute('.lybase [data-lyb=luftstr]', 'aria-pressed') === 'true', 'nach Neuladen weiter «Luftbild + Strassen»');
+  ok(await pg.getAttribute('.lybase [data-lyb=luft]', 'aria-pressed') === 'true', 'nach Neuladen wieder «Luftbild» (Start immer mit Luftbild)');
+  await pg.click('.lybase .lybtn'); await pg.click('.lybase [data-lyb=luftstr]'); await pg.waitForTimeout(800);
   await pg.evaluate(() => { window.__geo = null; window.open = (x) => { window.__geo = x; return null; }; });
   await pg.click('.lyviewm > summary'); await pg.waitForTimeout(150); await pg.click('.lyviewb [data-k=geo]'); await pg.waitForTimeout(200);
   const gu = await pg.evaluate(() => window.__geo || '');
