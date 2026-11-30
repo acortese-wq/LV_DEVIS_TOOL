@@ -727,6 +727,7 @@
       '<label class="kmbl" for="kmCol">' + esc(tt("km_col")) + '</label><select id="kmCol">' + COL.map(function (c) { return '<option value="' + c[0] + '">' + esc(tt(c[1])) + "</option>"; }).join("") + "</select>" + "</div>" +
       '<div class="kmgrp" role="group" aria-label="' + esc(tt("km_g_edit")) + '"><span class="kmgl" aria-hidden="true">' + esc(tt("km_g_edit")) + "</span>" +
       '<button type="button" class="btn small" data-k="medit" aria-pressed="false">' + esc(tt("km_edit")) + "</button>" +
+      '<button type="button" class="btn small" data-k="mpaint" aria-pressed="false" title="' + esc(tt("km_paintT")) + '">' + esc(tt("km_paint")) + "</button>" +
       '<div class="kmeop" id="kmEop" role="group" aria-label="' + esc(tt("eo_t")) + '" hidden>' + ["pt", "line", "ins", "del", "seg", "split", "join"].map(function (k) { return '<button type="button" class="btn ghost small kmtgl" data-eop="' + k + '" aria-pressed="false" title="' + esc(tt("eo_" + k + "_t")) + '">' + esc(tt("eo_" + k)) + "</button>"; }).join("") + "</div>" +
       '<button type="button" class="btn small" data-k="mruler" aria-pressed="false">' + esc(tt("km_ruler")) + "</button>" +
       '<button type="button" class="btn ghost small" data-k="undo">' + esc(tt("km_undo")) + "</button>" +
@@ -749,6 +750,7 @@
       '<div class="kmmain"><div class="kmleft">' +
       '<div id="kmMap" class="kmmap" tabindex="0" role="application" aria-label="' + esc(tt("km_mapLbl")) + '"></div><div class="kmask" id="kmAsk" hidden role="group"></div><div class="kmask kmctx" id="kmCtx" hidden role="group"></div><div class="kmprops" id="kmProps" hidden role="dialog"></div><div class="kmprops kmsv" id="kmSv" hidden role="dialog"></div>' +
       (plan ? "" : '<iframe id="kmView" class="kmframe" hidden title="map.geo.admin.ch" referrerpolicy="no-referrer"></iframe>') +
+      '<div class="kmmsb kmpaint" id="kmPaint" role="group" aria-label="' + esc(tt("km_paint")) + '" hidden></div>' +
       '<div class="kmmsb" id="kmMsb" role="group" aria-label="' + esc(tt("ms_t")) + '" hidden><span id="kmMsN" role="status"></span>' +
         '<label>' + esc(tt("ms_x")) + ' <input id="kmMsX" type="text" inputmode="decimal" value="2" size="4"></label><label>' + esc(tt("ms_y")) + ' <input id="kmMsY" type="text" inputmode="decimal" value="0" size="4"></label>' +
         '<button type="button" class="btn small" data-ms="join" title="' + esc(tt("ms_join_t")) + '">' + esc(tt("ms_join")) + '</button><button type="button" class="btn small" data-ms="copy" title="' + esc(tt("ms_copy_t")) + '">' + esc(tt("ms_copy")) + '</button><button type="button" class="btn small" data-ms="par" title="' + esc(tt("ms_par_t")) + '">' + esc(tt("ms_par")) + '</button>' +
@@ -783,7 +785,7 @@
       tools.setAttribute("aria-label", tt("ws_tools")); mid.setAttribute("aria-label", tt("ws_layers")); side.setAttribute("aria-label", tt("ws_props"));
       var pick = function (sel) { return dlg.querySelector(sel); };
       var grp = function (title, sels) { var g = E("div", "kmtg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", title); g.appendChild(E("span", "kmgl", esc(title))); sels.forEach(function (q) { var n = pick(/^[#.\[]|^label/.test(q) ? q : '[data-k="' + q + '"]'); if (n) g.appendChild(n); }); return g; };
-      tools.appendChild(grp(tt("ws_sel"), ["medit", "#kmEop"]));
+      tools.appendChild(grp(tt("ws_sel"), ["medit", "mpaint", "#kmEop"]));
       tools.appendChild(grp(tt("ws_draw"), ["mcal", "mline", "mpt", "mabz", "mwl", "#kmWlT", "mgeb", "route", "dxfin", "#kmDxfF", "msond", "marea", "avfl"]));
       tools.appendChild(grp(tt("ws_note"), ["mtext", "marrow", "msline", "mrect", "label[for=kmCol]", "#kmCol"]));
       tools.appendChild(grp(tt("ws_measure"), ["mruler", "undo", "redo", "end", "clear", "label[for=kmStep]", "#kmStep"]));
@@ -1604,7 +1606,7 @@
     if (opt.focusId) setTimeout(function () { try { if (findObj(opt.focusId)) exSelect(opt.focusId); } catch (e) { } }, 700);   /* aus dem Datensatz geöffnet: Objekt direkt gewählt */
     window.__LYREF = function () { if (dlg.open) refresh(); };   /* Planungsfokus nach Änderungen ausserhalb der Karte (z. B. Preise erfasst) neu zeichnen */
     window.__KM = { lblStat: function () { declutter(); return lblStat; }, shaftInfo: function (id) { var p = byId(M.pts, id), g = p && shaftGeom(p); return g ? { poly: g.poly, extra: g.extra.length, sp: g.sp, px: g.px, ew: p.pt[0], ns: p.pt[1] } : null; }, bandCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.dashArray === "6 5" && !x.options.pit; }).length; }, pits: function () { return lastPits; }, pitCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.pit; }).length; }, unfold: function () { folded = {}; rows(); [].slice.call(document.querySelectorAll("#kmObj .kmmore2")).forEach(function (d) { d.open = true; }); }, ov: function () { return ovl; }, M: function () { return M; }, refresh: function () { refresh(); }, select: function (id) { select(id); }, map: function () { return map; }, ll: function (p) { return AD.ll(p); }, fit: function () { fitAll(); } };   /* nur für Tests */
-    var MODES = { ruler: "mruler", geo: "mgeo", line: "mline", pt: "mpt", abz: "mabz", sond: "msond", cal: "mcal", edit: "medit", area: "marea", wl: "mwl", geb: "mgeb", text: "mtext", arrow: "marrow", sline: "msline", rect: "mrect" };
+    var MODES = { ruler: "mruler", geo: "mgeo", line: "mline", pt: "mpt", abz: "mabz", sond: "msond", cal: "mcal", edit: "medit", paint: "mpaint", area: "marea", wl: "mwl", geb: "mgeb", text: "mtext", arrow: "marrow", sline: "msline", rect: "mrect" };
     /* Schachtzeichen: Form nach Bauart (KES/ES Rechteck, ES mit Kreuz, KS Kreis, KS80U gestrichelt, PLS Doppelrand, Sonstige Raute), massstäblich in Leitungsrichtung (Mindestgrösse 14 px);
        Grabenband: gestrichelt grau links/rechts der Leitung, Breite wie im Kostenvoranschlag (KVE.grabenBreite), ab Zoomstufe 17 */
     var BAND_ON = true, PIT_ON = true, BEND_ON = true; try { BAND_ON = localStorage.getItem("lvd-km-band") !== "0"; PIT_ON = localStorage.getItem("lvd-km-pit") !== "0"; BEND_ON = localStorage.getItem("lvd-km-bend") !== "0"; } catch (e) { }
@@ -1750,8 +1752,8 @@
       if (plan) $("[data-k=mcal]").textContent = mode === "cal" ? tt("pl_calOn") : tt("pl_cal");
       $("[data-k=end]").disabled = !(cur || curN || curA || (mode === "ruler" && rul.length)); $("[data-k=redo]").disabled = !redoSt.length; $("[data-k=undo]").disabled = !(undoSt.length || tmp.length); $("[data-k=clear]").disabled = !(rul.length || M.lines.length || M.pts.length || M.sond.length || M.notes.length || M.areas.length || M.wl.length || M.geb.length); $("[data-k=center]").disabled = !mode || mode === "edit";
       gstepRender();
-      $("#kmHelp").textContent = mode === "ruler" ? tt("km_helpRuler") : mode === "geo" ? tt(!gcp.length ? "ov_g1" : !gcp[gcp.length - 1].t ? (gcp.length === 1 ? "ov_g2" : "ov_g4") : gcp.length === 1 ? "ov_g3" : "ov_g5") : mode === "cal" ? tt("pl_helpCal") : mode === "edit" ? tt("km_helpEdit") : mode === "text" ? tt("km_helpText") : mode === "arrow" || mode === "rect" ? tt("km_helpTwo") : mode ? tt("km_helpOn") : plan && !cal.scale ? tt("pl_calNeed") : base === "av" && !avCfg().u ? tt("km_avHelp") : tt("km_helpOff");
-      map.getContainer().style.cursor = mode && mode !== "edit" ? "crosshair" : "";
+      $("#kmHelp").textContent = mode === "paint" ? tt(paintSrc ? "km_helpPaint2" : "km_helpPaint1") : mode === "ruler" ? tt("km_helpRuler") : mode === "geo" ? tt(!gcp.length ? "ov_g1" : !gcp[gcp.length - 1].t ? (gcp.length === 1 ? "ov_g2" : "ov_g4") : gcp.length === 1 ? "ov_g3" : "ov_g5") : mode === "cal" ? tt("pl_helpCal") : mode === "edit" ? tt("km_helpEdit") : mode === "text" ? tt("km_helpText") : mode === "arrow" || mode === "rect" ? tt("km_helpTwo") : mode ? tt("km_helpOn") : plan && !cal.scale ? tt("pl_calNeed") : base === "av" && !avCfg().u ? tt("km_avHelp") : tt("km_helpOff");
+      map.getContainer().style.cursor = mode === "paint" ? PAINT_CUR : mode && mode !== "edit" ? "crosshair" : "";
       var vw = base === "viewer"; dlg.querySelectorAll(".kmbar [data-k^=m],[data-k=center],[data-k=end],[data-k=fit]").forEach(function (b) { if (vw) b.disabled = true; else if (b.dataset.k !== "end" && b.dataset.k !== "center") b.disabled = false; });
       if (vw) $("#kmHelp").textContent = tt("km_viewerHelp");
     }
@@ -3044,7 +3046,47 @@
         row(tt("km_sum_obj"), esc(tt("km_sum_objv").replace("{s}", M.pts.filter(function (x) { return x.mode !== "abz"; }).length).replace("{w}", M.wl.length).replace("{g}", M.geb.length))) +
         row(tt("km_sum_warn"), (nm + nw ? "<b>" + (nm + nw) + "</b> " : "0 ") + '<button type="button" class="btn ghost small" data-sumgo>' + esc(tt("km_sum_go")) + "</button>") + "</dl>";
     }
-    function refresh() { draw(); rows(); costSoon(); if (LY) exRender(); chgUpd(); }
+    /* ---------- Pinsel (30.11.2026): Eigenschaften von einem Objekt auf gleichartige Objekte übertragen; bleibt aktiv bis Esc / «Fertig» ----------
+       Linien: Rohre (rt), Graben (Verlegeart, Tiefe, Breite, geböscht, Bauart, Schutz), Oberfläche (inkl. Abbruch) – wählbar; nie Geometrie, Name, Bögen/Kreuzungen, Verknüpfungen.
+       Schacht: Typ, Masse, Mehrfachrohre, Oberfläche, Art (neu/Anschluss/Deckel) mit Deckel-Angaben; Abzweiger: Typ; Werkloch: Art, Oberfläche; Einführung: Mauer, Abdichtung, Gebäudetyp; Sondage: Masse. */
+    var paintSrc = null, PAINTC = { r: 1, g: 1, f: 1 }, PAINT_CUR = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M14 3l7 7-8 8-7-7z' fill='%23ffffff' stroke='%230a4f55' stroke-width='1.6'/><path d='M6 11l7 7-3 3c-2 2-6 2-8 1 2-1 1-4 1-5z' fill='%230b6b72' stroke='%230a4f55' stroke-width='1.2'/></svg>\") 2 22, copy";
+    try { var pc0 = JSON.parse(localStorage.getItem("lvd-km-paint") || "null"); if (pc0 && typeof pc0 === "object") ["r", "g", "f"].forEach(function (k) { if (k in pc0) PAINTC[k] = pc0[k] ? 1 : 0; }); } catch (e) { }
+    var PAINT_L = { r: ["rt"], g: ["art", "T", "B", "gesp", "bau", "schutz"], f: ["fl", "ab"] }, PAINT_F = { pt: ["typ", "dl", "dw", "mu", "fl", "mode", "dr", "df"], abz: ["abzTyp"], wl: ["wt", "fl"], geb: ["cm", "abd", "gt"], sond: ["l", "b", "t"] };
+    function paintKind(f) { if (!f) return ""; if (f.arr === M.lines) return f.o.pts.length > 1 ? "line" : ""; if (f.arr === M.pts) return f.o.mode === "abz" ? "abz" : "pt"; if (f.arr === M.wl) return "wl"; if (f.arr === M.geb) return "geb"; if (f.arr === M.sond) return "sond"; return ""; }
+    function paintName(f) {
+      var k = paintKind(f), o = f.o, nm = String(o.nm || o.name || "").trim(); if (nm) return nm;
+      if (k === "abz") return tt("km_abzN").replace("{n}", M.pts.filter(function (x) { return x.mode === "abz"; }).indexOf(o) + 1);
+      return tt({ line: "km_lineN", pt: "km_schN", wl: "km_wlN", geb: "km_gebN", sond: "km_sondN" }[k] || "km_lineN").replace("{n}", f.arr.indexOf(o) + 1);
+    }
+    function paintDesc(f) { var k = paintKind(f), o = f.o; if (k === "line") return lineTxt(o, tt) || ""; if (k === "pt") return [o.typ, tt("km_pm_" + ({ anschluss: "ans", deckel: "dk" }[o.mode] || "neu"))].filter(Boolean).join(" · "); if (k === "wl") return tt("km_wl" + (o.wt || "sg")); if (k === "abz") return o.abzTyp || tt("km_abz_auto"); return ""; }
+    function paintMode() { if (mode !== "paint") { paintSrc = null; return; } var ids = selIds(); if (!paintSrc && ids.length === 1) { var f = findObj(ids[0]); if (paintKind(f)) paintSrc = { id: f.o.id, k: paintKind(f) }; } }
+    function paintClick(h) {
+      if (!h) { toast(dlg, tt("pa_miss")); return; }
+      var f = findObj(h.o.id), k = paintKind(f); if (!k) { toast(dlg, tt("pa_none")); return; }
+      var sf = paintSrc && findObj(paintSrc.id); if (!sf) paintSrc = null;
+      if (!paintSrc) { paintSrc = { id: f.o.id, k: k }; sel = { id: f.o.id }; msel = {}; refresh(); toast(dlg, tt("pa_srcSet").replace("{o}", paintName(f))); return; }
+      if (f.o.id === paintSrc.id) { toast(dlg, tt("pa_self")); return; }
+      if (k !== paintSrc.k) { toast(dlg, tt("pa_kind").replace("{a}", tt("pa_k_" + paintSrc.k)).replace("{b}", tt("pa_k_" + k))); return; }
+      var ch = 0, eq = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); }, cp = function (v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); };
+      snap();
+      if (k === "line") {
+        if (!PAINTC.r && !PAINTC.g && !PAINTC.f) { undoSt.pop(); toast(dlg, tt("pa_nothing")); return; }
+        var cs = cfgOf(sf.o), ct = cfgOf(f.o);
+        Object.keys(PAINT_L).forEach(function (g) { if (!PAINTC[g]) return; PAINT_L[g].forEach(function (x) { if (eq(cs[x], ct[x])) return; ch++; if (cs[x] === undefined) delete ct[x]; else ct[x] = cp(cs[x]); }); });
+        if (PAINTC.f && ch) { if (ct.fl) ct.flSrc = "hand"; else delete ct.flSrc; }
+        if (ch) { lineSync(f.o); depthSoon(f.o); }
+      } else PAINT_F[k].forEach(function (x) { if (eq(sf.o[x], f.o[x])) return; ch++; if (sf.o[x] === undefined) delete f.o[x]; else f.o[x] = cp(sf.o[x]); });
+      if (!ch) { undoSt.pop(); toast(dlg, tt("pa_same").replace("{o}", paintName(f))); return; }
+      refresh(); toast(dlg, tt("pa_done").replace("{o}", paintName(f)).replace("{s}", paintName(sf)), tt("km_undoBtn"), function () { undo(); });
+    }
+    dlg.addEventListener("change", function (e) { var c = e.target.closest && e.target.closest("[data-pac]"); if (!c) return; PAINTC[c.getAttribute("data-pac")] = c.checked ? 1 : 0; try { localStorage.setItem("lvd-km-paint", JSON.stringify(PAINTC)); } catch (x) { } });   /* Wahl «Rohre/Graben/Oberfläche» nur im Browser */
+    function paintBar() {
+      var b = $("#kmPaint"); if (!b) return; var on = mode === "paint"; b.hidden = !on; if (!on) { b.innerHTML = ""; return; }
+      var sf = paintSrc && findObj(paintSrc.id), st = sf ? '<span class="kmpa-s"><b>' + esc(tt("pa_src")) + ":</b> " + esc(paintName(sf)) + (paintDesc(sf) ? ' <span class="kmpa-d">· ' + esc(paintDesc(sf)) + "</span>" : "") + "</span>" : '<span class="kmpa-s">' + esc(tt("pa_pick")) + "</span>";
+      var ck = sf && paintSrc.k === "line" ? '<span class="kmpa-c" role="group" aria-label="' + esc(tt("pa_what")) + '">' + ["r", "g", "f"].map(function (g) { return '<label><input type="checkbox" data-pac="' + g + '"' + (PAINTC[g] ? " checked" : "") + "> " + esc(tt("pa_" + g)) + "</label>"; }).join("") + "</span>" : "";
+      b.innerHTML = '<span class="kmpa-i" aria-hidden="true">🖌</span>' + st + ck + (sf ? '<button type="button" class="btn ghost small" data-pa="new">' + esc(tt("pa_new")) + "</button>" : "") + '<button type="button" class="btn small" data-pa="end">' + esc(tt("pa_end")) + "</button>";
+    }
+    function refresh() { draw(); rows(); costSoon(); if (LY) exRender(); chgUpd(); paintBar(); }
     var costT = 0, costLast = null;
     function costSoon() {
       legend(); markerSync(); msbRender(); eopRender(); hzAuto(); if (!plan) setTimeout(pfLoadActive, 150); evalRender(); rcRender(); sumRender(); hzRender(); palRender(); if (!pfInit) { pfInit = 1; pfWire(); } pfRender(); if (!sugInit) { sugInit = 1; sugRender(); } if (!opt.cost) return; clearTimeout(costT);
@@ -3202,6 +3244,7 @@
     function addPt(ll) {
       var startL = null, tapL = null; askHide(); ctxHide(); if (Date.now() - ctxT < 500) return;
       if (!mode) return;
+      if (mode === "paint") { paintClick(hitAt(map.latLngToContainerPoint(ll))); return; }   /* Pinsel: Objekte sind nicht interaktiv, Treffer über die Kartenposition */
       if (mode === "edit") { if (Date.now() - lastMove < 250) return; sel = null; msel = {}; refresh(); return; }
       var c = AD.pt(ll), si = mode && mode !== "geo" && mode !== "cal" ? snapInfo(c) : null; if (si) c = si.c;
       if (mode === "ruler") { rul.push(c); refresh(); return; }
@@ -3642,6 +3685,7 @@
       var lyk = e.target.closest("[data-lyk]"); if (lyk) {   /* UX-Runde P6: Wegweiser im leeren Kostenreiter → Werkzeugspalte (Handy: Werkzeugblatt), Fokus auf «Linie zeichnen» */
         if (window.__LYMOB && window.matchMedia && window.matchMedia("(max-width:860px)").matches) window.__LYMOB.show("tools");
         var tk = $("#kmToolsBody [data-k=mline]"); if (tk) { tk.focus(); tk.classList.add("lyhl"); setTimeout(function () { tk.classList.remove("lyhl"); }, 1600); } return; }
+      var pab = e.target.closest("[data-pa]"); if (pab) { if (pab.getAttribute("data-pa") === "new") { paintSrc = null; sel = null; msel = {}; refresh(); } else { var pmb = $("[data-k=mpaint]"); if (pmb && mode === "paint") pmb.click(); } return; }   /* Pinsel-Leiste */
       var gfb = e.target.closest("[data-lygof]"); if (gfb && LY) { lyGo("gof:" + gfb.getAttribute("data-lygof")); return; }
       var ftb = e.target.closest("[data-foto],[data-fv]"); if (ftb) { if (ftb.dataset.foto) ftPickObj(ftb.dataset.foto); else ftView(ftb.dataset.fv); return; }
       var b = e.target.closest("[data-k],[data-z],[data-d],[data-n]"); if (!b) return; askHide();
@@ -3650,7 +3694,7 @@
       var k = b.getAttribute("data-k");
       if (/^m(ruler|line|pt|abz|sond|text|arrow|sline|rect|area|wl|geb)$/.test(k) || k === "route") lastCmd = { k: k, t: String(b.getAttribute("aria-label") || b.getAttribute("title") || b.textContent).replace(/\s+/g, " ").trim().slice(0, 40) };
       if (k === "close") { if (LY) lyGo("proj"); else close(); }
-      else if (/^m(geo|ruler|line|pt|abz|sond|cal|edit|text|arrow|sline|rect|area|wl|geb)$/.test(k)) { var m = k.slice(1); if (m === "geo") { useParcel(); ov0 = JSON.stringify(ovl); if (ovl && !gcpKeep && ovl.gcp && ovl.gcp.length) { var oG = JSON.stringify(ovl.gcp); ovl.gcp = []; ovl.rms = null; toast(dlg, tt("ov_gNew"), tt("km_undoBtn"), function () { if (ovl) { ovl.gcp = JSON.parse(oG); gcp = ovl.gcp; gcpPanel(); refresh(); } }); } gcp = ovl ? (ovl.gcp = ovl.gcp || []) : []; gcpStay = gcpKeep; gcpKeep = false; setTimeout(gcpPanel, 0); }   /* «Passpunkte setzen» = neue Ausrichtung; «Passpunkt hinzufügen» verfeinert */ if (m === "ruler") rul = []; hideTip(); if (mode === "line" || mode === "sline" || mode === "area") endLine(); tmp = []; calPts = []; if (plan) $("#kmCalF").hidden = true; mode = mode === m ? "" : m; refresh(); }
+      else if (/^m(geo|ruler|line|pt|abz|sond|cal|edit|paint|text|arrow|sline|rect|area|wl|geb)$/.test(k)) { var m = k.slice(1); if (m === "geo") { useParcel(); ov0 = JSON.stringify(ovl); if (ovl && !gcpKeep && ovl.gcp && ovl.gcp.length) { var oG = JSON.stringify(ovl.gcp); ovl.gcp = []; ovl.rms = null; toast(dlg, tt("ov_gNew"), tt("km_undoBtn"), function () { if (ovl) { ovl.gcp = JSON.parse(oG); gcp = ovl.gcp; gcpPanel(); refresh(); } }); } gcp = ovl ? (ovl.gcp = ovl.gcp || []) : []; gcpStay = gcpKeep; gcpKeep = false; setTimeout(gcpPanel, 0); }   /* «Passpunkte setzen» = neue Ausrichtung; «Passpunkt hinzufügen» verfeinert */ if (m === "ruler") rul = []; hideTip(); if (mode === "line" || mode === "sline" || mode === "area") endLine(); tmp = []; calPts = []; if (plan) $("#kmCalF").hidden = true; mode = mode === m ? "" : m; paintMode(); refresh(); }
       else if (k === "avfl") avFl();
       else if (k === "center") addPt(map.getCenter());
       else if (k === "end") endLine();
@@ -3680,6 +3724,7 @@
       try { opt.onSave(JSON.parse(JSON.stringify(M)), cal, { base: base, overlay: ovl, planCleared: planCleared }); lyEdited = false; toast(dlg, tt("km_saved")); } catch (e) { toast(dlg, tt("km_save_err")); }
     }
     dlg.addEventListener("cancel", function (e) { e.preventDefault();
+      if (mode === "paint") { mode = ""; paintMode(); refresh(); toast(dlg, tt("pa_off")); return; }
       if (mode === "geo") { var lg0 = gcp[gcp.length - 1]; if (lg0 && !lg0.t) gcp.pop(); else { mode = ""; dlg.querySelectorAll("[data-k=mgeo]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); } ovDraw(); gcpPanel(); refresh(); return; }
       if (cur || curN || curA || tmp.length || (mode === "ruler" && rul.length)) { if (mode === "ruler") rul = []; endLine(); toast(dlg, tt("km_escDone")); return; } var la = $("#lyAsk"); if (la && !la.hidden) { la.hidden = true; return; } if (LY) lyGo("proj"); else close(); });
     /* Tastatur: Enter/Leertaste = Punkt in Kartenmitte, Umschalt+Enter = beenden, Entf = Objekt löschen, Strg+Z = Rückgängig */
