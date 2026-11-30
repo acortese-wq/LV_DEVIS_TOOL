@@ -38,7 +38,8 @@ Reine Oberflächenänderungen: Build + betroffene Tests, z. B. `node tests/run.j
 
 ## Veröffentlichung
 Artefakt-URL (immer dieselbe aktualisieren): https://claude.ai/artifact/F2BDoDDnQFxmsbmzGnwKxx
-GitHub Pages: automatisch aus `claude/dreamy-cray-x10m0g` bei jedem Push → https://acortese-wq.github.io/LV_DEVIS_TOOL/ (Status über api.github.com …/deployments?environment=github-pages; Live-Seite aus der Arbeitsumgebung nicht erreichbar).
+GitHub Pages: automatisch aus `claude/dreamy-cray-x10m0g` bei jedem Push → https://acortese-wq.github.io/LV_DEVIS_TOOL/ (Status über `gh api repos/acortese-wq/LV_DEVIS_TOOL/deployments?environment=github-pages`). Repo kurz privat (Pages dabei abgeschaltet), am 30.11.2026 auf Wunsch des Benutzers wieder öffentlich, Pages neu eingeschaltet. Repo-Einstellungen (Sichtbarkeit, Pages) kann nur der Benutzer ändern.
+Geschützte Kopie (seit 26.11.2026): https://tiefbauleitung.com/app/niucost/ (Swizzonic, Verzeichnisschutz per cPanel, eigene Benutzer). Datei von Hand hochgeladen: `python3 build.py --release "tiefbauleitung.com geschuetzter Bereich" --days 90` → in `public_html/app/niucost/index.html`; nie ins öffentliche tiefbauleitung-Repo, keine Zugangsdaten im Chat oder Repo. Prüfung von aussen: ohne Anmeldung Status 401.
 
 ## Layout A «Planungsfokus» (abgeschlossen, im Hauptstand)
 Vom Benutzer am 05.11.2026 festgelegt (Masterprompt «Four Live Layouts», Referenzgrafik A–D):
