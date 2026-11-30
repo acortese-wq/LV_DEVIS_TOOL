@@ -1448,10 +1448,13 @@ html:not(.lvready) .sheet{visibility:hidden}   /* Seite erst nach dem ersten Fü
 .pflgs{color:inherit;opacity:1}
 /* V143: Kostenübersicht (Kreisdiagramme) im Bericht */
 .rp-kdia{break-inside:avoid}.rp-dia-lead{font-weight:700;margin:2pt 0 6pt}
-.rp-dias{display:flex;flex-wrap:wrap;gap:12pt 24pt;align-items:flex-start}
-.rp-dia{flex:1 1 240pt;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:4pt 10pt;align-items:start}
-.rp-dia h3{grid-column:1/-1;margin:0}.rp-pie{width:120pt;height:120pt}.rp-pie-t{font-size:11px;fill:#52514e}.rp-pie-v{font-size:15px;font-weight:700;fill:#0b0b0b}
-.rp-diat{width:100%;font-size:8.5pt}.rp-diat td,.rp-diat th{padding:1.5pt 3pt}.rp-sw{vertical-align:-1px}.rp-dia-b{font-size:8pt;color:#333;margin-top:6pt}
+/* 30.11.2026: Blöcke untereinander (Kreis links, Tabelle rechts mit voller Breite) – nebeneinander wurde die Tabelle im Bericht abgeschnitten */
+.rp-dias{display:grid;grid-template-columns:1fr;gap:10pt}
+.rp-dia{min-width:0;display:grid;grid-template-columns:110pt minmax(0,1fr);gap:4pt 16pt;align-items:center;break-inside:avoid}
+.rp-dia h3{grid-column:1/-1;margin:0}.rp-pie{width:110pt;height:110pt}.rp-pie-t{font-size:11px;fill:#52514e}.rp-pie-v{font-size:15px;font-weight:700;fill:#0b0b0b}
+.rp-diat{width:100%;max-width:340pt;font-size:8.5pt;border-collapse:collapse;table-layout:auto}.rp-diat td,.rp-diat th{padding:2pt 4pt;border-bottom:.5pt solid #d6dbdc}.rp-diat .num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.rp-diat thead th{border-bottom:1pt solid #8a9094}.rp-dk{display:flex;align-items:baseline;gap:5pt}.rp-sw{flex:none;position:relative;top:1px}.rp-dia-b{font-size:8pt;color:#333;margin-top:6pt}
+@media (max-width:480px){.rp-dia{grid-template-columns:1fr}.rp-pie{margin:0 auto}}
 @media print{.rp-pie path,.rp-sw rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* V144: Mein Standort (GPS) */
 .kmgpsc a.on{color:#1a73e8}
@@ -13707,7 +13710,7 @@ var FOTO = (function () {
   function diaBlock(map, title, col) {
     var parts = diaParts(map), tot = parts.reduce(function (s0, x) { return s0 + x.v; }, 0); if (!(tot > 0)) return "";
     return '<div class="rp-dia"><h3>' + esc(title) + "</h3>" + diaSvg(parts, tot, title) + '<table class="rp-tab rp-diat"><thead><tr><th>' + esc(col) + '</th><th class="num">CHF</th><th class="num">' + esc(tt("rp_dia_pct")) + "</th></tr></thead><tbody>" +
-      parts.map(function (x) { return '<tr><td><svg class="rp-sw" width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="' + x.c + '"/></svg> ' + esc(x.k) + '</td><td class="num">' + chf(x.v) + '</td><td class="num">' + (x.v / tot * 100).toFixed(1) + " %</td></tr>"; }).join("") + "</tbody></table></div>";
+      parts.map(function (x) { return '<tr><td><span class="rp-dk"><svg class="rp-sw" width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="' + x.c + '"/></svg><span>' + esc(x.k) + '</span></span></td><td class="num">' + chf(x.v) + '</td><td class="num">' + (x.v / tot * 100).toFixed(1) + " %</td></tr>"; }).join("") + "</tbody></table></div>";
   }
   function reportDia(out) {
     var art = {}, bt = {}, add = function (m, k, v) { m[k] = (m[k] || 0) + v; }, lab = function (g, alt) { var t = g ? tt(g) : ""; return t && t !== g ? t : alt; };

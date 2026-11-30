@@ -1620,7 +1620,7 @@
   function diaBlock(map, title, col) {
     var parts = diaParts(map), tot = parts.reduce(function (s0, x) { return s0 + x.v; }, 0); if (!(tot > 0)) return "";
     return '<div class="rp-dia"><h3>' + esc(title) + "</h3>" + diaSvg(parts, tot, title) + '<table class="rp-tab rp-diat"><thead><tr><th>' + esc(col) + '</th><th class="num">CHF</th><th class="num">' + esc(tt("rp_dia_pct")) + "</th></tr></thead><tbody>" +
-      parts.map(function (x) { return '<tr><td><svg class="rp-sw" width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="' + x.c + '"/></svg> ' + esc(x.k) + '</td><td class="num">' + chf(x.v) + '</td><td class="num">' + (x.v / tot * 100).toFixed(1) + " %</td></tr>"; }).join("") + "</tbody></table></div>";
+      parts.map(function (x) { return '<tr><td><span class="rp-dk"><svg class="rp-sw" width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="' + x.c + '"/></svg><span>' + esc(x.k) + '</span></span></td><td class="num">' + chf(x.v) + '</td><td class="num">' + (x.v / tot * 100).toFixed(1) + " %</td></tr>"; }).join("") + "</tbody></table></div>";
   }
   function reportDia(out) {
     var art = {}, bt = {}, add = function (m, k, v) { m[k] = (m[k] || 0) + v; }, lab = function (g, alt) { var t = g ? tt(g) : ""; return t && t !== g ? t : alt; };
