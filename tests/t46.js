@@ -2,7 +2,7 @@ const {chromium,ok,mk,getS}=require('./lib/k.js');
 (async()=>{const b=await chromium.launch(); let pg=await mk(b,1600,1000);
 await pg.fill('#f_graben_L','100'); await pg.waitForTimeout(500);
 ok(await pg.locator('#bHelp').isVisible(),'Knopf «Anleitung» im Kopf'); await pg.click('#bHelp'); await pg.waitForSelector('#helpDlg[open]');
-ok(await pg.locator('#hpNav button').count()===13,'13 Kapitel im Inhaltsverzeichnis'); ok(/1\. Schnellstart/.test(await pg.textContent('#hpBody h2')),'Kapitel 1 Schnellstart');
+ok(await pg.locator('#hpNav button').count()===14,'14 Kapitel im Inhaltsverzeichnis (inkl. Betroffene Parzellen)'); ok(/1\. Schnellstart/.test(await pg.textContent('#hpBody h2')),'Kapitel 1 Schnellstart');
 await pg.fill('#hpQ','Überdeckung'); await pg.waitForTimeout(200); ok(await pg.locator('.hpres button').count()>=1,'Suche liefert Treffer'); await pg.locator('.hpres button').first().click(); await pg.waitForTimeout(200); ok(await pg.locator('#hpBody mark').count()>=1,'Treffer im Kapitel markiert');
 await pg.addScriptTag({path:require('./lib/k.js').AXE}); let ax=await pg.evaluate(()=>axe.run(document.querySelector('#helpDlg')).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target))); ok(ax.length===0,'axe Anleitung: '+JSON.stringify(ax).slice(0,200));
 // alle Kapitel in 4 Sprachen

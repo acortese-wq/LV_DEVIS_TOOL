@@ -12,6 +12,7 @@ Produktname: **NIUcost – Kostenrechner Tiefbau** (Logo als SVG in `src/shell.h
 - Skill «apple-design» (Emil Kowalski, emilkowalski/skills) liegt unter `.claude/skills/apple-design/` und wird von Claude Code in diesem Projekt automatisch angeboten (Bewegung, Material, Typografie im Apple-Stil; Audit in `docs/APPLE_AUDIT.md`).
 - 3D-Ansicht (`src/v3d.js`, nur Computer): schweizweit mit swisstopo (Gelände, Luftbild, Gebäude, Bäume) und GWR (EGID/Adresse per Klick), Schattenwurf nach Datum/Uhrzeit; Befunde und Chur-Abklärung in `docs/3D_SCHWEIZ.md`, Test `t145`.
 - Leitungsbestand schweizweit: Ebene «Leitungskataster (Kantone, geodienste.ch)» im Ebenen-Katalog der Karte (nur Anzeige), Abklärung Swisscom-Geoportal/LKCH in `docs/LEITUNGSKATASTER.md`, Test `t146`.
+- Betroffene Parzellen (Bericht, `src/parz.js`, seit 30.11.2026): Abfrage swisstopo CadastralWebMap (identify, LV95), exakte Länge je Parzelle, Puffer 1 m («Rand»), Zustimmungsspalten, Kartenbild als SVG, Handerfassung; Daten in `S.parz` (JSON, Excel-Blatt, Assistent, Skill-Ausgabe); Details `docs/PARZELLEN.md`, Test `t153`.
 - Skill für Claude-KI: `skill/lv-devis-tiefbau/` (Python-Portierung des Rechenkerns, `scripts/kve.py`). Neu erzeugen: `node tools/build_skill.mjs`.
 
 ## Redesign «Engineering-Arbeitsplatz» (Masterprompt 06.11.2026)

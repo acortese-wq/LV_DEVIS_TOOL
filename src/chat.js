@@ -136,6 +136,10 @@
 
   function answer(q) {
     var ql = deQ(q), cmd = command(q); if (cmd) return { t: cmd };
+    if (/parzell|grundst[üu]ck|grundeigent|egrid|zustimm|dienstbarkeit|durchleit|parcel|particell|propri[eé]t|consent|consenso|consentement/i.test(q + " " + ql)) {   /* Parzellen aus dem Projekt (Bericht) */
+      var Sp = D.S(), tl = window.PARZ && PARZ.lines(Sp, window.__LVD.tt, window.__LVD.fill);
+      return { t: tl ? window.__LVD.fill(window.__LVD.tt("pz_chatHead"), { n: tl.length }) + "\n" + tl.join("\n") : window.__LVD.tt("pz_chatNone"), s: "Projektstand" };
+    }
     var out = calc(), mk = /\b\d{3}\/\d{3}\.\d{3}\b/.exec(q);
     if (mk && LV[mk[0]]) { var e = LV[mk[0]]; return { t: lvLine(mk[0]) + (e.c ? "\nHinweis: " + String(e.c).replace(/\s+/g, " ").slice(0, 300) : ""), s: "LV Swisscom V1.1" }; }
     if (out && /kostentreiber|teuerst|grösst|groesst|größt|anteil|top ?\d*/.test(ql) && /(kosten|position|preis|treiber|teuer)/.test(ql)) return { t: topPos(out), s: "Projektstand" };

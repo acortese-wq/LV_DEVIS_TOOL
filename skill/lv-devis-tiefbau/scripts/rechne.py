@@ -64,6 +64,15 @@ for k in ("lang", "dichte", "mwst", "reserve"):
 for k in ("kopf", "sond", "wasser", "be", "par", "D"):
     if isinstance(inp.get(k), dict):
         S[k].update(norm(inp[k]))
+# Betroffene Parzellen: aus der Sicherung des HTML-Tools (Abfrage swisstopo, dort) oder von Hand in der Eingabe (parz.items)
+if isinstance(inp.get("parz"), dict):
+    pz = norm(inp["parz"]); items = []
+    for it in (pz.get("items") or []):
+        if not isinstance(it, dict):
+            continue
+        e = {"nr": "", "gem": "", "egrid": "", "len": "", "art": "", "zust": "offen", "datum": "", "bem": "", "man": not it.get("poly")}
+        e.update(it); items.append(e)
+    S["parz"] = {"v": 1, "stand": pz.get("stand") or "", "sig": pz.get("sig") or "", "tot": pz.get("tot") or 0, "items": items}
 lief = kve.jt(S["kopf"].get("belagLief"))
 for t in TABS:
     L = (inp.get("recs") or {}).get(t)
@@ -89,6 +98,13 @@ def tt(k):
 
 def fill(s, args):
     return re.sub(r"\{(\w+)\}", lambda m: kve.jstr(kve.r2(args[m.group(1)]) if isinstance(args[m.group(1)], float) else args[m.group(1)]) if args and args.get(m.group(1)) is not None else m.group(0), str(s))
+
+
+def num_(v):
+    return kve.num(v, 0)
+
+
+kve.fill_ = fill
 
 
 def is_pos(k):
@@ -164,6 +180,16 @@ for r, h in hon_ok:
 for r, h in hon:
     if not h["ok"] and (r.get("h") or r.get("src") == "man"):
         md.append("\n⚠ " + str(r["name"]) + ": " + tt("w_honH" if h["noH"] else "w_hon"))
+PZ = (S.get("parz") or {}).get("items") or []
+if PZ:
+    def pzlen(v):
+        return "—" if v in ("", None) else chf(num_(v))
+    md += ["\n## " + tt("pz_title") + ((" (" + kve.fill_(tt("pz_stand"), {"d": S["parz"].get("stand")}) + ")") if S["parz"].get("stand") else ""),
+           "| # | " + tt("pz_c_nr") + " | " + tt("pz_c_gem") + " | EGRID | " + tt("pz_c_len") + " | " + tt("pz_c_art") + " | " + tt("pz_c_zust") + " | " + tt("pz_c_datum") + " | " + tt("pz_c_bem") + " |", "|---:|---|---|---|---:|---|---|---|---|"]
+    for i, p in enumerate(PZ, 1):
+        md.append("| %d | %s | %s | %s | %s | %s | %s | %s | %s |" % (i, (p.get("nr") or "?") + (" (" + tt("pz_man") + ")" if p.get("man") else ""), p.get("gem") or "", p.get("egrid") or "",
+                  pzlen(p.get("len")) + (" (" + tt("pz_touchS") + ")" if p.get("rand") else ""), tt("pz_art_" + p["art"]) if p.get("art") else "—", tt("pz_z_" + (p.get("zust") or "offen")), p.get("datum") or "", (p.get("bem") or "").replace("|", "/")))
+    md.append("\n" + tt("pz_disc"))
 md += ["\n## " + WL[11], "| " + " | ".join(WL[17:]) + " |", "|---|---|---:|---|---:|---:|"]
 for l in out["summary"]:
     o = l["flag"] == "offen"
@@ -282,7 +308,16 @@ if not opt.get("md-only"):
             A += [[(tt("k_sumEl"), 4), "", "", "", "", (s, 5)], []]
         Z = [hdr] + [lrow(l, False) for l in out["summary"]]
         Wn = [[("Element", 2), ("", 2), ("", 2)]] + [[((tt("tab_" + w["tab"]) + " · ") if w.get("tab") else "") + str(w.get("el") or ""), w["sev"], (fill(tt("w_" + w["id"]), w.get("args")), 7)] for w in out["warn"]]
-        xlsx(os.path.join(d, base + ".xlsx"), [("Kosten", K, [46, 20]), ("Aufstellung", A, [14, 88, 11, 7, 11, 13]), ("Zusammenfassung", Z, [14, 88, 11, 7, 11, 13]), ("Warnungen", Wn, [36, 10, 110])])
+        sheets = [("Kosten", K, [46, 20]), ("Aufstellung", A, [14, 88, 11, 7, 11, 13]), ("Zusammenfassung", Z, [14, 88, 11, 7, 11, 13])]
+        if PZ:
+            Pz = [[(tt("pz_title"), 1)], [], [("#", 2), (tt("pz_c_nr"), 2), (tt("pz_c_gem"), 2), ("EGRID", 2), (tt("pz_c_len"), 2), (tt("pz_c_art"), 2), (tt("pz_c_zust"), 2), (tt("pz_c_datum"), 2), (tt("pz_c_bem"), 2)]]
+            for i, p in enumerate(PZ, 1):
+                Pz.append([i, (p.get("nr") or "") + (" (" + tt("pz_man") + ")" if p.get("man") else ""), p.get("gem") or "", p.get("egrid") or "", (num_(p["len"]), 3) if p.get("len") not in ("", None) else "",
+                           tt("pz_art_" + p["art"]) if p.get("art") else "", tt("pz_z_" + (p.get("zust") or "offen")), p.get("datum") or "", (p.get("bem") or "", 7)])
+            Pz += [[], [(tt("pz_disc"), 7)]]
+            sheets.append((tt("pz_sheet"), Pz, [5, 14, 22, 18, 12, 18, 14, 12, 40]))
+        sheets.append(("Warnungen", Wn, [36, 10, 110]))
+        xlsx(os.path.join(d, base + ".xlsx"), sheets)
     md.append("\n_" + WL[16] + ": " + os.path.join(d, base + ".json") + ("" if opt.get("json-only") else " · " + os.path.join(d, base + ".xlsx")) + "_")
 
 print("\n".join(md))

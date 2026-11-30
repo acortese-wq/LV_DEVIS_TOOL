@@ -1,0 +1,198 @@
+/* =====================================================================
+   Betroffene Parzellen entlang der Trasse
+   Quelle: swisstopo CadastralWebMap (Amtliche Vermessung der Kantone) über api3.geo.admin.ch (Identify, LV95).
+   Zuordnung: exakte Geometrie (Länge der Achse innerhalb der Parzelle), Puffer 1 m für Messungenauigkeit.
+   Ergebnis im Projekt (S.parz): Liste mit Zustimmungsspalten, Kartenbild als SVG (offline, druckbar).
+   Rechenkern unberührt. App-Konzept und Urheber: Alessandro Cortese
+   ===================================================================== */
+var PARZ = (function () {
+  "use strict";
+  var API = "https://api3.geo.admin.ch/rest/services/ech/MapServer/identify";
+  var LAYER = "ch.kantone.cadastralwebmap-farbe", GEM = "ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill";
+  var BUF = 1, CHUNK = 250, EDGE = 0.5;   /* Puffer m · Abschnittslänge der Abfrage m · «nur berührt» unter dieser Länge m */
+  var ART = ["", "privat", "gemeinde", "kanton", "bund", "strasse", "andere"], ZUST = ["offen", "erteilt", "nichtn", "abgel"];
+  var cx = null, busy = false, prog = "";
+
+  /* ---------- Geometrie (LV95, Meter) ---------- */
+  function hyp(a, b) { return Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])); }
+  function segT(a, b, c, d) {
+    var rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx; if (Math.abs(den) < 1e-12) return null;
+    var t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null;
+  }
+  function inPoly(p, rings) {
+    var c = false; rings.forEach(function (r) { for (var i = 0, j = r.length - 1; i < r.length; j = i++) {
+      if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; } });
+    return c;
+  }
+  function ptSeg(p, a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+    return hyp(p, [a[0] + t * dx, a[1] + t * dy]);
+  }
+  /* Länge der Strecke a-b innerhalb der Parzelle, Beginn (m ab a) und ein Punkt innerhalb */
+  function clip(a, b, rings) {
+    var ts = [0, 1]; rings.forEach(function (r) { for (var i = 0; i < r.length - 1; i++) { var t = segT(a, b, r[i], r[i + 1]); if (t != null) ts.push(t); } });
+    ts.sort(function (x, y) { return x - y; });
+    var L = hyp(a, b), len = 0, first = null, ip = null;
+    for (var i = 0; i < ts.length - 1; i++) { if (ts[i + 1] - ts[i] < 1e-9) continue; var m = (ts[i] + ts[i + 1]) / 2, p = [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m];
+      if (inPoly(p, rings)) { len += (ts[i + 1] - ts[i]) * L; if (first == null) { first = ts[i] * L; ip = p; } } }
+    return { len: len, first: first, ip: ip };
+  }
+  function minDist(a, b, rings) {
+    var d = Infinity; rings.forEach(function (r) { for (var i = 0; i < r.length - 1; i++) {
+      if (segT(a, b, r[i], r[i + 1]) != null) { d = 0; return; }
+      d = Math.min(d, ptSeg(a, r[i], r[i + 1]), ptSeg(b, r[i], r[i + 1]), ptSeg(r[i], a, b), ptSeg(r[i + 1], a, b)); } });
+    return d;
+  }
+  function simplify(pts, tol) {
+    if (pts.length < 5) return pts; var keep = new Array(pts.length), st = [[0, pts.length - 1]]; keep[0] = keep[pts.length - 1] = true;
+    while (st.length) { var s = st.pop(), mx = 0, ix = -1; for (var i = s[0] + 1; i < s[1]; i++) { var d = ptSeg(pts[i], pts[s[0]], pts[s[1]]); if (d > mx) { mx = d; ix = i; } }
+      if (mx > tol && ix > 0) { keep[ix] = true; st.push([s[0], ix], [ix, s[1]]); } }
+    return pts.filter(function (p, i) { return keep[i]; });
+  }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function rings(g) {
+    if (!g) return []; var out = []; if (g.type === "Polygon") out = g.coordinates; else if (g.type === "MultiPolygon") g.coordinates.forEach(function (p) { out = out.concat(p); });
+    return out.map(function (r) { return r.map(function (p) { return [p[0], p[1]]; }); });
+  }
+  /* Trasse = alle Linien der swisstopo-Karte (LV95); Plan-Linien in Pixeln sind keine Geodaten */
+  function traces(S) { return ((S.karte && S.karte.lines) || []).filter(function (l) { return l.pts && l.pts.length > 1 && l.pts.every(function (p) { return isFinite(p[0]) && isFinite(p[1]) && p[0] > 2e6; }); }); }
+  function sig(S) {
+    var s = JSON.stringify(traces(S).map(function (l) { return l.pts.map(function (p) { return [Math.round(p[0]), Math.round(p[1])]; }); })), h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h);
+  }
+  function totalLen(S) { return traces(S).reduce(function (a, l) { var s = 0; for (var i = 1; i < l.pts.length; i++) s += hyp(l.pts[i - 1], l.pts[i]); return a + s; }, 0); }
+  function chunks(pts) {   /* Abschnitte von höchstens CHUNK Metern für die Abfrage */
+    var out = [], cur = [pts[0]], acc = 0;
+    for (var i = 1; i < pts.length; i++) { cur.push(pts[i]); acc += hyp(pts[i - 1], pts[i]); if (acc >= CHUNK && i < pts.length - 1) { out.push(cur); cur = [pts[i]]; acc = 0; } }
+    out.push(cur); return out;
+  }
+
+  /* ---------- Abfrage ---------- */
+  function ident(layer, geomType, geom, ext, geo) {
+    var cxm = (ext[0] + ext[2]) / 2, cym = (ext[1] + ext[3]) / 2, e = [cxm - 50, cym - 50, cxm + 50, cym + 50];   /* 100 m auf 100 px: 1 px = 1 m */
+    var u = (window.__LVD_PARZ_URL || API) + "?geometryType=" + geomType + "&geometry=" + encodeURIComponent(geom) + "&sr=2056&layers=all:" + layer + "&tolerance=" + (geo ? 2 : 0) +
+      "&imageDisplay=100,100,96&mapExtent=" + e.join(",") + "&returnGeometry=" + (geo ? "true" : "false") + (geo ? "&geometryFormat=geojson" : "") + "&lang=de";
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).then(function (j) { return (j && j.results) || []; });
+  }
+  function bbox(pts) { var x0 = 1e12, y0 = 1e12, x1 = -1e12, y1 = -1e12; pts.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); return [x0, y0, x1, y1]; }
+  function pool(tasks, n, step) {
+    var i = 0, done = 0, res = []; return new Promise(function (ok, ko) { var fail = false;
+      function next() { if (fail) return; if (i >= tasks.length) { if (done === tasks.length) ok(res); return; } var k = i++; tasks[k]().then(function (v) { res[k] = v; done++; step(done, tasks.length); next(); }, function (e) { fail = true; ko(e); }); }
+      for (var w = 0; w < Math.min(n, tasks.length); w++) next(); if (!tasks.length) ok(res); });
+  }
+  function gemOf(pt) {
+    return ident(GEM, "esriGeometryPoint", pt[0] + "," + pt[1], [pt[0], pt[1], pt[0], pt[1]], false).then(function (rs) {
+      var best = null; rs.forEach(function (r) { var a = r.attributes || {}; if (!a.gemname) return; if (!best || a.is_current_jahr === true || (best.is_current_jahr !== true && (a.jahr || 0) > (best.jahr || 0))) best = a; });
+      return best ? best.gemname : ""; }).catch(function () { return ""; });
+  }
+  function analyse(S, feats) {
+    var T = traces(S), items = [];
+    feats.forEach(function (f) {
+      var rg = rings(f.geometry); if (!rg.length) return; var p = f.properties || f.attributes || {}, len = 0, dist = Infinity, pos = Infinity, ip = null;
+      T.forEach(function (l, li) { var cum = 0; for (var i = 1; i < l.pts.length; i++) { var a = l.pts[i - 1], b = l.pts[i], c = clip(a, b, rg);
+        if (c.len > 0) { len += c.len; if (c.first != null && li * 1e7 + cum + c.first < pos) { pos = li * 1e7 + cum + c.first; ip = c.ip; } dist = 0; }
+        else { var d = minDist(a, b, rg); if (d < dist) dist = d; if (d <= BUF && pos === Infinity) pos = li * 1e7 + cum + hyp(a, b) / 2; }
+        cum += hyp(a, b); } });
+      if (!(len > 0) && !(dist <= BUF)) return;
+      var poly = rg.map(function (r) { var s = simplify(r, 0.2), t = 0.2; while (s.length > 300) { t *= 2; s = simplify(r, t); } return s.map(function (q) { return [r1(q[0]), r1(q[1])]; }); });
+      items.push({ egrid: p.egris_egrid || "", nr: String(p.number || ""), ak: p.ak || "", identnd: p.identnd || "", typ: p.realestate_type == null ? "" : String(p.realestate_type),
+        len: r1(len), rand: len < EDGE, gem: "", pos: pos, ip: ip || rg[0][0], poly: poly });
+    });
+    items.sort(function (a, b) { return a.pos - b.pos; }); return items;
+  }
+  function run() {
+    var S = cx.S(), T = traces(S);
+    if (busy) return Promise.resolve(); if (!T.length) { S.parz.err = "nolines"; cx.rerender(); return Promise.resolve(); }
+    busy = true; prog = "0/1"; S.parz.err = ""; cx.rerender();
+    var tasks = []; T.forEach(function (l) { chunks(l.pts).forEach(function (c) { var bb = bbox(c);
+      tasks.push(function () { return ident(LAYER, "esriGeometryPolyline", JSON.stringify({ paths: [c] }), bb, true); }); }); });
+    var seen = {}, feats = [], cut = false;
+    return pool(tasks, 4, function (d, n) { prog = d + "/" + n; var e = document.getElementById("pzProg"); if (e) e.textContent = cx.fill(cx.tt("pz_loading"), { n: d, m: n }); })
+      .then(function (all) { all.forEach(function (rs) { if (rs.length >= 200) cut = true; rs.forEach(function (f) { var k = f.featureId || (f.properties || {}).egris_egrid; if (!seen[k]) { seen[k] = 1; feats.push(f); } }); });
+        var items = analyse(S, feats), ids = {}; items.forEach(function (it) { ids[it.identnd] = it.ip; });
+        var keys = Object.keys(ids); return pool(keys.map(function (k) { return function () { return gemOf(ids[k]).then(function (g) { return [k, g]; }); }; }), 4, function () { })
+          .then(function (gs) { var gm = {}; gs.forEach(function (g) { gm[g[0]] = g[1]; }); items.forEach(function (it) { it.gem = gm[it.identnd] || ""; delete it.ip; delete it.pos; }); return { items: items, cut: cut }; }); })
+      .then(function (r) {
+        var old = {}; (S.parz.items || []).forEach(function (o) { if (!o.man && o.egrid) old[o.egrid] = o; });
+        var man = (S.parz.items || []).filter(function (o) { return o.man; });
+        var now = new Date(), d = ("0" + now.getDate()).slice(-2) + "." + ("0" + (now.getMonth() + 1)).slice(-2) + "." + now.getFullYear();
+        r.items.forEach(function (it) { var o = old[it.egrid]; it.art = o ? o.art : ""; it.zust = o ? o.zust : "offen"; it.datum = o ? o.datum : ""; it.bem = o ? o.bem : ""; });
+        S.parz.items = r.items.concat(man); S.parz.stand = d; S.parz.sig = sig(S); S.parz.cut = r.cut; S.parz.err = ""; S.parz.tot = r1(totalLen(S));
+      }).catch(function () { S.parz.err = "net"; })
+      .then(function () { busy = false; cx.save(); cx.rerender(); });
+  }
+
+  /* ---------- Darstellung ---------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fm(v) { return (Math.round(v * 10) / 10).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function artLab(tt, a) { return a ? tt("pz_art_" + a) : "—"; }
+  function zLab(tt, z) { return tt("pz_z_" + (z || "offen")); }
+  function mapSvg(S, tt, uid) {
+    var T = traces(S), items = (S.parz.items || []).filter(function (i) { return i.poly; }); if (!T.length || !items.length) return "";
+    var all = []; T.forEach(function (l) { all = all.concat(l.pts); }); var b = bbox(all), w = Math.max(b[2] - b[0], 20), h = Math.max(b[3] - b[1], 20), pad = Math.max(w, h) * 0.18 + 8;
+    var x0 = b[0] - pad, y0 = b[1] - pad, W = b[2] - b[0] + 2 * pad, H = b[3] - b[1] + 2 * pad, PW = 760, s = PW / W, PH = Math.min(Math.round(H * s), 560); s = Math.min(s, PH / H); PW = Math.round(W * s); PH = Math.round(H * s);
+    var X = function (e) { return r1((e - x0) * s); }, Y = function (n) { return r1((y0 + H - n) * s); }, d = function (pts) { return "M" + pts.map(function (p) { return X(p[0]) + " " + Y(p[1]); }).join("L"); };
+    var o = '<svg class="pzmap" viewBox="0 0 ' + PW + " " + PH + '" role="img" aria-label="' + esc(tt("pz_mapT")) + '" xmlns="http://www.w3.org/2000/svg"><rect width="' + PW + '" height="' + PH + '" fill="#fff"/><defs><clipPath id="pzc' + uid + '"><rect width="' + PW + '" height="' + PH + '"/></clipPath></defs><g clip-path="url(#pzc' + uid + ')">';
+    items.forEach(function (it, i) { o += '<path d="' + it.poly.map(function (r) { return d(r) + "Z"; }).join("") + '" fill="' + (it.rand ? "#f4f4f4" : ["#dcecee", "#e8f1e2", "#efe9dc"][i % 3]) + '" fill-rule="evenodd" stroke="#6b7a80" stroke-width="1"/>'; });
+    T.forEach(function (l) { o += '<path d="' + d(l.pts) + '" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="' + d(l.pts) + '" fill="none" stroke="#0b6b72" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>'; });
+    items.forEach(function (it) { var ring = it.poly[0], bx = bbox(ring), vx0 = Math.max(bx[0], x0), vx1 = Math.min(bx[2], x0 + W), vy0 = Math.max(bx[1], y0), vy1 = Math.min(bx[3], y0 + H), c = [(vx0 + vx1) / 2, (vy0 + vy1) / 2];
+      if (!inPoly(c, it.poly)) { var best = null, bd = 1e12; ring.forEach(function (p) { if (p[0] < x0 || p[0] > x0 + W || p[1] < y0 || p[1] > y0 + H) return; var q = [p[0] + (c[0] - p[0]) * 0.15, p[1] + (c[1] - p[1]) * 0.15], dd = hyp(q, c); if (inPoly(q, it.poly) && dd < bd) { bd = dd; best = q; } }); if (best) c = best; }
+      o += '<text x="' + X(c[0]) + '" y="' + Y(c[1]) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#10292c" stroke="#fff" stroke-width="3.5" paint-order="stroke" font-family="Arial,sans-serif">' + esc(it.nr) + "</text>"; });
+    o += "</g>";
+    var step = [5, 10, 20, 50, 100, 200, 500, 1000].filter(function (v) { return v * s <= PW * 0.3; }).pop() || 5;   /* Massstabbalken */
+    o += '<g font-family="Arial,sans-serif" font-size="11" fill="#10292c"><rect x="12" y="' + (PH - 24) + '" width="' + r1(step * s) + '" height="5" fill="#10292c"/><text x="12" y="' + (PH - 28) + '">' + step + ' m</text>' +
+      '<g transform="translate(' + (PW - 26) + ' 30)"><path d="M0 -18L7 6L0 1L-7 6Z" fill="#10292c"/><text y="22" text-anchor="middle" font-weight="700">N</text></g>' +
+      '<rect x="' + (PW - 158) + '" y="' + (PH - 26) + '" width="146" height="18" fill="#fff" opacity=".85"/><path d="M' + (PW - 152) + " " + (PH - 17) + 'h22" stroke="#0b6b72" stroke-width="3.2"/><text x="' + (PW - 124) + '" y="' + (PH - 13) + '">' + esc(tt("pz_legTr")) + '</text></g></svg>';
+    return o;
+  }
+  function html(S, tt, fill, mode) {   /* mode "print": statische Tabelle für den Druck */
+    var P = S.parz, items = P.items || [], T = traces(S), changed = P.sig && P.sig !== sig(S), h = "";
+    var err = P.err === "net" ? tt("pz_offline") : P.err === "nolines" ? tt("pz_nolines") : "";
+    var head = '<h3>' + esc(tt("pz_title")) + "</h3>";
+    var stat = items.length ? '<p class="pzstat">' + esc(fill(tt("pz_sum"), { n: items.length, l: fm(items.reduce(function (a, i) { return a + (+i.len || 0); }, 0)) })) + (P.stand ? " · " + esc(fill(tt("pz_stand"), { d: P.stand })) : "") + "</p>" : "";
+    var warn = (changed ? '<p class="pzwarn">' + esc(tt("pz_changed")) + "</p>" : "") + (P.cut ? '<p class="pzwarn">' + esc(tt("pz_limit")) + "</p>" : "");
+    var rest = P.tot && items.some(function (i) { return !i.man; }) ? Math.round((P.tot - items.reduce(function (a, i) { return a + (i.man ? 0 : +i.len || 0); }, 0)) * 10) / 10 : 0;
+    if (rest > 1 && !changed) warn += '<p class="pzwarn">' + esc(fill(tt("pz_rest"), { l: fm(rest) })) + "</p>";
+    var touch = items.some(function (i) { return i.rand; }) ? '<p class="pzstat">' + esc(tt("pz_touchNote")) + "</p>" : "";
+    var rows = function (ed) {
+      return items.map(function (it, i) {
+        var len = ed && it.man ? '<input class="mini" data-pz="len" data-i="' + i + '" inputmode="decimal" value="' + esc(it.len) + '" aria-label="' + esc(tt("pz_c_len")) + '">' : (it.len === "" ? "—" : fm(+it.len || 0)) + (it.rand ? ' <span class="pztag" title="' + esc(tt("pz_touch")) + '">' + esc(tt("pz_touchS")) + "</span>" : "");
+        var nr = ed && it.man ? '<input class="mini" data-pz="nr" data-i="' + i + '" value="' + esc(it.nr) + '" aria-label="' + esc(tt("pz_c_nr")) + '">' : esc(it.nr);
+        var gem = ed && it.man ? '<input class="mid" data-pz="gem" data-i="' + i + '" value="' + esc(it.gem) + '" aria-label="' + esc(tt("pz_c_gem")) + '">' : esc(it.gem);
+        var eg = ed && it.man ? '<input class="mid" data-pz="egrid" data-i="' + i + '" value="' + esc(it.egrid) + '" aria-label="EGRID">' : esc(it.egrid);
+        var art = ed ? '<select data-pz="art" data-i="' + i + '" aria-label="' + esc(tt("pz_c_art")) + '">' + ART.map(function (a) { return '<option value="' + a + '"' + (a === it.art ? " selected" : "") + ">" + esc(artLab(tt, a)) + "</option>"; }).join("") + "</select>" : esc(artLab(tt, it.art));
+        var zu = ed ? '<select data-pz="zust" data-i="' + i + '" aria-label="' + esc(tt("pz_c_zust")) + '">' + ZUST.map(function (a) { return '<option value="' + a + '"' + (a === it.zust ? " selected" : "") + ">" + esc(zLab(tt, a)) + "</option>"; }).join("") + "</select>" : esc(zLab(tt, it.zust));
+        var da = ed ? '<input class="mini" data-pz="datum" data-i="' + i + '" value="' + esc(it.datum) + '" placeholder="TT.MM.JJJJ" aria-label="' + esc(tt("pz_c_datum")) + '">' : esc(it.datum);
+        var be = ed ? '<input class="wide" data-pz="bem" data-i="' + i + '" value="' + esc(it.bem) + '" aria-label="' + esc(tt("pz_c_bem")) + '">' : esc(it.bem);
+        return "<tr" + (it.rand ? ' class="pzr"' : "") + "><td>" + (i + 1) + "</td><td>" + nr + (it.man ? ' <span class="pztag">' + esc(tt("pz_man")) + "</span>" : "") + "</td><td>" + gem + "</td><td class='pzeg'>" + eg + '</td><td class="num">' + len + "</td><td>" + art + "</td><td>" + zu + "</td><td>" + da + "</td><td>" + be + "</td>" +
+          (ed ? '<td class="no-print">' + (it.man ? '<button type="button" class="btn ghost small" data-pzdel="' + i + '" aria-label="' + esc(tt("pz_del")) + '">×</button>' : "") + "</td>" : "") + "</tr>";
+      }).join("");
+    };
+    var th = '<thead><tr><th>#</th><th>' + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gem")) + "</th><th>EGRID</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th>" + esc(tt("pz_c_art")) + "</th><th>" + esc(tt("pz_c_zust")) + "</th><th>" + esc(tt("pz_c_datum")) + "</th><th>" + esc(tt("pz_c_bem")) + "</th>";
+    if (mode === "print") return items.length ? '<div class="pzblk print-only">' + head + stat + touch + mapSvg(S, tt, "p") + '<table class="pztab">' + th + "</tr></thead><tbody>" + rows(false) + "</tbody></table><p class=\"pznote\">" + esc(tt("pz_disc")) + "</p></div>" : "";
+    var bar = '<div class="pzbar no-print"><button type="button" class="btn" data-pzrun="1"' + (busy || !T.length ? " disabled" : "") + ">" + esc(tt(P.stand ? "pz_requery" : "pz_query")) + '</button><button type="button" class="btn ghost" data-pzadd="1">' + esc(tt("pz_add")) + '</button><span id="pzProg" class="pzprog" role="status" aria-live="polite">' + (busy ? esc(fill(tt("pz_loading"), { n: prog.split("/")[0], m: prog.split("/")[1] })) : "") + "</span></div>";
+    var empty = !items.length ? '<p class="pzstat no-print">' + esc(T.length ? tt("pz_none") : tt("pz_nolines")) + "</p>" : "";
+    var tab = items.length ? '<div class="pzwrap no-print"><table class="pztab">' + th + '<th class="no-print"><span class="vh">' + esc(tt("pz_del")) + '</span></th></tr></thead><tbody>' + rows(true) + "</tbody></table></div>" : "";
+    return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
+  }
+
+  /* ---------- Bedienung (einmal am Ergebnisbereich) ---------- */
+  function init(o) {
+    cx = o; if (!o.root || o.root.__pz) return; o.root.__pz = 1;
+    o.root.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-pzrun],[data-pzadd],[data-pzdel]"); if (!t) return; var P = cx.S().parz;
+      if (t.hasAttribute("data-pzrun")) { run(); return; }
+      if (t.hasAttribute("data-pzadd")) { P.items.push({ man: true, nr: "", gem: "", egrid: "", len: "", ak: "", art: "", zust: "offen", datum: "", bem: "" }); cx.save(); cx.rerender(); return; }
+      P.items.splice(+t.getAttribute("data-pzdel"), 1); cx.save(); cx.rerender();
+    });
+    var chg = function (e) { var t = e.target; if (!t.getAttribute || !t.getAttribute("data-pz")) return; var it = cx.S().parz.items[+t.getAttribute("data-i")]; if (!it) return; it[t.getAttribute("data-pz")] = t.value; cx.save();
+      if (e.type === "change" && /^(art|zust)$/.test(t.getAttribute("data-pz"))) cx.rerender(); };
+    o.root.addEventListener("input", chg); o.root.addEventListener("change", chg);
+  }
+  function lines(S, tt, fill) {   /* kurze Textfassung für Assistent und Export */
+    var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
+    return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + " · " + zLab(tt, p.zust); });
+  }
+  return { init: init, html: html, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+})();
