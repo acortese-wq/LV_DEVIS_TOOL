@@ -136,7 +136,7 @@
 
   function answer(q) {
     var ql = deQ(q), cmd = command(q); if (cmd) return { t: cmd };
-    if (/dlv|entsch[äa]dig|indemnit|indennit|compensation|vertragspauschale|trassebreite|ansatz|taux d|tasso|\bz[0-9]{3}\b/i.test(q + " " + ql) && window.DLV) {   /* DLV-Entschädigung je Parzelle */
+    if (/dlv|entsch[äa]dig|indemnit|indennit|compensation|vertragspauschale|trassebreite|\bz[0-9]{3}\b/i.test(q + " " + ql) && window.DLV) {   /* DLV-Entschädigung je Parzelle */
       var Sd = D.S(), tt0 = window.__LVD.tt, fl0 = window.__LVD.fill, how = /wie|berechn|ansatz|grundlage|erkl|how|comment|come|taux|tasso/i.test(q + " " + ql), hw = tt0("dl_chatHow");
       if (!(Sd.parz && (Sd.parz.items || []).length)) return { t: tt0("dl_chatNone") + "\n" + hw, s: "DLV" };
       var Rd = DLV.calc(Sd, Sd.lang), fch = function (v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
