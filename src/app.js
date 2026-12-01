@@ -1913,7 +1913,7 @@
         hdr(["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_art"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust"), tt("pz_c_datum"), tt("pz_c_bem"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_bre"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")])];
       S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: PARZ.bzLab(it, S.lang, tt) }, { v: PARZ.nuLab(it, S.lang) }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }, { v: it.eig || "" }, { v: it.pae || "" }, { v: PARZ.brOf(it, S.parz) || "", s: XL.num }, { v: PARZ.brOf(it, S.parz) ? PARZ.dfl(it, S.parz) : "", s: XL.num }, { v: PARZ.pn(it.tmp) || "", s: XL.num }, { v: PARZ.pn(it.ent) || "", s: XL.num }]); });
       PZ.push([], [{ v: tt("pz_disc"), s: XL.wrap }]); }
-    var DLX = null; if ((S.parz.items || []).length && PARZ.entUsed(S.parz)) {
+    var DLX = null; if ((S.parz.items || []).length && PARZ.entUsed(S.parz, S)) {
       var RD = DLV.calc(S, S.lang);
       DLX = [[{ v: tt("dl_h"), s: XL.title }, {}, {}, {}, {}, {}, {}], [{ v: fill(tt("dl_stand"), { d: RD.stand }), s: XL.grey }], [], hdr([tt("pz_c_nr"), tt("pz_c_gb"), tt("dl_c_z"), tt("dl_c_txt"), tt("dl_c_q"), tt("dl_c_u"), tt("dl_c_ep"), tt("dl_c_amt")])];
       RD.parcels.forEach(function (pc) {
@@ -1988,7 +1988,7 @@
       D.table([{ w: 0.04 }, { w: 0.09 }, { w: 0.25 }, { w: 0.22 }, { w: 0.13, a: "r" }, { w: 0.13, a: "r" }, { w: 0.14, a: "r" }], ["#", tt("pz_c_nr"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")],
         P0.items.map(function (it, i) { return [String(i + 1), it.nr, it.eig || "", it.pae || "", PARZ.brOf(it, P0) ? num(PARZ.dfl(it, P0), 1) : "—", PARZ.pn(it.tmp) ? num(PARZ.pn(it.tmp), 0) : "", PARZ.pn(it.ent) ? chf(PARZ.pn(it.ent)) : ""]; }).concat([{ sum: [tt("pz_ent_sum") + ": " + num(es.d, 1) + " m² / " + num(es.t, 0) + " m²", "CHF " + chf(es.e)] }]), { size: 8 });
     }
-    if (PARZ.entUsed(S.parz) && (S.parz.items || []).length) {
+    if (PARZ.entUsed(S.parz, S) && (S.parz.items || []).length) {
       var RD = DLV.calc(S, S.lang);
       D.heading(tt("dl_h"), { size: 11 }); D.para(fill(tt("dl_stand"), { d: RD.stand }), { size: 7.5, color: [81, 100, 112] });
       PARZ.dlvNotes(RD, tt).forEach(function (s, i) { D.para(s, { size: 7.5, bold: !i, color: i ? [81, 100, 112] : [150, 90, 0], after: 2 }); });

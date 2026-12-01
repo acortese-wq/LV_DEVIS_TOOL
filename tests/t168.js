@@ -36,6 +36,7 @@ const X = 2759000, Y = 1191000;
   ok(Rs.parcels.every(p => p.nr !== '3') && Rs.owners.length === 1, 'Parzelle ohne Leitung/Schacht (3) erscheint nicht und löst keinen Vertrag aus');
   ok(Rs.parcels[1].g === '9004' && Rs.parcels[1].gAs === true && Rs.assumed.g === 1 && Rs.parcels[1].rows[0].ep === 2.075 * 0 + Rs.parcels[1].rows[0].ep, 'ohne Gebietsart: Wiese intensiv (9004) angenommen, als «angenommen» gezählt');
   ok(Rs.owners[0].total === 249 + 432 + Rs.parcels[1].sum + 140, 'Total vereinfacht = Leitung + Schacht + Parzelle 2 + Z600 (' + Rs.owners[0].total + ')');
+  ok(await pg.evaluate(() => { const S = JSON.parse(JSON.stringify(window.__LVD.S())); S.parz.items.forEach(i => { i.eig = ''; i.gb = ''; i.nu = ''; }); const h = PARZ.report(S, window.__LVD.tt, window.__LVD.fill); return /Z411/.test(h) && /zu prüfen|prüfen/.test(h) && /DLV-Entschädigung/.test(h); }), 'Bericht/Druck enthält die DLV-Entschädigung mit Hinweis auch ohne Eingaben');
   await pg.evaluate(() => { const S = window.__LVD.S(); S.parz.items.pop(); S.parz.items[1].gb = '9007'; S.parz.dlvFull = true; S.parz.items[0].sx = {}; S.parz.own = {}; });
   await pg.evaluate(() => { const S = window.__LVD.S(); S.parz.items[0].gb = '9004'; S.parz.items[0].nu = ''; S.parz.own = {}; S.parz.items[0].sx = {}; S.parz.dlvFull = true; window.__LVD.renderResult(); });
   await pg.click('#result [data-go="parz:0"]'); await pg.waitForTimeout(600);
