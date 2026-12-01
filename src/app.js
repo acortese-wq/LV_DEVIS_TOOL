@@ -57,7 +57,7 @@
     });
     if (!S.karte || !Array.isArray(S.karte.lines)) S.karte = { lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.karte.pts)) S.karte.pts = []; if (!Array.isArray(S.karte.sond)) S.karte.sond = []; if (!Array.isArray(S.karte.notes)) S.karte.notes = []; if (!Array.isArray(S.karte.areas)) S.karte.areas = []; if (!Array.isArray(S.karte.wl)) S.karte.wl = []; if (!Array.isArray(S.karte.geb)) S.karte.geb = [];
     if (!S.plan || !Array.isArray(S.plan.lines)) S.plan = { img: "", w: 0, h: 0, cal: {}, lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.plan.pts)) S.plan.pts = []; if (!Array.isArray(S.plan.sond)) S.plan.sond = []; if (!Array.isArray(S.plan.notes)) S.plan.notes = []; if (!Array.isArray(S.plan.areas)) S.plan.areas = []; if (!Array.isArray(S.plan.wl)) S.plan.wl = []; if (!Array.isArray(S.plan.geb)) S.plan.geb = []; if (!S.plan.cal) S.plan.cal = {};
-    if (!S.parz || typeof S.parz !== "object" || !Array.isArray(S.parz.items)) S.parz = { v: 1, stand: "", sig: "", tot: 0, items: [] };
+    if (!S.parz || typeof S.parz !== "object" || !Array.isArray(S.parz.items)) S.parz = { v: 1, stand: "", sig: "", tot: 0, bre: "", items: [] };
     if (!Array.isArray(S.fotos)) S.fotos = []; if (!S.mb || typeof S.mb !== "object") S.mb = { u: "", text: "", aus: [], eigene: "" }; if (!Array.isArray(S.mb.aus)) S.mb.aus = [];
     if (ALLTABS.indexOf(S.tab) < 0) S.tab = "graben";
   }
@@ -1909,9 +1909,9 @@
     S.recs.hon.forEach(function (r) { var h = honCalc(r, sm.netto); if (h.ok) H.push([{ v: r.name }, { v: h.B, s: XL.num }, { v: h.q, s: XL.num }, { v: h.Tm, s: XL.num }, { v: h.Tp, s: XL.num }, { v: num(r.h), s: XL.num }, { v: h.H, s: XL.num }, { v: h.NK, s: XL.num }, { v: h.net, s: XL.sum }]); });
     var G = [[{ v: tt("h_grund"), s: XL.title }], []];
     (T[S.lang] || T.de).g_list.concat([tt("g_lvOnlyDE"), tt("x_stand")]).forEach(function (x) { G.push([{ v: x, s: XL.wrap }]); });
-    var PZ = null; if ((S.parz.items || []).length) { PZ = [[{ v: tt("pz_title"), s: XL.title }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], [{ v: (S.parz.stand ? fill(tt("pz_stand"), { d: S.parz.stand }) + " · " : "") + "swisstopo CadastralWebMap", s: XL.grey }], [],
-        hdr(["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_art"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust"), tt("pz_c_datum"), tt("pz_c_bem")])];
-      S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: PARZ.bzLab(it, S.lang, tt) }, { v: PARZ.nuLab(it, S.lang) }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }]); });
+    var PZ = null; if ((S.parz.items || []).length) { PZ = [[{ v: tt("pz_title"), s: XL.title }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], [{ v: (S.parz.stand ? fill(tt("pz_stand"), { d: S.parz.stand }) + " · " : "") + "swisstopo CadastralWebMap", s: XL.grey }], [],
+        hdr(["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_art"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust"), tt("pz_c_datum"), tt("pz_c_bem"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_bre"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")])];
+      S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: PARZ.bzLab(it, S.lang, tt) }, { v: PARZ.nuLab(it, S.lang) }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }, { v: it.eig || "" }, { v: it.pae || "" }, { v: PARZ.brOf(it, S.parz) || "", s: XL.num }, { v: PARZ.brOf(it, S.parz) ? PARZ.dfl(it, S.parz) : "", s: XL.num }, { v: PARZ.pn(it.tmp) || "", s: XL.num }, { v: PARZ.pn(it.ent) || "", s: XL.num }]); });
       PZ.push([], [{ v: tt("pz_disc"), s: XL.wrap }]); }
     var sheets = [{ name: nm.k, rows: K, cols: [46, 20, 18] }, offerSheet(out, false, used, txt), offerSheet(out, true, used, txt), { name: nm.a, rows: A, cols: [14, 88, 11, 7, 11, 13], freeze: 1 }, { name: nm.z, rows: Z, cols: [14, 88, 11, 7, 11, 13], freeze: 1 },
       { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
@@ -1961,6 +1961,12 @@
       var md = PARZ.mapData && PARZ.mapData(S); if (md) D.map(md, { maxH: 330 });
       D.table([{ w: 0.04 }, { w: 0.09 }, { w: 0.13 }, { w: 0.2 }, { w: 0.08, a: "r" }, { w: 0.15 }, { w: 0.15 }, { w: 0.16 }], ["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust")],
         S.parz.items.map(function (it, i) { return [String(i + 1), { t: it.nr + (it.man ? " (" + tt("pz_man") + ")" : ""), b: true }, it.gem, it.egrid, { t: it.len === "" ? "" : num(it.len, 0), a: "r" }, PARZ.bzLab(it, S.lang, tt), PARZ.nuLab(it, S.lang), tt("pz_z_" + (it.zust || "offen"))]; }), { size: 8 });
+    }
+    if (PARZ.entUsed(S.parz) && (S.parz.items || []).length) {
+      var es = PARZ.entSum(S.parz), P0 = S.parz;
+      D.heading(tt("pz_h_ent"), { size: 11 });
+      D.table([{ w: 0.04 }, { w: 0.09 }, { w: 0.25 }, { w: 0.22 }, { w: 0.13, a: "r" }, { w: 0.13, a: "r" }, { w: 0.14, a: "r" }], ["#", tt("pz_c_nr"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")],
+        P0.items.map(function (it, i) { return [String(i + 1), it.nr, it.eig || "", it.pae || "", PARZ.brOf(it, P0) ? num(PARZ.dfl(it, P0), 1) : "—", PARZ.pn(it.tmp) ? num(PARZ.pn(it.tmp), 0) : "", PARZ.pn(it.ent) ? chf(PARZ.pn(it.ent)) : ""]; }).concat([{ sum: [tt("pz_ent_sum") + ": " + num(es.d, 1) + " m² / " + num(es.t, 0) + " m²", "CHF " + chf(es.e)] }]), { size: 8 });
     }
     D.para(tt("x_stand"), { size: 7.5, color: [100, 116, 128] });
     return D.finish({ title: (k.projekt || tt("title")) + (k.sap ? " · " + k.sap : ""), subject: tt("pdf_title"), author: "Alessandro Cortese" });

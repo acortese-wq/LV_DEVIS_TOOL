@@ -1555,6 +1555,14 @@ html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 .pztag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--panel,#eef1f3);color:var(--ink,#10202b);border:1px solid var(--rule-strong,#c3ced5)}
 .pzmapw{margin:10px 0}
 .pzmap{width:100%;height:auto;max-height:560px;border:1px solid var(--rule,#e4e6e9);border-radius:8px;background:#fff}
+.pzent{width:100%;border-collapse:collapse;font-size:12.5px}
+.pzent th,.pzent td{padding:5px 7px;border-bottom:1px solid var(--rule,#e4e6e9);text-align:left;vertical-align:top}
+.pzent th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft)}
+.pzent .num{text-align:right;white-space:nowrap}
+.pzent .pzeg{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;white-space:nowrap}
+.pzent input,.pzent select{font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--rule-strong,#d3d7dc);border-radius:6px;background:var(--paper,#fff);color:inherit;max-width:100%}
+.pzent input.mini{width:84px}.pzent input.mid{width:130px}.pzent input.wide{width:100%;min-width:140px}
+.pzent tfoot td{font-weight:700;border-top:2px solid var(--rule-strong,#d3d7dc);border-bottom:0}.pzh4{margin:16px 0 6px;font-size:14px}.pzdef{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}.pzwrap{overflow-x:auto}
 @media print{.pztag{background:none;color:#000;border-color:#999}.pztab tr.pzr td{background:none}.pzblk{break-inside:avoid-page}.pztab{font-size:9.5pt}.pztab tr{break-inside:avoid}.pzmap{max-height:none;border:0}.pzblk h3{margin-top:12px}.pznote{font-size:8.5pt}}
 .print-only{display:none}@media print{.print-only{display:block}}
 .kmws .kmmissl li:has(.kmrcfix){display:flex;flex-direction:column;gap:4px}.kmws .kmrcfix{align-self:flex-start;min-height:32px}   /* Knopf «Tiefe anheben» unter der Meldung (30.11.2026) */
@@ -4418,6 +4426,16 @@ TS.en = {
     pz_c_bz: ["Bauzone", "Zone à bâtir", "Zona edificabile", "Building zone"],
     pz_c_nu: ["Nutzung", "Utilisation", "Utilizzazione", "Land use"],
     pz_bzNone: ["ausserhalb Bauzone", "hors zone à bâtir", "fuori zona edificabile", "outside building zone"],
+    pz_h_ent: ["Entschädigung je Parzelle", "Indemnité par parcelle", "Indennità per particella", "Compensation per parcel"],
+    pz_c_eig: ["Eigentümer", "Propriétaire", "Proprietario", "Owner"],
+    pz_c_pae: ["Pächter / Mieter", "Fermier / locataire", "Affittuario / inquilino", "Tenant / lessee"],
+    pz_c_bre: ["Streifenbreite m", "Largeur de bande m", "Larghezza fascia m", "Strip width m"],
+    pz_c_dfl: ["Dauerfläche m²", "Surface permanente m²", "Superficie permanente m²", "Permanent area m²"],
+    pz_c_tfl: ["Temporäre Fläche m²", "Surface temporaire m²", "Superficie temporanea m²", "Temporary area m²"],
+    pz_c_ent: ["Entschädigung CHF", "Indemnité CHF", "Indennità CHF", "Compensation CHF"],
+    pz_bre_def: ["Streifenbreite (Vorgabe) m", "Largeur de bande (défaut) m", "Larghezza fascia (predefinita) m", "Strip width (default) m"],
+    pz_ent_hint: ["Dauerfläche = Länge × Breite. Temporäre Fläche (Arbeitsstreifen, Installationsplatz) und Entschädigung von Hand eintragen.", "Surface permanente = longueur × largeur. Surface temporaire (bande de travail, place d'installation) et indemnité à saisir à la main.", "Superficie permanente = lunghezza × larghezza. Superficie temporanea (fascia di lavoro, area di cantiere) e indennità da inserire a mano.", "Permanent area = length × width. Enter temporary area (working strip, site area) and compensation by hand."],
+    pz_ent_sum: ["Total", "Total", "Totale", "Total"],
     pz_open: ["Parzellen öffnen", "Ouvrir les parcelles", "Apri le particelle", "Open parcels"],
     pz_title: ["Betroffene Parzellen", "Parcelles concernées", "Particelle interessate", "Affected parcels"],
     pz_query: ["Parzellen abfragen", "Interroger les parcelles", "Interroga le particelle", "Query parcels"],
@@ -7445,7 +7463,7 @@ var LVM = (function () {
       recs: recs, idx: idx, sond: { m3: "", einfHand: false }, wasser: { h: "", sumpf: "" }, be: { pct: "1", regie: "3" }, dichte: "2.4", bau: "allein", v3d: null, mwst: "8.1", reserve: "0", genau: "10",
       par: { ns: "0.10", deckG: "0.03", deckS: "0.035", deckK: "0.04", gehMin: "0.06", gehMax: "0.12", strMin: "0.09", strMax: "0.20", kanMin: "0.12", kanMax: "0.30" },
       D: { wl: { ts: [1.50, 1.00, 1.00], bo: [1.50, 1.00, 1.00], sg: [2.00, 1.20, 1.20], zs: [1.00, 0.80, 1.00] }, fund: { "CAB 1-3 L": [1.00, 0.60, 0.80], "C 50": [1.20, 0.70, 0.80] } },
-      parz: { v: 1, stand: "", sig: "", tot: 0, items: [] }, ui: { closed: {}, xo: {}, printDraw: true } };
+      parz: { v: 1, stand: "", sig: "", tot: 0, bre: "", items: [] }, ui: { closed: {}, xo: {}, printDraw: true } };
   }
   function phaseList(cfg) { /* feste q-Werte aus PHDEF; Auswahl aus dem Datensatz */
     return PHDEF.map(function (d) { var x = (cfg.ph || []).filter(function (p) { return p.k === d[0]; })[0]; return { k: d[0], q: d[2], on: x ? !!x.on : d[3], lab: d[1] }; });
@@ -12552,6 +12570,23 @@ var PARZ = (function () {
   /* ---------- Darstellung ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fm(v) { return (Math.round(v * 10) / 10).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  /* Entschädigung je Parzelle: Dauerfläche = Länge × Streifenbreite (je Parzelle oder Vorgabe des Projekts), temporäre Fläche und Entschädigung von Hand */
+  function pn(v) { var x = parseFloat(String(v == null ? "" : v).replace(/['’\s]/g, "").replace(",", ".")); return isFinite(x) ? x : 0; }
+  function brOf(it, P) { return pn(it.bre) > 0 ? pn(it.bre) : pn(P && P.bre); }
+  function dfl(it, P) { return Math.round(pn(it.len) * brOf(it, P) * 10) / 10; }
+  function entSum(P) { var s = { d: 0, t: 0, e: 0 }; (P.items || []).forEach(function (i) { s.d += dfl(i, P); s.t += pn(i.tmp); s.e += pn(i.ent); }); return s; }
+  function entUsed(P) { return !!(pn(P.bre) || (P.items || []).some(function (i) { return i.eig || i.pae || pn(i.bre) || pn(i.tmp) || pn(i.ent); })); }
+  function fch(v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function entTable(S, tt, ed) {
+    var P = S.parz, items = P.items || []; if (!items.length) return ""; var s = entSum(P), id = ed ? "" : "";
+    var def = ed ? '<div class="pzdef"><label>' + esc(tt("pz_bre_def")) + ' <input class="mini" data-pzg="bre" inputmode="decimal" value="' + esc(P.bre || "") + '"></label> <span class="hint">' + esc(tt("pz_ent_hint")) + "</span></div>" : "";
+    var th = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_eig")) + "</th><th>" + esc(tt("pz_c_pae")) + "</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th class='num'>" + esc(tt("pz_c_bre")) + "</th><th class='num'>" + esc(tt("pz_c_dfl")) + "</th><th class='num'>" + esc(tt("pz_c_tfl")) + "</th><th class='num'>" + esc(tt("pz_c_ent")) + "</th></tr></thead>";
+    var rows = items.map(function (it, i) {
+      var inp = function (k, cls, lab) { return ed ? '<input class="' + cls + '" data-pz="' + k + '" data-i="' + i + '" value="' + esc(it[k] || "") + '" aria-label="' + esc(tt(lab)) + '" inputmode="' + (cls === "mini" ? "decimal" : "text") + '">' : esc(it[k] || ""); };
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + "</td><td>" + inp("eig", "mid", "pz_c_eig") + "</td><td>" + inp("pae", "mid", "pz_c_pae") + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + '</td><td class="num">' + (ed ? inp("bre", "mini", "pz_c_bre") : esc(it.bre || (P.bre ? P.bre : ""))) + '</td><td class="num" data-dfl="' + i + '">' + (brOf(it, P) ? fm(dfl(it, P)) : "—") + '</td><td class="num">' + inp("tmp", "mini", "pz_c_tfl") + '</td><td class="num">' + inp("ent", "mini", "pz_c_ent") + "</td></tr>"; }).join("");
+    var tot = '<tr class="pztot"><td colspan="6">' + esc(tt("pz_ent_sum")) + '</td><td class="num" data-tot="d">' + fm(s.d) + '</td><td class="num" data-tot="t">' + fm(s.t) + '</td><td class="num" data-tot="e">' + fch(s.e) + "</td></tr>";
+    return '<h4 class="pzh4">' + esc(tt("pz_h_ent")) + "</h4>" + def + '<div class="pzwrap"><table class="pzent pzx">' + th + "<tbody>" + rows + "</tbody><tfoot>" + tot + "</tfoot></table></div>";
+  }
   function artLab(tt, a) { return a ? tt("pz_art_" + a) : "—"; }
   function zLab(tt, z) { return tt("pz_z_" + (z || "offen")); }
   function mapSvg(S, tt, uid) {
@@ -12602,11 +12637,11 @@ var PARZ = (function () {
       }).join("");
     };
     var th = '<thead><tr><th>#</th><th>' + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gem")) + "</th><th>EGRID</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th>" + esc(tt("pz_c_art")) + "</th><th>" + esc(tt("pz_c_bz")) + "</th><th>" + esc(tt("pz_c_nu")) + "</th><th>" + esc(tt("pz_c_zust")) + "</th><th>" + esc(tt("pz_c_datum")) + "</th><th>" + esc(tt("pz_c_bem")) + "</th>";
-    if (mode === "print") return items.length ? '<div class="pzblk print-only">' + head + stat + touch + mapSvg(S, tt, "p") + '<table class="pztab">' + th + "</tr></thead><tbody>" + rows(false) + "</tbody></table><p class=\"pznote\">" + esc(tt("pz_disc")) + "</p></div>" : "";
+    if (mode === "print") return items.length ? '<div class="pzblk print-only">' + head + stat + touch + mapSvg(S, tt, "p") + '<table class="pztab">' + th + "</tr></thead><tbody>" + rows(false) + "</tbody></table>" + (entUsed(P) ? entTable(S, tt, false) : "") + "<p class=\"pznote\">" + esc(tt("pz_disc")) + "</p></div>" : "";
     var bar = '<div class="pzbar no-print"><button type="button" class="btn" data-pzrun="1"' + (busy || !T.length ? " disabled" : "") + ">" + esc(tt(P.stand ? "pz_requery" : "pz_query")) + '</button><button type="button" class="btn ghost" data-pzadd="1">' + esc(tt("pz_add")) + '</button><span class="pzprog" role="status" aria-live="polite">' + (busy ? esc(fill(tt("pz_loading"), { n: prog.split("/")[0], m: prog.split("/")[1] })) : "") + "</span></div>";
     var empty = !items.length ? '<p class="pzstat no-print">' + esc(T.length ? tt("pz_none") : tt("pz_nolines")) + "</p>" : "";
     var tab = items.length ? '<div class="pzwrap no-print"><table class="pztab">' + th + '<th class="no-print"><span class="vh">' + esc(tt("pz_del")) + '</span></th></tr></thead><tbody>' + rows(true) + "</tbody></table></div>" : "";
-    return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, mode === "dock" ? "d" : "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
+    return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, mode === "dock" ? "d" : "e") + "</div>" : "") + '<div class="no-print">' + entTable(S, tt, true) + "</div>" + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
   }
 
   /* Daten für das PDF (Vektor): Trasse, Parzellenflächen mit Nummern in einem Ausschnitt um die Trasse */
@@ -12629,7 +12664,7 @@ var PARZ = (function () {
     var body = items.map(function (it, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + (it.man ? " <small>(" + esc(tt("pz_man")) + ")</small>" : "") + "</td><td>" + esc(it.gem) + '</td><td class="pzeg">' + esc(it.egrid) + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + (it.rand ? " <small>(" + esc(tt("pz_touchS")) + ")</small>" : "") + "</td><td>" + esc(artLab(tt, it.art)) + "</td><td>" + esc(bzLab(it, S.lang, tt)) + "</td><td>" + esc(nuLab(it, S.lang)) + "</td><td>" + esc(zLab(tt, it.zust)) + "</td><td>" + esc(it.datum) + "</td><td>" + esc(it.bem) + "</td></tr>"; }).join("");
     return '<section class="rp-sec rp-parz"><h2>' + esc(tt("pz_title")) + "</h2><p>" + esc(fill(tt("pz_sum"), { n: items.length, l: fm(tot) })) + (P.stand ? " · " + esc(fill(tt("pz_stand"), { d: P.stand })) : "") + "</p>" +
       (changed ? "<p><b>" + esc(tt("pz_changed")) + "</b></p>" : "") + (items.some(function (i) { return i.rand; }) ? "<p><small>" + esc(tt("pz_touchNote")) + "</small></p>" : "") +
-      mapSvg(S, tt, "r") + '<table class="rp-tab pztab">' + th + "<tbody>" + body + "</tbody></table><p><small>" + esc(tt("pz_disc")) + "</small></p></section>";
+      mapSvg(S, tt, "r") + '<table class="rp-tab pztab">' + th + "<tbody>" + body + "</tbody></table>" + (entUsed(P) ? entTable(S, tt, false) : "") + "<p><small>" + esc(tt("pz_disc")) + "</small></p></section>";
   }
   /* ---------- Bedienung (einmal am Ergebnisbereich) ---------- */
   function init(o) {
@@ -12641,14 +12676,20 @@ var PARZ = (function () {
       P.items.splice(+t.getAttribute("data-pzdel"), 1); cx.save(); cx.rerender();
     });
     var chg = function (e) { var t = e.target; if (!t.getAttribute || !t.getAttribute("data-pz")) return; var it = cx.S().parz.items[+t.getAttribute("data-i")]; if (!it) return; var kk = t.getAttribute("data-pz"); it[kk] = t.value; if (kk === "bz") { it.bzMan = 1; it.bzf = ""; it.bzc = ""; } if (kk === "nu") { it.nuMan = 1; it.nuf = it.nui = it.nue = ""; } cx.save();
-      if (e.type === "change" && /^(art|zust)$/.test(t.getAttribute("data-pz"))) cx.rerender(); };
+      if (e.type === "change" && /^(art|zust)$/.test(t.getAttribute("data-pz"))) cx.rerender(); else recalc(o.root); };
+    function recalc(root) {   /* Dauerfläche und Summen an Ort aktualisieren (kein Neuzeichnen: Tab-Taste und Eingabe bleiben erhalten) */
+      var Pj = cx.S().parz, s = entSum(Pj); [].forEach.call(root.querySelectorAll("[data-dfl]"), function (c) { var it = Pj.items[+c.getAttribute("data-dfl")]; if (it) c.textContent = brOf(it, Pj) ? fm(dfl(it, Pj)) : "—"; });
+      [["d", fm(s.d)], ["t", fm(s.t)], ["e", fch(s.e)]].forEach(function (a) { [].forEach.call(root.querySelectorAll('[data-tot="' + a[0] + '"]'), function (c) { c.textContent = a[1]; }); });
+    }
+    var chg2 = function (e) { var t = e.target; if (!t.getAttribute || t.getAttribute("data-pzg") !== "bre") return; cx.S().parz.bre = t.value; cx.save(); recalc(o.root); };
+    o.root.addEventListener("input", chg2); o.root.addEventListener("change", chg2);
     o.root.addEventListener("input", chg); o.root.addEventListener("change", chg);
   }
   function lines(S, tt, fill) {   /* kurze Textfassung für Assistent und Export */
     var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
     return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + (bzLab(p, S.lang, tt) ? " · " + bzLab(p, S.lang, tt) : "") + (nuLab(p, S.lang) ? " · " + nuLab(p, S.lang) : "") + " · " + zLab(tt, p.zust); });
   }
-  return { bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+  return { pn: pn, dfl: dfl, brOf: brOf, entSum: entSum, entUsed: entUsed, bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
 })();
 
 </script>
@@ -12712,7 +12753,7 @@ var PARZ = (function () {
     });
     if (!S.karte || !Array.isArray(S.karte.lines)) S.karte = { lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.karte.pts)) S.karte.pts = []; if (!Array.isArray(S.karte.sond)) S.karte.sond = []; if (!Array.isArray(S.karte.notes)) S.karte.notes = []; if (!Array.isArray(S.karte.areas)) S.karte.areas = []; if (!Array.isArray(S.karte.wl)) S.karte.wl = []; if (!Array.isArray(S.karte.geb)) S.karte.geb = [];
     if (!S.plan || !Array.isArray(S.plan.lines)) S.plan = { img: "", w: 0, h: 0, cal: {}, lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.plan.pts)) S.plan.pts = []; if (!Array.isArray(S.plan.sond)) S.plan.sond = []; if (!Array.isArray(S.plan.notes)) S.plan.notes = []; if (!Array.isArray(S.plan.areas)) S.plan.areas = []; if (!Array.isArray(S.plan.wl)) S.plan.wl = []; if (!Array.isArray(S.plan.geb)) S.plan.geb = []; if (!S.plan.cal) S.plan.cal = {};
-    if (!S.parz || typeof S.parz !== "object" || !Array.isArray(S.parz.items)) S.parz = { v: 1, stand: "", sig: "", tot: 0, items: [] };
+    if (!S.parz || typeof S.parz !== "object" || !Array.isArray(S.parz.items)) S.parz = { v: 1, stand: "", sig: "", tot: 0, bre: "", items: [] };
     if (!Array.isArray(S.fotos)) S.fotos = []; if (!S.mb || typeof S.mb !== "object") S.mb = { u: "", text: "", aus: [], eigene: "" }; if (!Array.isArray(S.mb.aus)) S.mb.aus = [];
     if (ALLTABS.indexOf(S.tab) < 0) S.tab = "graben";
   }
@@ -14564,9 +14605,9 @@ var PARZ = (function () {
     S.recs.hon.forEach(function (r) { var h = honCalc(r, sm.netto); if (h.ok) H.push([{ v: r.name }, { v: h.B, s: XL.num }, { v: h.q, s: XL.num }, { v: h.Tm, s: XL.num }, { v: h.Tp, s: XL.num }, { v: num(r.h), s: XL.num }, { v: h.H, s: XL.num }, { v: h.NK, s: XL.num }, { v: h.net, s: XL.sum }]); });
     var G = [[{ v: tt("h_grund"), s: XL.title }], []];
     (T[S.lang] || T.de).g_list.concat([tt("g_lvOnlyDE"), tt("x_stand")]).forEach(function (x) { G.push([{ v: x, s: XL.wrap }]); });
-    var PZ = null; if ((S.parz.items || []).length) { PZ = [[{ v: tt("pz_title"), s: XL.title }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], [{ v: (S.parz.stand ? fill(tt("pz_stand"), { d: S.parz.stand }) + " · " : "") + "swisstopo CadastralWebMap", s: XL.grey }], [],
-        hdr(["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_art"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust"), tt("pz_c_datum"), tt("pz_c_bem")])];
-      S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: PARZ.bzLab(it, S.lang, tt) }, { v: PARZ.nuLab(it, S.lang) }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }]); });
+    var PZ = null; if ((S.parz.items || []).length) { PZ = [[{ v: tt("pz_title"), s: XL.title }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], [{ v: (S.parz.stand ? fill(tt("pz_stand"), { d: S.parz.stand }) + " · " : "") + "swisstopo CadastralWebMap", s: XL.grey }], [],
+        hdr(["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_art"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust"), tt("pz_c_datum"), tt("pz_c_bem"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_bre"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")])];
+      S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: PARZ.bzLab(it, S.lang, tt) }, { v: PARZ.nuLab(it, S.lang) }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }, { v: it.eig || "" }, { v: it.pae || "" }, { v: PARZ.brOf(it, S.parz) || "", s: XL.num }, { v: PARZ.brOf(it, S.parz) ? PARZ.dfl(it, S.parz) : "", s: XL.num }, { v: PARZ.pn(it.tmp) || "", s: XL.num }, { v: PARZ.pn(it.ent) || "", s: XL.num }]); });
       PZ.push([], [{ v: tt("pz_disc"), s: XL.wrap }]); }
     var sheets = [{ name: nm.k, rows: K, cols: [46, 20, 18] }, offerSheet(out, false, used, txt), offerSheet(out, true, used, txt), { name: nm.a, rows: A, cols: [14, 88, 11, 7, 11, 13], freeze: 1 }, { name: nm.z, rows: Z, cols: [14, 88, 11, 7, 11, 13], freeze: 1 },
       { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
@@ -14616,6 +14657,12 @@ var PARZ = (function () {
       var md = PARZ.mapData && PARZ.mapData(S); if (md) D.map(md, { maxH: 330 });
       D.table([{ w: 0.04 }, { w: 0.09 }, { w: 0.13 }, { w: 0.2 }, { w: 0.08, a: "r" }, { w: 0.15 }, { w: 0.15 }, { w: 0.16 }], ["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust")],
         S.parz.items.map(function (it, i) { return [String(i + 1), { t: it.nr + (it.man ? " (" + tt("pz_man") + ")" : ""), b: true }, it.gem, it.egrid, { t: it.len === "" ? "" : num(it.len, 0), a: "r" }, PARZ.bzLab(it, S.lang, tt), PARZ.nuLab(it, S.lang), tt("pz_z_" + (it.zust || "offen"))]; }), { size: 8 });
+    }
+    if (PARZ.entUsed(S.parz) && (S.parz.items || []).length) {
+      var es = PARZ.entSum(S.parz), P0 = S.parz;
+      D.heading(tt("pz_h_ent"), { size: 11 });
+      D.table([{ w: 0.04 }, { w: 0.09 }, { w: 0.25 }, { w: 0.22 }, { w: 0.13, a: "r" }, { w: 0.13, a: "r" }, { w: 0.14, a: "r" }], ["#", tt("pz_c_nr"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")],
+        P0.items.map(function (it, i) { return [String(i + 1), it.nr, it.eig || "", it.pae || "", PARZ.brOf(it, P0) ? num(PARZ.dfl(it, P0), 1) : "—", PARZ.pn(it.tmp) ? num(PARZ.pn(it.tmp), 0) : "", PARZ.pn(it.ent) ? chf(PARZ.pn(it.ent)) : ""]; }).concat([{ sum: [tt("pz_ent_sum") + ": " + num(es.d, 1) + " m² / " + num(es.t, 0) + " m²", "CHF " + chf(es.e)] }]), { size: 8 });
     }
     D.para(tt("x_stand"), { size: 7.5, color: [100, 116, 128] });
     return D.finish({ title: (k.projekt || tt("title")) + (k.sap ? " · " + k.sap : ""), subject: tt("pdf_title"), author: "Alessandro Cortese" });

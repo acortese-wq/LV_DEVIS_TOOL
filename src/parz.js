@@ -145,6 +145,23 @@ var PARZ = (function () {
   /* ---------- Darstellung ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fm(v) { return (Math.round(v * 10) / 10).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  /* Entschädigung je Parzelle: Dauerfläche = Länge × Streifenbreite (je Parzelle oder Vorgabe des Projekts), temporäre Fläche und Entschädigung von Hand */
+  function pn(v) { var x = parseFloat(String(v == null ? "" : v).replace(/['’\s]/g, "").replace(",", ".")); return isFinite(x) ? x : 0; }
+  function brOf(it, P) { return pn(it.bre) > 0 ? pn(it.bre) : pn(P && P.bre); }
+  function dfl(it, P) { return Math.round(pn(it.len) * brOf(it, P) * 10) / 10; }
+  function entSum(P) { var s = { d: 0, t: 0, e: 0 }; (P.items || []).forEach(function (i) { s.d += dfl(i, P); s.t += pn(i.tmp); s.e += pn(i.ent); }); return s; }
+  function entUsed(P) { return !!(pn(P.bre) || (P.items || []).some(function (i) { return i.eig || i.pae || pn(i.bre) || pn(i.tmp) || pn(i.ent); })); }
+  function fch(v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function entTable(S, tt, ed) {
+    var P = S.parz, items = P.items || []; if (!items.length) return ""; var s = entSum(P), id = ed ? "" : "";
+    var def = ed ? '<div class="pzdef"><label>' + esc(tt("pz_bre_def")) + ' <input class="mini" data-pzg="bre" inputmode="decimal" value="' + esc(P.bre || "") + '"></label> <span class="hint">' + esc(tt("pz_ent_hint")) + "</span></div>" : "";
+    var th = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_eig")) + "</th><th>" + esc(tt("pz_c_pae")) + "</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th class='num'>" + esc(tt("pz_c_bre")) + "</th><th class='num'>" + esc(tt("pz_c_dfl")) + "</th><th class='num'>" + esc(tt("pz_c_tfl")) + "</th><th class='num'>" + esc(tt("pz_c_ent")) + "</th></tr></thead>";
+    var rows = items.map(function (it, i) {
+      var inp = function (k, cls, lab) { return ed ? '<input class="' + cls + '" data-pz="' + k + '" data-i="' + i + '" value="' + esc(it[k] || "") + '" aria-label="' + esc(tt(lab)) + '" inputmode="' + (cls === "mini" ? "decimal" : "text") + '">' : esc(it[k] || ""); };
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + "</td><td>" + inp("eig", "mid", "pz_c_eig") + "</td><td>" + inp("pae", "mid", "pz_c_pae") + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + '</td><td class="num">' + (ed ? inp("bre", "mini", "pz_c_bre") : esc(it.bre || (P.bre ? P.bre : ""))) + '</td><td class="num" data-dfl="' + i + '">' + (brOf(it, P) ? fm(dfl(it, P)) : "—") + '</td><td class="num">' + inp("tmp", "mini", "pz_c_tfl") + '</td><td class="num">' + inp("ent", "mini", "pz_c_ent") + "</td></tr>"; }).join("");
+    var tot = '<tr class="pztot"><td colspan="6">' + esc(tt("pz_ent_sum")) + '</td><td class="num" data-tot="d">' + fm(s.d) + '</td><td class="num" data-tot="t">' + fm(s.t) + '</td><td class="num" data-tot="e">' + fch(s.e) + "</td></tr>";
+    return '<h4 class="pzh4">' + esc(tt("pz_h_ent")) + "</h4>" + def + '<div class="pzwrap"><table class="pzent pzx">' + th + "<tbody>" + rows + "</tbody><tfoot>" + tot + "</tfoot></table></div>";
+  }
   function artLab(tt, a) { return a ? tt("pz_art_" + a) : "—"; }
   function zLab(tt, z) { return tt("pz_z_" + (z || "offen")); }
   function mapSvg(S, tt, uid) {
@@ -195,11 +212,11 @@ var PARZ = (function () {
       }).join("");
     };
     var th = '<thead><tr><th>#</th><th>' + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gem")) + "</th><th>EGRID</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th>" + esc(tt("pz_c_art")) + "</th><th>" + esc(tt("pz_c_bz")) + "</th><th>" + esc(tt("pz_c_nu")) + "</th><th>" + esc(tt("pz_c_zust")) + "</th><th>" + esc(tt("pz_c_datum")) + "</th><th>" + esc(tt("pz_c_bem")) + "</th>";
-    if (mode === "print") return items.length ? '<div class="pzblk print-only">' + head + stat + touch + mapSvg(S, tt, "p") + '<table class="pztab">' + th + "</tr></thead><tbody>" + rows(false) + "</tbody></table><p class=\"pznote\">" + esc(tt("pz_disc")) + "</p></div>" : "";
+    if (mode === "print") return items.length ? '<div class="pzblk print-only">' + head + stat + touch + mapSvg(S, tt, "p") + '<table class="pztab">' + th + "</tr></thead><tbody>" + rows(false) + "</tbody></table>" + (entUsed(P) ? entTable(S, tt, false) : "") + "<p class=\"pznote\">" + esc(tt("pz_disc")) + "</p></div>" : "";
     var bar = '<div class="pzbar no-print"><button type="button" class="btn" data-pzrun="1"' + (busy || !T.length ? " disabled" : "") + ">" + esc(tt(P.stand ? "pz_requery" : "pz_query")) + '</button><button type="button" class="btn ghost" data-pzadd="1">' + esc(tt("pz_add")) + '</button><span class="pzprog" role="status" aria-live="polite">' + (busy ? esc(fill(tt("pz_loading"), { n: prog.split("/")[0], m: prog.split("/")[1] })) : "") + "</span></div>";
     var empty = !items.length ? '<p class="pzstat no-print">' + esc(T.length ? tt("pz_none") : tt("pz_nolines")) + "</p>" : "";
     var tab = items.length ? '<div class="pzwrap no-print"><table class="pztab">' + th + '<th class="no-print"><span class="vh">' + esc(tt("pz_del")) + '</span></th></tr></thead><tbody>' + rows(true) + "</tbody></table></div>" : "";
-    return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, mode === "dock" ? "d" : "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
+    return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, mode === "dock" ? "d" : "e") + "</div>" : "") + '<div class="no-print">' + entTable(S, tt, true) + "</div>" + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
   }
 
   /* Daten für das PDF (Vektor): Trasse, Parzellenflächen mit Nummern in einem Ausschnitt um die Trasse */
@@ -222,7 +239,7 @@ var PARZ = (function () {
     var body = items.map(function (it, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + (it.man ? " <small>(" + esc(tt("pz_man")) + ")</small>" : "") + "</td><td>" + esc(it.gem) + '</td><td class="pzeg">' + esc(it.egrid) + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + (it.rand ? " <small>(" + esc(tt("pz_touchS")) + ")</small>" : "") + "</td><td>" + esc(artLab(tt, it.art)) + "</td><td>" + esc(bzLab(it, S.lang, tt)) + "</td><td>" + esc(nuLab(it, S.lang)) + "</td><td>" + esc(zLab(tt, it.zust)) + "</td><td>" + esc(it.datum) + "</td><td>" + esc(it.bem) + "</td></tr>"; }).join("");
     return '<section class="rp-sec rp-parz"><h2>' + esc(tt("pz_title")) + "</h2><p>" + esc(fill(tt("pz_sum"), { n: items.length, l: fm(tot) })) + (P.stand ? " · " + esc(fill(tt("pz_stand"), { d: P.stand })) : "") + "</p>" +
       (changed ? "<p><b>" + esc(tt("pz_changed")) + "</b></p>" : "") + (items.some(function (i) { return i.rand; }) ? "<p><small>" + esc(tt("pz_touchNote")) + "</small></p>" : "") +
-      mapSvg(S, tt, "r") + '<table class="rp-tab pztab">' + th + "<tbody>" + body + "</tbody></table><p><small>" + esc(tt("pz_disc")) + "</small></p></section>";
+      mapSvg(S, tt, "r") + '<table class="rp-tab pztab">' + th + "<tbody>" + body + "</tbody></table>" + (entUsed(P) ? entTable(S, tt, false) : "") + "<p><small>" + esc(tt("pz_disc")) + "</small></p></section>";
   }
   /* ---------- Bedienung (einmal am Ergebnisbereich) ---------- */
   function init(o) {
@@ -234,12 +251,18 @@ var PARZ = (function () {
       P.items.splice(+t.getAttribute("data-pzdel"), 1); cx.save(); cx.rerender();
     });
     var chg = function (e) { var t = e.target; if (!t.getAttribute || !t.getAttribute("data-pz")) return; var it = cx.S().parz.items[+t.getAttribute("data-i")]; if (!it) return; var kk = t.getAttribute("data-pz"); it[kk] = t.value; if (kk === "bz") { it.bzMan = 1; it.bzf = ""; it.bzc = ""; } if (kk === "nu") { it.nuMan = 1; it.nuf = it.nui = it.nue = ""; } cx.save();
-      if (e.type === "change" && /^(art|zust)$/.test(t.getAttribute("data-pz"))) cx.rerender(); };
+      if (e.type === "change" && /^(art|zust)$/.test(t.getAttribute("data-pz"))) cx.rerender(); else recalc(o.root); };
+    function recalc(root) {   /* Dauerfläche und Summen an Ort aktualisieren (kein Neuzeichnen: Tab-Taste und Eingabe bleiben erhalten) */
+      var Pj = cx.S().parz, s = entSum(Pj); [].forEach.call(root.querySelectorAll("[data-dfl]"), function (c) { var it = Pj.items[+c.getAttribute("data-dfl")]; if (it) c.textContent = brOf(it, Pj) ? fm(dfl(it, Pj)) : "—"; });
+      [["d", fm(s.d)], ["t", fm(s.t)], ["e", fch(s.e)]].forEach(function (a) { [].forEach.call(root.querySelectorAll('[data-tot="' + a[0] + '"]'), function (c) { c.textContent = a[1]; }); });
+    }
+    var chg2 = function (e) { var t = e.target; if (!t.getAttribute || t.getAttribute("data-pzg") !== "bre") return; cx.S().parz.bre = t.value; cx.save(); recalc(o.root); };
+    o.root.addEventListener("input", chg2); o.root.addEventListener("change", chg2);
     o.root.addEventListener("input", chg); o.root.addEventListener("change", chg);
   }
   function lines(S, tt, fill) {   /* kurze Textfassung für Assistent und Export */
     var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
     return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + (bzLab(p, S.lang, tt) ? " · " + bzLab(p, S.lang, tt) : "") + (nuLab(p, S.lang) ? " · " + nuLab(p, S.lang) : "") + " · " + zLab(tt, p.zust); });
   }
-  return { bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+  return { pn: pn, dfl: dfl, brOf: brOf, entSum: entSum, entUsed: entUsed, bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
 })();
