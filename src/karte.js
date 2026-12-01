@@ -2762,19 +2762,21 @@
     }
     function rcCheck() {
       var it = [], f1 = function (v) { return (Math.round(v * 10) / 10).toLocaleString("de-CH"); }, R = richt();
+      /* Ort des Fehlers (6. Eintrag): Punkt auf der Linie bei Abstand d (Profil-Einheiten) – das Zeichen steht dort, nicht in der Linienmitte */
+      var at = function (l, hz, d) { var L1 = lineLen(l.pts); return atDist(l.pts, Math.max(0, Math.min(L1, hz && hz.L ? d / hz.L * L1 : d))); };
       M.lines.forEach(function (l, i) {
         if (l.pts.length < 2) return; var n = i + 1, c = cfgOf(l), pl = pipeList(c), L0 = lineLen(l.pts); if (!pl.length && l.rohr && parseInt(l.rohr.dn, 10)) pl = [[parseInt(l.rohr.dn, 10), 1]];
-        if (!l.s && !l.from && !l.sK) it.push([l.id, "y", tt("rc_t_s").replace("{n}", n)]);
-        if (!l.e && !l.to && !l.eK) it.push([l.id, "y", tt("rc_t_e").replace("{n}", n)]);
+        if (!l.s && !l.from && !l.sK) it.push([l.id, "y", tt("rc_t_s").replace("{n}", n), 0, null, l.pts[0].slice()]);
+        if (!l.e && !l.to && !l.eK) it.push([l.id, "y", tt("rc_t_e").replace("{n}", n), 0, null, l.pts[l.pts.length - 1].slice()]);
         var hz = hzOf(l); if (l.hzArt === "luft" || l.hzArt === "bohr") it.push([l.id, "y", tt("pf_airwarn").replace("{n}", n)]);
-        if (hz && hz.P && !l.hzArt) { var dv = 0, dw = 0; hz.P.forEach(function (q) { var ch = hz.h0 + (hz.h1 - hz.h0) * (hz.L ? q[0] / hz.L : 0), df = q[1] - ch; if (df < dv) dv = df; if (df > dw) dw = df; }); if (-dv > PFD) it.push([l.id, "y", tt("pf_valley").replace("{n}", n).replace("{m}", Math.round(-dv))]); else if (dw > PFD) it.push([l.id, "y", tt("pf_hill").replace("{n}", n).replace("{m}", Math.round(dw))]); }
+        var dvq = 0, dwq = 0; if (hz && hz.P && !l.hzArt) { var dv = 0, dw = 0; hz.P.forEach(function (q) { var ch = hz.h0 + (hz.h1 - hz.h0) * (hz.L ? q[0] / hz.L : 0), df = q[1] - ch; if (df < dv) { dv = df; dvq = q[0]; } if (df > dw) { dw = df; dwq = q[0]; } }); if (-dv > PFD) it.push([l.id, "y", tt("pf_valley").replace("{n}", n).replace("{m}", Math.round(-dv)), 0, null, at(l, hz, dvq)]); else if (dw > PFD) it.push([l.id, "y", tt("pf_hill").replace("{n}", n).replace("{m}", Math.round(dw)), 0, null, at(l, hz, dwq)]); }
         var cmin = pfNum(PFC.min), cmax = pfNum(PFC.max), cv = null;
         if (!l.hzArt) cv = coverOf(l); else if (l.hzArt === "bohr" && hz && hz.P) { var a0 = pfNum(l.hzH0), a1 = pfNum(l.hzH1), g0 = a0 != null ? a0 : hz.h0, g1 = a1 != null ? a1 : hz.h1; cv = Math.min.apply(null, hz.P.map(function (q) { return q[1] - (g0 + (g1 - g0) * (hz.L ? q[0] / hz.L : 0)); })) - lineDN(l) / 2000; }
-        if (cv != null && cmin != null && cv < cmin - 1e-9) it.push([l.id, "r", tt("rc_cov_min").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmin), 0, !l.hzArt && c.fl !== "roh" ? fixT(l) : null]);
-        if (cv != null && cmax != null && cv > cmax + 1e-9 && !l.hzArt) it.push([l.id, "y", tt("rc_cov_max").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmax)]);
+        if (cv != null && cmin != null && cv < cmin - 1e-9) it.push([l.id, "r", tt("rc_cov_min").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmin), 0, !l.hzArt && c.fl !== "roh" ? fixT(l) : null, hz && hz.P && hz.P.length ? at(l, hz, (function () { var bq = hz.P[0], bd = 1e9; hz.P.forEach(function (q) { var d0 = q[1] - (hz.h0 + (hz.h1 - hz.h0) * (hz.L ? q[0] / hz.L : 0)); if (d0 < bd) { bd = d0; bq = q; } }); return bq[0]; })()) : null]);
+        if (cv != null && cmax != null && cv > cmax + 1e-9 && !l.hzArt) it.push([l.id, "y", tt("rc_cov_max").replace("{n}", n).replace("{c}", f1(cv)).replace("{m}", cmax), 0, null, hz && hz.P && hz.P.length ? at(l, hz, (function () { var bq = hz.P[0], bd = -1e9; hz.P.forEach(function (q) { var d0 = q[1] - (hz.h0 + (hz.h1 - hz.h0) * (hz.L ? q[0] / hz.L : 0)); if (d0 > bd) { bd = d0; bq = q; } }); return bq[0]; })()) : null]);
         if (hz && hz.max > GR) it.push([l.id, "y", tt("rc_steil").replace("{n}", n).replace("{m}", Math.round(hz.max)).replace("{g}", GR)]);
         if (L0 > R) it.push([l.id, "y", tt("rc_dist").replace("{n}", n).replace("{l}", f1(L0)).replace("{r}", R)]);
-        if (pl.length) { var rmin = pl.some(function (e) { return e[0] >= 100; }) ? 3 : 1, dn = rmin === 3 ? "100" : "55"; for (var k = 1; k < l.pts.length - 1; k++) { var b = bendOf(l, k); if (b && b.r < rmin) it.push([l.id, "r", tt("rc_bend").replace("{n}", n).replace("{k}", k).replace("{r}", f1(b.r)).replace("{m}", rmin).replace("{dn}", dn)]); } }
+        if (pl.length) { var rmin = pl.some(function (e) { return e[0] >= 100; }) ? 3 : 1, dn = rmin === 3 ? "100" : "55"; for (var k = 1; k < l.pts.length - 1; k++) { var b = bendOf(l, k); if (b && b.r < rmin) it.push([l.id, "r", tt("rc_bend").replace("{n}", n).replace("{k}", k).replace("{r}", f1(b.r)).replace("{m}", rmin).replace("{dn}", dn), 0, null, l.pts[k].slice()]); } }
       });
       /* Abzweige ohne Schacht: Rohrentnahme/T-Stück geklärt? Rohrbilanz am Knoten, Rohrzahl-Wechsel ohne Grund */
       var pcount = function (l) { var o = {}; pipeList(cfgOf(l)).forEach(function (e) { o[e[0]] = (o[e[0]] || 0) + e[1]; }); return o; }, ptxt = function (l) { return pipeTxt(cfgOf(l)) || "–"; }, knotWith = function (pt, ex) { return M.lines.some(function (o) { return o !== ex && o.abz && o.abz.mode === "entn" && [o.pts[0], o.pts[o.pts.length - 1]].some(function (q) { return AD.dist(q, pt) <= 0.06; }); }); };
@@ -2782,19 +2784,19 @@
         if (l.pts.length < 2) return;
         ["from", "to"].forEach(function (w) {
           var b = l[w] && byId(M.lines, l[w]); if (!b) return; var n = i + 1, m = M.lines.indexOf(b) + 1, kp = w === "from" ? l.pts[0] : l.pts[l.pts.length - 1];
-          if (!l.abz) { it.push([l.id, "y", tt("rc_tp_none").replace("{n}", n).replace("{m}", m).replace("{p}", ptxt(b)), 1]); return; }
+          if (!l.abz) { it.push([l.id, "y", tt("rc_tp_none").replace("{n}", n).replace("{m}", m).replace("{p}", ptxt(b)), 1, null, kp.slice()]); return; }
           if (l.abz.mode !== "entn") return;
           var up = null, dn2 = null; chainOf(b).forEach(function (x) { if (AD.dist(x.pts[x.pts.length - 1], kp) <= 0.06) up = x; if (AD.dist(x.pts[0], kp) <= 0.06) dn2 = x; });
           if (up && dn2 && up !== dn2) {
             var a = pcount(up), d = pcount(dn2), t = pcount(l), bad = false; Object.keys(a).concat(Object.keys(d), Object.keys(t)).forEach(function (k) { if ((a[k] || 0) !== (d[k] || 0) + (t[k] || 0)) bad = true; });
-            if (bad) it.push([l.id, "y", tt("rc_tp_bil").replace("{n}", n).replace("{a}", ptxt(up)).replace("{b}", ptxt(dn2)).replace("{c}", ptxt(l)), 1]);
+            if (bad) it.push([l.id, "y", tt("rc_tp_bil").replace("{n}", n).replace("{a}", ptxt(up)).replace("{b}", ptxt(dn2)).replace("{c}", ptxt(l)), 1, null, kp.slice()]);
             else it.push([dn2.id, "i", tt("rc_tp_info").replace("{a}", M.lines.indexOf(up) + 1).replace("{c}", n).replace("{b}", M.lines.indexOf(dn2) + 1).replace("{p}", ptxt(dn2))]);
           }
         });
-        if (l.nx) { var nx = byId(M.lines, l.nx); if (nx && l.eK && ptxt(l) !== ptxt(nx) && !knotWith(l.pts[l.pts.length - 1])) it.push([nx.id, "y", tt("rc_tp_chg").replace("{a}", i + 1).replace("{b}", M.lines.indexOf(nx) + 1).replace("{p}", ptxt(l)).replace("{q}", ptxt(nx)), 1]); }
+        if (l.nx) { var nx = byId(M.lines, l.nx); if (nx && l.eK && ptxt(l) !== ptxt(nx) && !knotWith(l.pts[l.pts.length - 1])) it.push([nx.id, "y", tt("rc_tp_chg").replace("{a}", i + 1).replace("{b}", M.lines.indexOf(nx) + 1).replace("{p}", ptxt(l)).replace("{q}", ptxt(nx)), 1, null, l.pts[l.pts.length - 1].slice()]); }
       });
       var ends = []; M.lines.forEach(function (l) { if (l.pts.length > 1) { ends.push([l, l.pts[0], l.s]); ends.push([l, l.pts[l.pts.length - 1], l.e]); } });
-      for (var a = 0; a < ends.length; a++) for (var b2 = a + 1; b2 < ends.length; b2++) { var A = ends[a], B = ends[b2]; if (A[0] === B[0]) continue; var d = AD.dist(A[1], B[1]); if (d > 0.001 && d <= 0.5 && !(A[2] && A[2] === B[2])) it.push([A[0].id, "y", tt("rc_t_gap").replace("{a}", M.lines.indexOf(A[0]) + 1).replace("{b}", M.lines.indexOf(B[0]) + 1).replace("{d}", f1(d * 100) + " cm")]); }
+      for (var a = 0; a < ends.length; a++) for (var b2 = a + 1; b2 < ends.length; b2++) { var A = ends[a], B = ends[b2]; if (A[0] === B[0]) continue; var d = AD.dist(A[1], B[1]); if (d > 0.001 && d <= 0.5 && !(A[2] && A[2] === B[2])) it.push([A[0].id, "y", tt("rc_t_gap").replace("{a}", M.lines.indexOf(A[0]) + 1).replace("{b}", M.lines.indexOf(B[0]) + 1).replace("{d}", f1(d * 100) + " cm"), 0, null, A[1].slice()]); }
       M.pts.forEach(function (p, i) {
         for (var j = i + 1; j < M.pts.length; j++) { var d2 = AD.dist(p.pt, M.pts[j].pt); if (d2 <= 0.5) it.push([p.id, "y", tt("rc_t_dbl").replace("{a}", i + 1).replace("{b}", j + 1).replace("{d}", f1(d2 * 100) + " cm")]); }
         if (p.mode === "abz") { var ai2 = abzInfo(M, p), yn = M.pts.filter(function (x) { return x.mode === "abz"; }).indexOf(p) + 1; if (!ai2.items.length) it.push([p.id, "y", tt("rc_abz_none").replace("{n}", yn)]); else if (ai2.items.some(function (x) { return x.typ === ABZ_TYP.off; })) it.push([p.id, "y", tt("rc_abz_off").replace("{n}", yn)]); return; }
@@ -2811,7 +2813,7 @@
           if (worst > 15) it.push([p.id, "y", tt("rc_ksgerade").replace("{n}", n).replace("{a}", Math.round(worst))]);
         }
       });
-      M.lines.forEach(function (l, i) { var gm = l.pts.length > 1 ? avGebOf(l) : 0; if (gm >= 0.5) it.push([l.id, "r", tt("rc_gebLine").replace("{n}", i + 1).replace("{m}", f1(gm))]); });   /* Leitung durch ein Gebäude (amtliche Vermessung) */
+      M.lines.forEach(function (l, i) { var gm = l.pts.length > 1 ? avGebOf(l) : 0; if (gm >= 0.5) { var gr = (avOf(l) || []).filter(function (x) { return x.fl === "geb"; })[0]; it.push([l.id, "r", tt("rc_gebLine").replace("{n}", i + 1).replace("{m}", f1(gm)), 0, null, gr ? atDist(l.pts, (gr.a + gr.b) / 2) : null]); } });   /* Leitung durch ein Gebäude (amtliche Vermessung) */
       M.geb.forEach(function (g, i) {
         var dm = Infinity; M.pts.forEach(function (p) { dm = Math.min(dm, AD.dist(p.pt, g.pt)); });
         if (!M.pts.length) it.push([g.id, "y", tt("rc_geb_none").replace("{n}", i + 1)]); else if (dm > 250) it.push([g.id, "y", tt("rc_geb_far").replace("{n}", i + 1).replace("{d}", f1(dm))]);
@@ -2828,9 +2830,11 @@
     var RCMAP = true, rcLayer = null; try { RCMAP = localStorage.getItem("lvd-km-rcmap") !== "0"; } catch (e) { }
     function rcMarks(it) {
       if (!rcLayer) rcLayer = L.layerGroup().addTo(map); rcLayer.clearLayers(); if (!RCMAP) return;
+      var cnt = {};   /* mehrere Meldungen am selben Ort: Zeichen nebeneinander */
       it.filter(function (x) { return x[1] !== "i"; }).slice(0, 80).forEach(function (x) {
         var o = findObj(x[0]), c = x[5] || (o && (o.o.pt || (o.o.pts && o.o.pts.length > 1 ? atDist(o.o.pts, lineLen(o.o.pts) / 2) : null))); if (!c) return;
-        var m = L.marker(AD.ll(c), { icon: L.divIcon({ className: "kmrcb " + x[1], html: "<span>" + (x[1] === "r" ? "!" : "?") + "</span>", iconSize: [24, 24], iconAnchor: [12, 12] }), title: x[2], alt: x[2], keyboard: false, zIndexOffset: 900, bubblingMouseEvents: false });
+        var ck = Math.round(c[0] * 4) + "/" + Math.round(c[1] * 4), nn = cnt[ck] = (cnt[ck] || 0) + 1;
+        var m = L.marker(AD.ll(c), { icon: L.divIcon({ className: "kmrcb " + x[1], html: "<span>" + (x[1] === "r" ? "!" : "?") + "</span>", iconSize: [24, 32], iconAnchor: [12 - (nn - 1) * 26, 32] }), title: x[2], alt: x[2], keyboard: false, zIndexOffset: 900, bubblingMouseEvents: false });
         m.on("click", function () { sel = { id: x[0] }; msel = {}; refresh(); toast(dlg, (x[1] === "r" ? "⛔ " : "⚠ ") + x[2]); }); m.addTo(rcLayer); });
     }
     function rcRender() {
@@ -3185,7 +3189,7 @@
       var ck = sf && paintSrc.k === "line" ? '<span class="kmpa-c" role="group" aria-label="' + esc(tt("pa_what")) + '">' + ["r", "g", "f"].map(function (g) { return '<label><input type="checkbox" data-pac="' + g + '"' + (PAINTC[g] ? " checked" : "") + "> " + esc(tt("pa_" + g)) + "</label>"; }).join("") + "</span>" : "";
       b.innerHTML = '<span class="kmpa-i" aria-hidden="true">🖌</span>' + st + ck + (sf ? '<button type="button" class="btn ghost small" data-pa="new">' + esc(tt("pa_new")) + "</button>" : "") + '<button type="button" class="btn small" data-pa="end">' + esc(tt("pa_end")) + "</button>";
     }
-    function refresh() { draw(); rows(); costSoon(); if (LY) exRender(); chgUpd(); paintBar(); }
+    function refresh() { dlg.classList.toggle("kmrc-off", !!mode && mode !== "edit"); draw(); rows(); costSoon(); if (LY) exRender(); chgUpd(); paintBar(); }
     var costT = 0, costLast = null;
     function costSoon() {
       legend(); markerSync(); msbRender(); eopRender(); hzAuto(); if (!plan) setTimeout(pfLoadActive, 150); evalRender(); rcRender(); sumRender(); hzRender(); palRender(); if (!pfInit) { pfInit = 1; pfWire(); } pfRender(); if (!sugInit) { sugInit = 1; sugRender(); } if (!opt.cost) return; clearTimeout(costT);

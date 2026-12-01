@@ -19,6 +19,14 @@ const STUB = r => /wmts|wms\.geo|api3|SearchServer|cadastral|3d\.geo|profile\.js
   const r = await pg.evaluate(() => [...document.querySelectorAll('dialog.kmlya .kmrcb')].map(e => e.className.replace('kmrcb ', '').replace(/ leaflet.*/, '') + ':' + (e.getAttribute('title') || e.getAttribute('alt') || '')));
   ok(r.some(s => /r:Schacht 1/.test(s)) && r.some(s => /y:Linie 1: Ende ohne Schacht/.test(s)), 'rotes Zeichen (KS mit K100) und gelbes Zeichen (freies Ende) im Plan: ' + r.join(' | ').slice(0, 220));
   ok(r.filter(s => /Linie 2/.test(s)).length === 0, 'nur das freie Ende von Linie 1 wird gemeldet, Linie 2 (beide Enden an Schächten) nicht');
+  /* Ort: Zeichen steht am Fehler, nicht in der Linienmitte */
+  await pg.evaluate(([X, Y]) => { const M = window.__KM.M(); M.lines.push({ id: 'l3', pts: [[X, Y + 60], [X + 30, Y + 60], [X + 30, Y + 90]], cfg: { rt: { '100': 1 }, art: 'kies', fl: '', T: '', B: '' } }); window.__KM.select('l3'); }, [X, Y]); await pg.waitForTimeout(700);
+  await pg.evaluate(([X, Y]) => { window.__KM.map().setView(KARTE.toWGS(X + 15, Y + 45), 19, { animate: false }); }, [X, Y]); await pg.waitForTimeout(500);
+  const pos = await pg.evaluate(([X, Y]) => { const m = window.__KM.map(), cr = m.getContainer().getBoundingClientRect(), P = q => { const p = m.latLngToContainerPoint(KARTE.toWGS(q[0], q[1])); return [cr.left + p.x, cr.top + p.y]; };
+    const ic = [...document.querySelectorAll('dialog.kmlya .kmrcb')].map(e => { const r = e.getBoundingClientRect(); return { t: e.getAttribute('title') || '', c: [r.left + r.width / 2, r.top + r.height / 2] }; }), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const bend = P([X, Y + 60]), mid = P([X + 15, Y + 75]), free = P([X + 40, Y]);
+    return { dbg: JSON.stringify(ic.map(i => [i.t.slice(0, 22), Math.round(i.c[0]), Math.round(i.c[1])])) + JSON.stringify([bend, mid, free].map(p => p.map(Math.round))), bend: ic.some(i => /Linie 3: Anfang ohne Schacht/.test(i.t) && d(i.c, [bend[0], bend[1] - 20]) < 9), mid: ic.some(i => d(i.c, [mid[0], mid[1] - 20]) < 9), free: ic.some(i => /Ende ohne Schacht/.test(i.t) && d(i.c, [free[0], free[1] - 20]) < 9) }; }, [X, Y]);
+  ok(pos.bend && !pos.mid, 'Linie 3: Zeichen «Anfang ohne Schacht» steht mit der Spitze am Linienanfang (nicht in der Linienmitte)'); ok(pos.free, 'freies Ende: Zeichen steht mit der Spitze am Leitungsende');
   await pg.evaluate(() => document.querySelector('dialog.kmlya .kmrcb.r').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await pg.waitForTimeout(400);
   ok(/KS|K100|100/.test(await pg.evaluate(() => [...document.querySelectorAll('dialog.kmlya .kmtoast')].map(t => t.textContent).join('|'))), 'Klick nennt den Grund');
   await pg.evaluate(() => { const c = document.querySelector('dialog.kmlya [data-rcmap]'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await pg.waitForTimeout(400);
