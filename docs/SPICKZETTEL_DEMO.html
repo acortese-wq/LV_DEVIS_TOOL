@@ -1,0 +1,39 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>NIUcost – Spickzettel Demo (45 Min.)</title>
+<style>
+@page{size:A4;margin:10mm 11mm}
+*{box-sizing:border-box}body{font:8.6pt/1.28 Arial,Helvetica,sans-serif;color:#10202b;margin:0}
+h1{font-size:14pt;margin:0 0 1px;color:#0a4f55}.sub{color:#51646f;margin:0 0 5px;font-size:8pt}
+h2{font-size:9.2pt;margin:6px 0 2px;color:#0b6b72;border-bottom:1.2px solid #0b6b72;padding-bottom:1px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:.5pt solid #cfd8dd;padding:2px 4px;vertical-align:top;text-align:left}
+th{background:#eef3f4;font-size:7.8pt;color:#41555f}td.t{white-space:nowrap;font-weight:700;width:38px}td.s{width:78px;font-weight:700}
+td.q{font-style:italic;color:#27414d;width:35%}tr.fr td{background:#f6f9fa}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}ul{margin:1px 0 0;padding-left:13px}li{margin:0 0 1px}
+.box{border:1px solid #cfd8dd;border-radius:4px;padding:3px 6px}.warn{background:#fff7e6;border-color:#f0dfb8}
+.foot{margin-top:5px;color:#51646f;font-size:7.4pt}
+</style></head><body>
+<h1>NIUcost – Demo am Donnerstag (45 Min.)</h1>
+<p class="sub">35 Min. Demo + 10 Min. Fragen · App-Konzept und Urheber: Alessandro Cortese · Aufruf: acortese-wq.github.io/LV_DEVIS_TOOL (nicht das Artefakt)</p>
+
+<h2>Vorher (Vortag und 15 Min. vor Beginn)</h2>
+<div class="box">☐ Internet testen · Browser 110–125 %, Vollbild, Layout «Planungsfokus» · ☐ Demo-Projekt (Chur, Parzellen vorab abgefragt) als <b>JSON</b> bereit · ☐ <b>ASCII-DXF</b> (LV95) und <b>Geo-Portal-PDF</b> vom selben Ort auf dem Desktop · ☐ Beispiel-PDF, -Excel und -Bericht als Notfall-Dateien · ☐ Timer auf Minute 17 und 28 · ☐ Assistent einmal ausprobiert</div>
+
+<h2>Ablauf</h2>
+<table><tr><th>Zeit</th><th>Schritt</th><th>Klickfolge</th><th>Ein Satz dazu</th></tr>
+<tr><td class="t">0–3</td><td class="s">Ausgangslage</td><td>nichts klicken</td><td class="q">«Vom Plan zum prüffähigen Kostenvoranschlag in Minuten – deterministisch nach LV V1.1, nichts wird geschätzt.»</td></tr>
+<tr><td class="t">3–6</td><td class="s">Überblick</td><td>Karte: Kennzahlen oben, Werkzeuge links, Reiter unten</td><td class="q">«Zeichnen, Mengen und Kosten an einem Ort.»</td></tr>
+<tr><td class="t">6–9</td><td class="s">Zeichnen</td><td>Werkzeug «Linie» → Trasse klicken → Rohre wählen → Schächte vorschlagen und übernehmen → «In Datensätze übernehmen»</td><td class="q">«Die Kosten oben laufen live mit.»</td></tr>
+<tr><td class="t">9–12</td><td class="s">DXF</td><td>«DXF/PDF importieren» → ASCII-DXF → Layer wählen → «Importieren» → Rohre und Oberfläche prüfen</td><td class="q">«CAD-Linien werden zur Trasse, Rohre setzen wir noch.»</td></tr>
+<tr><td class="t">12–16</td><td class="s">PDF-Plan</td><td>Plan als Hintergrund laden → Geo-Portal-Plan wird automatisch ausgerichtet (sonst Passpunkte) → Linie nachzeichnen</td><td class="q">«Der Plan bleibt Hintergrund, gezeichnet wird im Tool.»</td></tr>
+<tr><td class="t">16–21</td><td class="s">Kontrolle</td><td>Status-Knopf oben oder Reiter «Hinweise» → Meldung anklicken, Tool springt zum Feld</td><td class="q">«Offene Positionen und eigene Preise sind markiert und nicht im Total.»</td></tr>
+<tr><td class="t">21–25</td><td class="s">Parzellen</td><td>Reiter «Parzellen» → «Parzellen abfragen» (Notfall: JSON laden) → Bauzone, Nutzung</td><td class="q">«Keine Eigentümer – das Grundbuch bleibt nötig.»</td></tr>
+<tr><td class="t">25–28</td><td class="s">DLV</td><td>Tabelle «DLV-Entschädigung» → Hinweis «zu prüfen» und Annahmen vorlesen</td><td class="q">«Eine Schätzung für den Kostenvoranschlag, kein Vertragsbetrag.»</td></tr>
+<tr><td class="t">28–32</td><td class="s">Ergebnis</td><td>«Exportieren» → «PDF-Datei» · «Projektbericht» · «Excel exportieren» (je 30–60 Sek.)</td><td class="q">«Auch auf dem iPad: PDF über das Teilen-Blatt.»</td></tr>
+<tr><td class="t">32–35</td><td class="s">Assistent, Grenzen</td><td>«Assistent» → «Wie hoch ist die DLV-Entschädigung?» · dann Grenzen nennen</td><td class="q">«Keine Eigentümer, DLV nur Schätzung, Bauzone = Bundeskategorie.»</td></tr>
+<tr class="fr"><td class="t">35–45</td><td class="s">Fragen</td><td>Programm bleibt offen · Notizen der Fragen abarbeiten</td><td class="q">«Was wäre ein sinnvoller Pilot?»</td></tr></table>
+
+<div class="cols">
+<div><h2>Wenn die Zeit knapp wird</h2><ul><li>Minute 17 nicht fertig: «Kontrolle» auf einen Klick, Parzellen ab JSON.</li><li>Minute 28 nicht fertig: Excel weglassen, Assistent in 1 Frage.</li><li><b>Nur nennen:</b> Honorar (Kennzahl anklicken), DE/FR/IT/EN, iPad, geschützte Kopie.</li><li><b>Weglassen:</b> 3D, Multifunktionsleiste, Pinsel, Einstellungen.</li></ul>
+<h2>Notfallplan</h2><ul><li>Internet oder swisstopo weg: JSON mit fertigen Parzellen laden; Beispiel-Dateien zeigen.</li><li>DXF/PDF klappt nicht: Backup-JSON mit der Trasse laden.</li><li>Assistent rechnet lokal, ohne Internet.</li></ul></div>
+<div><h2>Antworten auf erwartbare Fragen</h2><ul><li><b>Preise?</b> LV V1.1, Stand 10.07.2026, aus dem LV, nichts geschätzt.</li><li><b>Nachträge?</b> Offene Positionen und eigene Preise markiert, nicht im Total.</li><li><b>Wie sicher?</b> Genauigkeitsband nach SIA-Phase (±25/15/10 %).</li><li><b>Datenschutz?</b> Rechnen im Browser; nur Parzellen- und Kartenabfragen gehen an swisstopo.</li><li><b>Wer pflegt es?</b> Ihre Antwort zum Pilot / Betrieb einsetzen.</li></ul></div></div>
+<p class="foot">Hinweis: DXF/PDF-Import und Parzellenabfrage vor Donnerstag mit den echten Dateien einmal durchspielen. DLV-Beträge sind Schätzungen und vor Verwendung zu prüfen.</p>
+</body></html>
