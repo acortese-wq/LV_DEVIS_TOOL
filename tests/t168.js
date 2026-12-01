@@ -39,5 +39,8 @@ const X = 2759000, Y = 1191000;
   const pdf = Buffer.from(await pg.evaluate(() => Array.from(window.__LVD.pdfBytes()))).toString('latin1'); ok(/Z412/.test(pdf) && /DLV/.test(pdf), 'PDF enthält die DLV-Entschädigung');
   await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#form .pzhost', { runOnly: ['wcag2a', 'wcag2aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].target)));
   ok(ax.length === 0, 'axe ohne Verstösse ' + ax.join('|'));
+  await pg.evaluate(() => window.__LVD.S().lang = 'de'); await pg.click('#chFab'); await pg.waitForTimeout(400);
+  await pg.fill('#chPan textarea', 'Wie hoch ist die DLV Entschädigung?'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(800);
+  const ch = await pg.locator('#chPan .chm.bot').last().textContent(); ok(/DLV-Entschädigung \(Ansätze ab 01\.05\.2026\)/.test(ch) && /Muster AG/.test(ch) && /Z411/.test(ch) && /So wird gerechnet/.test(ch), 'Assistent nennt Total, Eigentümer, Positionen und Berechnung: ' + ch.slice(0, 90).replace(/\n/g, ' '));
   ok(errs.length === 0, 'keine JS-Fehler ' + errs.join('|')); await b.close();
 })();

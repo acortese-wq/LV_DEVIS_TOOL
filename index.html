@@ -4473,6 +4473,9 @@ TS.en = {
     dl_weitere: ["Weitere Entschädigung (von Hand)", "Autre indemnité (à la main)", "Altra indennità (a mano)", "Other compensation (manual)"],
     dl_total: ["Total DLV-Entschädigung", "Total indemnité DLV", "Totale indennità DLV", "Total DLV compensation"],
     dl_xlsx: ["DLV-Entschädigung", "Indemnité DLV", "Indennità DLV", "DLV compensation"],
+    dl_chatHead: ["DLV-Entschädigung (Ansätze ab {d}): Total CHF {t} für {n} Parzelle(n), {o} Vertrag/Verträge.", "Indemnité DLV (taux dès le {d}) : total CHF {t} pour {n} parcelle(s), {o} contrat(s).", "Indennità DLV (tassi dal {d}): totale CHF {t} per {n} particella/e, {o} contratto/i.", "DLV compensation (rates from {d}): total CHF {t} for {n} parcel(s), {o} contract(s)."],
+    dl_chatNone: ["Noch keine Parzellen erfasst. Zuerst die Trasse auf der swisstopo-Karte zeichnen und im Reiter «Parzellen» «Parzellen abfragen» wählen.", "Aucune parcelle saisie. Dessiner d'abord le tracé sur la carte swisstopo puis choisir «Interroger les parcelles» dans l'onglet «Parcelles».", "Nessuna particella inserita. Disegnare prima il tracciato sulla mappa swisstopo e scegliere «Interroga le particelle» nella scheda «Particelle».", "No parcels yet. Draw the route on the swisstopo map first, then choose “Query parcels” in the “Parcels” tab."],
+    dl_chatHow: ["So wird gerechnet: Leitung je m nach Trassebreite (Summe der Rohr-Aussendurchmesser, Z410–Z424), Schächte je Stück nach Fläche (B+0.4)×(L+0.4) und Überdeckung (Z300–Z325), Verteiler Z500–503 und Pauschalen von Hand; jeweils der Ansatz der Gebietsart (Acker, Wiese, Wald …). Vertragspauschale Z600 einmal je Eigentümer, persönliche Teilnahme nur auf Verlangen. Dauer 25 Jahre. Gebietsart und Eigentümer im Reiter «Parzellen» angeben.", "Calcul : conduite par m selon la largeur du tracé (somme des diamètres extérieurs des tubes, Z410–Z424), chambres par pièce selon la surface (L+0,4)×(l+0,4) et le recouvrement (Z300–Z325), distributeurs Z500–503 et forfaits à la main ; chaque fois le taux du type de terrain (grandes cultures, prairie, forêt …). Forfait de contrat Z600 une fois par propriétaire, participation personnelle seulement sur demande. Durée 25 ans.", "Calcolo: condotta per m secondo la larghezza del tracciato (somma dei diametri esterni dei tubi, Z410–Z424), camere per pezzo secondo la superficie (L+0,4)×(l+0,4) e la copertura (Z300–Z325), distributori Z500–503 e forfait a mano; sempre il tasso del tipo di terreno (campo, prato, bosco …). Forfait contratto Z600 una volta per proprietario, partecipazione personale solo su richiesta. Durata 25 anni.", "Method: route per m by trench width (sum of pipe outside diameters, Z410–Z424), manholes per piece by area (W+0.4)×(L+0.4) and cover (Z300–Z325), distributors Z500–503 and lump sums by hand; each at the rate of the terrain type (arable, meadow, forest …). Contract fee Z600 once per owner, personal attendance only on request. Term 25 years."],
     pz_open: ["Parzellen öffnen", "Ouvrir les parcelles", "Apri le particelle", "Open parcels"],
     pz_title: ["Betroffene Parzellen", "Parcelles concernées", "Particelle interessate", "Affected parcels"],
     pz_query: ["Parzellen abfragen", "Interroger les parcelles", "Interroga le particelle", "Query parcels"],
@@ -15544,6 +15547,17 @@ window.LVW_CHAT_TR = {"\n\nDein Projekt: ":["\n\nVotre projet : ","\n\nIl tuo pr
 
   function answer(q) {
     var ql = deQ(q), cmd = command(q); if (cmd) return { t: cmd };
+    if (/dlv|entsch[äa]dig|indemnit|indennit|compensation|vertragspauschale|trassebreite|ansatz|taux d|tasso|\bz[0-9]{3}\b/i.test(q + " " + ql) && window.DLV) {   /* DLV-Entschädigung je Parzelle */
+      var Sd = D.S(), tt0 = window.__LVD.tt, fl0 = window.__LVD.fill, how = /wie|berechn|ansatz|grundlage|erkl|how|comment|come|taux|tasso/i.test(q + " " + ql), hw = tt0("dl_chatHow");
+      if (!(Sd.parz && (Sd.parz.items || []).length)) return { t: tt0("dl_chatNone") + "\n" + hw, s: "DLV" };
+      var Rd = DLV.calc(Sd, Sd.lang), fch = function (v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+      var tx = [fl0(tt0("dl_chatHead"), { d: Rd.stand, t: fch(Rd.total), n: Rd.parcels.length, o: Rd.owners.length })];
+      Rd.owners.forEach(function (o) { tx.push("• " + (o.name || tt0("dl_noown")) + " – " + tt0("dl_c_par") + " " + o.parcels.map(function (i) { return Sd.parz.items[i].nr; }).join(", ") + ": CHF " + fch(o.total) + " (" + tt0("dl_c_pos") + " " + fch(o.sum) + " + Z600 " + fch(o.z600) + (o.teil ? " + " + fch(o.tn) : "") + ")"); });
+      Rd.parcels.forEach(function (pc) { tx.push("– " + tt0("pz_c_nr") + " " + pc.nr + " (" + (pc.gOk ? DLV.areaName(pc.g, Sd.lang) : tt0("dl_gbPick")) + "): CHF " + fch(pc.sum) + (pc.rows.length ? " · " + pc.rows.map(function (r) { return (r.z || "+") + (r.ep == null ? "?" : ""); }).join(", ") : "")); });
+      if (Rd.miss || Rd.parcels.some(function (p) { return !p.gOk; })) tx.push("⚠ " + tt0("dl_miss"));
+      if (how) tx.push("\n" + hw);
+      return { t: tx.join("\n"), s: "DLV" };
+    }
     if (/parzell|grundst[üu]ck|grundeigent|egrid|zustimm|dienstbarkeit|durchleit|parcel|particell|propri[eé]t|consent|consenso|consentement/i.test(q + " " + ql)) {   /* Parzellen aus dem Projekt (Bericht) */
       var Sp = D.S(), tl = window.PARZ && PARZ.lines(Sp, window.__LVD.tt, window.__LVD.fill);
       return { t: tl ? window.__LVD.fill(window.__LVD.tt("pz_chatHead"), { n: tl.length }) + "\n" + tl.join("\n") : window.__LVD.tt("pz_chatNone"), s: "Projektstand" };

@@ -136,6 +136,17 @@
 
   function answer(q) {
     var ql = deQ(q), cmd = command(q); if (cmd) return { t: cmd };
+    if (/dlv|entsch[äa]dig|indemnit|indennit|compensation|vertragspauschale|trassebreite|ansatz|taux d|tasso|\bz[0-9]{3}\b/i.test(q + " " + ql) && window.DLV) {   /* DLV-Entschädigung je Parzelle */
+      var Sd = D.S(), tt0 = window.__LVD.tt, fl0 = window.__LVD.fill, how = /wie|berechn|ansatz|grundlage|erkl|how|comment|come|taux|tasso/i.test(q + " " + ql), hw = tt0("dl_chatHow");
+      if (!(Sd.parz && (Sd.parz.items || []).length)) return { t: tt0("dl_chatNone") + "\n" + hw, s: "DLV" };
+      var Rd = DLV.calc(Sd, Sd.lang), fch = function (v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+      var tx = [fl0(tt0("dl_chatHead"), { d: Rd.stand, t: fch(Rd.total), n: Rd.parcels.length, o: Rd.owners.length })];
+      Rd.owners.forEach(function (o) { tx.push("• " + (o.name || tt0("dl_noown")) + " – " + tt0("dl_c_par") + " " + o.parcels.map(function (i) { return Sd.parz.items[i].nr; }).join(", ") + ": CHF " + fch(o.total) + " (" + tt0("dl_c_pos") + " " + fch(o.sum) + " + Z600 " + fch(o.z600) + (o.teil ? " + " + fch(o.tn) : "") + ")"); });
+      Rd.parcels.forEach(function (pc) { tx.push("– " + tt0("pz_c_nr") + " " + pc.nr + " (" + (pc.gOk ? DLV.areaName(pc.g, Sd.lang) : tt0("dl_gbPick")) + "): CHF " + fch(pc.sum) + (pc.rows.length ? " · " + pc.rows.map(function (r) { return (r.z || "+") + (r.ep == null ? "?" : ""); }).join(", ") : "")); });
+      if (Rd.miss || Rd.parcels.some(function (p) { return !p.gOk; })) tx.push("⚠ " + tt0("dl_miss"));
+      if (how) tx.push("\n" + hw);
+      return { t: tx.join("\n"), s: "DLV" };
+    }
     if (/parzell|grundst[üu]ck|grundeigent|egrid|zustimm|dienstbarkeit|durchleit|parcel|particell|propri[eé]t|consent|consenso|consentement/i.test(q + " " + ql)) {   /* Parzellen aus dem Projekt (Bericht) */
       var Sp = D.S(), tl = window.PARZ && PARZ.lines(Sp, window.__LVD.tt, window.__LVD.fill);
       return { t: tl ? window.__LVD.fill(window.__LVD.tt("pz_chatHead"), { n: tl.length }) + "\n" + tl.join("\n") : window.__LVD.tt("pz_chatNone"), s: "Projektstand" };
