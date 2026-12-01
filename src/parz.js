@@ -177,6 +177,18 @@ var PARZ = (function () {
     return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
   }
 
+  /* Daten für das PDF (Vektor): Trasse, Parzellenflächen mit Nummern in einem Ausschnitt um die Trasse */
+  function mapData(S) {
+    var T = traces(S), items = (S.parz.items || []).filter(function (i) { return i.poly; }); if (!T.length || !items.length) return null;
+    var all = []; T.forEach(function (l) { all = all.concat(l.pts); }); var b = bbox(all), w = Math.max(b[2] - b[0], 20), h = Math.max(b[3] - b[1], 20), pad = Math.max(w, h) * 0.18 + 8;
+    var v = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], tint = [[220, 236, 238], [232, 241, 226], [239, 233, 220]];
+    var polys = items.map(function (it, i) { return { rings: it.poly, fill: it.rand ? [244, 244, 244] : tint[i % 3] }; });
+    var labels = items.map(function (it) {
+      var ring = it.poly[0], bx = bbox(ring), vx0 = Math.max(bx[0], v[0]), vx1 = Math.min(bx[2], v[2]), vy0 = Math.max(bx[1], v[1]), vy1 = Math.min(bx[3], v[3]), c = [(vx0 + vx1) / 2, (vy0 + vy1) / 2];
+      if (!inPoly(c, it.poly)) { var best = null, bd = 1e12; ring.forEach(function (p) { if (p[0] < v[0] || p[0] > v[2] || p[1] < v[1] || p[1] > v[3]) return; var q = [p[0] + (c[0] - p[0]) * 0.15, p[1] + (c[1] - p[1]) * 0.15], dd = hyp(q, c); if (inPoly(q, it.poly) && dd < bd) { bd = dd; best = q; } }); if (best) c = best; }
+      return { t: it.nr, x: c[0], y: c[1] }; });
+    return { lines: T.map(function (l) { return l.pts; }), polys: polys, labels: labels, view: v };
+  }
   /* Abschnitt für den Projekt- und den Machbarkeitsbericht (statisch, druckfertig); leer, wenn keine Parzellen erfasst sind */
   function report(S, tt, fill) {
     var P = S.parz || {}, items = P.items || []; if (!items.length) return "";
@@ -204,5 +216,5 @@ var PARZ = (function () {
     var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
     return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + " · " + zLab(tt, p.zust); });
   }
-  return { init: init, html: html, report: report, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+  return { init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
 })();

@@ -1915,6 +1915,54 @@
   }
   function xlsxBytes() { return XLSXW.build(xlsxSheets(KVE.calc(S, LV)), { noCache: false, meta: { title: (S.kopf.projekt || tt("title")) + (S.kopf.sap ? " · " + S.kopf.sap : ""), subject: tt("sub") } }); }
 
+  /* PDF-Datei (Vektor, ohne Druckdialog) – für iPad/iPhone und überall dort, wo «Als PDF speichern» fehlt: Kopf, Kosten, Warnungen, Positionen, Parzellen */
+  function pdfBytes() {
+    var out = KVE.calc(S, LV), s = out.sum, k = S.kopf, ink = [16, 32, 43], D = new PDFX.Doc({ footerL: "NIUcost · " + (k.projekt || "") + (k.sap ? " · " + k.sap : "") + " · Alessandro Cortese", pageWord: tt("pdf_page") });
+    D.text(tt("pdf_title"), D.mL, D.y, { size: 17, bold: true, color: [11, 107, 114] }); D.y += 24;
+    D.para((k.projekt || "") + (k.sap ? " · " + k.sap : ""), { size: 12, bold: true, after: 8 });
+    D.kv([[tt("ort"), k.ort], [tt("bearb"), k.bearb], [tt("datum"), k.datum], [tt("rolle"), tt("r_" + k.rolle)], [tt("dv_nr"), k.devisNr], [tt("dv_lieferant"), k.lieferant], [tt("dv_vertrag"), k.vertrag], [tt("dv_termin"), k.termin], [tt("bem"), k.bem], [tt("x_lvver"), "V1.1 · 10.07.2026"]]);
+    D.heading(tt("h_kosten"));
+    var kr = [[tt("k_zw"), s.zwischen]], z1 = s.stufe === 1;
+    if (!(z1 && !s.rabatt)) { kr.push([fill(tt("k_rabatt"), { s: s.stufe, p: s.pct }), "- " + chf(s.rabatt)]); kr.push([tt("k_nach"), s.nachRabatt]); }
+    if (!(z1 && !s.inst)) kr.push([tt("k_inst"), "+ " + chf(s.inst)]);
+    kr.push([tt("k_netto"), s.netto]); if (s.reserve) { kr.push([fill(tt("k_reserve"), { p: s.reservePct }), "+ " + chf(s.reserve)]); kr.push([tt("k_nettoR"), s.nettoR]); }
+    kr.push([mwLab(s.mwSatz * 100), s.mwst]);
+    D.table([{ w: 0.72 }, { w: 0.28, a: "r" }], null, kr.map(function (r) { return [r[0], { t: typeof r[1] === "number" ? chf(r[1]) : r[1], a: "r" }]; }).concat([{ sum: [tt("k_brutto") + " (CHF)", chf(s.brutto)] }]), { size: 9.5, after: 4 });
+    if (out.nOffen) D.para("! " + fill(tt("k_offen"), { n: out.nOffen }), { size: 9, bold: true, color: [160, 40, 30] });
+    var ph = phaseOf(); if (ph.g > 0) D.para(ph.lab + ": " + phaseSpan(s.netto) + " · " + tt("k_preisstand"), { size: 8, color: [81, 100, 112], after: 6 });
+    var ws = wl(out).filter(function (w) { return w.sev !== "info"; });
+    if (ws.length) { D.heading(tt("rp_i_warn").replace(/\s*\(.*$/, "") || "Hinweise", { size: 11 }); ws.slice(0, 25).forEach(function (w) { D.para("- " + (w.el ? w.el + ": " : "") + fill(tt("w_" + w.id), w.args), { size: 8.5, indent: 8, after: 1.5, color: w.sev === "stop" ? [160, 40, 30] : null }); }); }
+    var txt = function (l) { var t = /^\d{3}\//.test(l.key) ? lvT(l.key) : l.text, c = /^\d{3}\//.test(l.key) ? lvC(l.key) : l.ctx; return l.flag === "offen" ? (l.text ? l.text + " - " : "") + openText(l) : (l.flag === "erfasst" ? tt("c_erfTag") + " > " : "") + (c ? c + " > " : "") + (t || "") + (l.rule ? "  ·  " + l.rule : ""); };
+    var rows = [], cur = null, sub = 0, nsub = [];
+    out.summary.forEach(function (l) {
+      var ch = l.key === "—" ? "—" : l.key === "OFFEN" ? "OFFEN" : l.key === "Pauschal" ? "P" : l.key.split("/")[0];
+      if (ch !== cur) { cur = ch; rows.push({ grp: ch === "—" ? tt("g_frei") : ch === "OFFEN" ? tt("c_offenTag") : ch === "P" ? tt("g_pausch") : "NPK " + ch + " · " + (CHAPTERS[ch] || "") }); }
+      var off = l.flag === "offen", chg = l.flag === "epGeaendert" || l.flag === "erfasst" || l.flag === "ausserLV", col = off || l.flag === "ausserLV" ? [160, 40, 30] : chg ? [150, 90, 0] : null;
+      rows.push([{ t: off ? tt("c_offenTag") : l.key, c: col }, { t: txt(l), c: col }, { t: qf(l.qty), a: "r" }, uT(l.unit), { t: off ? "—" : chf(l.ep), a: "r" }, { t: off ? "—" : chf(l.total), a: "r" }]);
+    });
+    rows.push({ sum: [tt("k_zw"), chf(s.zwischen)] });
+    D.heading(tt("rp_c_pos"));
+    D.table([{ w: 0.12 }, { w: 0.37 }, { w: 0.1, a: "r" }, { w: 0.1 }, { w: 0.13, a: "r" }, { w: 0.18, a: "r" }], [tt("c_pos"), tt("c_text"), tt("c_qty"), tt("c_unit"), tt("c_ep"), tt("c_tot")], rows, { size: 7.5 });
+    if ((S.parz.items || []).length) {
+      D.heading(tt("pz_title"));
+      D.para((S.parz.stand ? fill(tt("pz_stand"), { d: S.parz.stand }) + " · " : "") + "swisstopo CadastralWebMap", { size: 8, color: [81, 100, 112] });
+      var md = PARZ.mapData && PARZ.mapData(S); if (md) D.map(md, { maxH: 330 });
+      D.table([{ w: 0.05 }, { w: 0.17 }, { w: 0.2 }, { w: 0.24 }, { w: 0.1, a: "r" }, { w: 0.24 }], ["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_zust")],
+        S.parz.items.map(function (it, i) { return [String(i + 1), { t: it.nr + (it.man ? " (" + tt("pz_man") + ")" : ""), b: true }, it.gem, it.egrid, { t: it.len === "" ? "" : num(it.len, 0), a: "r" }, tt("pz_z_" + (it.zust || "offen"))]; }), { size: 8 });
+    }
+    D.para(tt("x_stand"), { size: 7.5, color: [100, 116, 128] });
+    return D.finish({ title: (k.projekt || tt("title")) + (k.sap ? " · " + k.sap : ""), subject: tt("pdf_title"), author: "Alessandro Cortese" });
+  }
+  /* Speichern: iPad/iPhone → Teilen-Blatt mit Datei («In Dateien sichern», Drucken, Mail); sonst Download */
+  function savePdf() {
+    var u8; try { u8 = pdfBytes(); } catch (e) { window.alert(tt("pdf_fail") + " " + (e && e.message)); return; }
+    var name = fname("pdf"), file = null;
+    try { file = new File([u8], name, { type: "application/pdf" }); } catch (e) {}
+    var touch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(function (e) { if (e && e.name !== "AbortError") download(name, u8, "application/pdf"); }); return; }
+    download(name, u8, "application/pdf");
+  }
+
   /* ---------- Export / Import ---------- */
   function download(name, data, type) {
     var go = function () { var b = new Blob([data], { type: type }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
@@ -1988,7 +2036,7 @@
     if (window.__LVCHAT) window.__LVCHAT.relang();
     $("#helpTitle").textContent = tt("helpTitle"); $("#helpSteps").innerHTML = (T[S.lang] || T.de).help.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); $("#helpNote").textContent = tt("helpNote");
     $("#h-result").textContent = tt("h_result");
-    $("#bPrint").textContent = tt("btnPrint"); $("#bPrintFull").textContent = tt("btnPrintFull"); $("#bPrintSum").textContent = tt("btnPrintSum"); $("#bReport").textContent = tt("btnReport"); $("#bXlsx").textContent = tt("btnXlsx"); $("#bSave").textContent = tt("btnSave"); $("#bLoad").textContent = tt("btnLoad"); $("#bNew").textContent = tt("btnNew");
+    $("#bPrint").textContent = tt("btnPrint"); $("#bPrintFull").textContent = tt("btnPrintFull"); $("#bPrintSum").textContent = tt("btnPrintSum"); $("#bReport").textContent = tt("btnReport"); $("#bXlsx").textContent = tt("btnXlsx"); $("#bPdf").textContent = tt("btnPdf"); $("#bSave").textContent = tt("btnSave"); $("#bLoad").textContent = tt("btnLoad"); $("#bNew").textContent = tt("btnNew");
     document.querySelectorAll(".langs button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === S.lang ? "true" : "false"); });
     if (window.__EXPDATE && !document.getElementById("expwarn")) { var ew = document.createElement("p"); ew.id = "expwarn"; ew.className = "expwarn no-print"; ew.setAttribute("role", "status"); ew.hidden = window.__EXPDAYS > 7; ew.textContent = fill(tt("ux_validUntil"), { d: window.__EXPDATE, n: window.__EXPDAYS }); var shEl = document.querySelector(".sheet"); if (shEl) shEl.insertBefore(ew, shEl.firstChild); }
     $("#versionline").innerHTML = "<b>" + esc(tt("version")) + " 2.0</b><span>Build " + BUILD + "</span>" + (window.__EXPDATE ? "<span class=\"bad\">" + esc(fill(tt("ux_validUntil"), { d: window.__EXPDATE, n: window.__EXPDAYS })) + "</span>" : "") + "<span>LV DE V1.1 (10.07.2026)</span><span>LV FR V1.0 (27.06.2026)</span><span>LV IT V1.0 (27.06.2026)</span>" + (RECIPIENT ? "<span>" + esc(fill(tt("wm_txt"), { n: RECIPIENT })) + "</span>" : "");
@@ -2105,7 +2153,7 @@
     $("#bPrintFull").onclick = function () { document.body.classList.add("print-detail"); window.print(); };
     $("#bPrintSum").onclick = function () { document.body.classList.add("summary-print"); window.print(); };
     $("#bReport").onclick = reportOpen;
-    $("#bXlsx").onclick = function () { download(fname("xlsx"), xlsxBytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); };
+    $("#bPdf").onclick = savePdf; $("#bXlsx").onclick = function () { download(fname("xlsx"), xlsxBytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); };
     $("#bSave").onclick = saveJson;
     $("#bLoad").onclick = function () { $("#fileIn").click(); };
     [].slice.call(document.querySelectorAll(".resbar .morep")).forEach(function (d) {   /* UX-Runde P8: Menüs «Exportieren ▾» / «Datei ▾» – Wahl schliesst das Menü, nur eines offen, Esc und Klick daneben schliessen */
@@ -2145,7 +2193,7 @@
     [["l1", "Dorfstrasse West"], ["l3", "Dorfstrasse Ost"], ["l4", "Hausanschluss EFH"]].forEach(function (n) { var ln = M.lines.filter(function (x) { return x.id === n[0]; })[0], r = ln && recByUid("graben", ln.rid); if (r) r.name = n[1]; });
     heal(); save(); svrReset(); applyKopf(); applyLang(); renderForm(); renderResult(); undoToast(tt("hp_demo_done"), sn); return true;
   }
-  window.__LVD = { loadDemo: loadDemo, S: function () { return S; }, xlsxBytes: xlsxBytes, renderResult: renderResult, F: F, optLabel: optLabel, tt: tt, fill: fill, snap: snapState, commit: function (sn, msg) { save(); renderForm(); renderResult(); undoToast(msg, sn); } };
+  window.__LVD = { pdfBytes: pdfBytes, loadDemo: loadDemo, S: function () { return S; }, xlsxBytes: xlsxBytes, renderResult: renderResult, F: F, optLabel: optLabel, tt: tt, fill: fill, snap: snapState, commit: function (sn, msg) { save(); renderForm(); renderResult(); undoToast(msg, sn); } };
     var lyb = $("#bLyMap"); if (lyb) lyb.onclick = function () { lySetPref("a"); lyOpen(1); };
     var thb = $("#bTheme"); if (thb) { thb.setAttribute("aria-label", tt("ly_themeD")); thb.title = tt("ly_themeD"); thb.onclick = function () { KARTE.theme(!document.documentElement.classList.contains("nc-dark")); }; }   /* UX-Runde P5: globales Thema */
     KARTE.themeApply();

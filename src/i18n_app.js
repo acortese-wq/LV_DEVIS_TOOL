@@ -3,6 +3,10 @@
   var L = ["de", "fr", "it", "en"];
   function A(o) { Object.keys(o).forEach(function (k) { L.forEach(function (l, i) { T[l][k] = o[k][i] != null ? o[k][i] : o[k][0]; }); }); }
   A({
+    btnPdf: ["PDF-Datei (Kostenvoranschlag) …", "Fichier PDF (devis estimatif) …", "File PDF (preventivo) …", "PDF file (cost estimate) …"],
+    pdf_title: ["Kostenvoranschlag Tiefbau", "Devis estimatif génie civil", "Preventivo genio civile", "Civil works cost estimate"],
+    pdf_page: ["Seite", "Page", "Pagina", "Page"],
+    pdf_fail: ["PDF konnte nicht erstellt werden.", "Le PDF n'a pas pu être créé.", "Impossibile creare il PDF.", "The PDF could not be created."],
     xs_vollst: ["Vollständigkeit", "Exhaustivité", "Completezza", "Completeness"],
     rp_i_parz: ["Betroffene Parzellen (Liste und Kartenbild)", "Parcelles concernées (liste et carte)", "Particelle interessate (elenco e mappa)", "Affected parcels (list and map)"],
     pz_title: ["Betroffene Parzellen", "Parcelles concernées", "Particelle interessate", "Affected parcels"],
