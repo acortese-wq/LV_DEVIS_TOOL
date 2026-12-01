@@ -1,7 +1,7 @@
 const {chromium,ok,mk,getS}=require('./lib/k.js');
 (async()=>{const b=await chromium.launch(); const pg=await mk(b,1600,1000);
 await pg.fill('#f_graben_L','1'); await pg.waitForTimeout(500); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(800);
-for(let i=0;i<9;i++){await pg.click('.leaflet-control-zoom-in'); await pg.waitForTimeout(100);} await pg.waitForTimeout(400);
+await pg.evaluate(()=>window.__KM.map().setZoom(17,{animate:false})); await pg.waitForTimeout(400);
 const bx=await pg.locator('#kmMap').boundingBox(); const clk=async(dx,dy)=>{await pg.mouse.click(bx.x+dx,bx.y+dy); await pg.waitForTimeout(300);};
 ok(!(await pg.isVisible('#kmMk')),'Ebenen/Marker standardmässig ausgeblendet'); await pg.click('.kmmidtog'); await pg.waitForTimeout(200); ok(await pg.isVisible('#kmMk'),'Marker-Katalog sichtbar (nach «Ebenen»)');
 // Vorbelegung: 2×K100 + Pflästerung + KES175

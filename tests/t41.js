@@ -3,7 +3,7 @@ const {chromium,ok,mk,getS}=require('./lib/k.js');
 // swisstopo-Profil nachbilden: 10 % Gefälle auf der ganzen Linie
 await pg.route('**/rest/services/profile.json**',async r=>{const u=new URL(r.request().url()); const g=JSON.parse(u.searchParams.get('geom')); const n=+u.searchParams.get('nb_points'); let L=0; for(let i=1;i<g.coordinates.length;i++) L+=Math.hypot(g.coordinates[i][0]-g.coordinates[i-1][0],g.coordinates[i][1]-g.coordinates[i-1][1]); const arr=[]; for(let i=0;i<n;i++){const d=L*i/(n-1); arr.push({dist:d,alts:{COMB:500+0.25*d},easting:0,northing:0});} await r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(arr)});});
 await pg.fill('#f_graben_L','1'); await pg.waitForTimeout(500); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(800);
-for(let i=0;i<9;i++){await pg.click('.leaflet-control-zoom-in'); await pg.waitForTimeout(100);} await pg.waitForTimeout(400);
+await pg.evaluate(()=>window.__KM.map().setZoom(17,{animate:false})); await pg.waitForTimeout(400);
 const bx=await pg.locator('#kmMap').boundingBox(); const clk=async(dx,dy)=>{await pg.mouse.click(bx.x+dx,bx.y+dy); await pg.waitForTimeout(350);};
 const none=async()=>{ if(await pg.locator('#kmAsk button',{hasText:'Ohne Schacht'}).count()) await pg.locator('#kmAsk button',{hasText:'Ohne Schacht'}).click(); };
 await pg.click('[data-k=mline]'); await clk(100,250); await none(); await clk(500,250); await pg.click('[data-k=end]'); await none();

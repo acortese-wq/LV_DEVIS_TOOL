@@ -44,7 +44,7 @@ const num = t => { const m = /([+−±]) CHF ([\d'’.]+) netto/.exec(t || ''); 
   await pc.goto(process.env.LVD_URL || INDEX); await pc.waitForTimeout(1200);
   const c0 = await pc.evaluate(() => KVE.calc(window.__LVD.S(), LV).sum.netto);
   await pc.click('#kmOpen'); await pc.waitForSelector('dialog[open]'); await pc.waitForTimeout(1200);
-  for (let i = 0; i < 9; i++) { await pc.click('.leaflet-control-zoom-in'); await pc.waitForTimeout(80); }
+  await pc.evaluate(()=>window.__KM.map().setZoom(17,{animate:false}));
   await pc.click('[data-k=mpt]'); const bc = await pc.locator('#kmMap').boundingBox(); await pc.mouse.click(bc.x + 300, bc.y + 200); await pc.waitForTimeout(500);
   await pc.click('[data-k=apply]'); await pc.waitForTimeout(1200);
   const rc = await pc.evaluate(() => ({ toast: (document.querySelector('body > .kmtoast, .kmtoast') || {}).textContent || '', n: KVE.calc(window.__LVD.S(), LV).sum.netto }));

@@ -1,7 +1,7 @@
 const {chromium,ok,mk,getS}=require('./lib/k.js');
 (async()=>{const b=await chromium.launch(); const pg=await mk(b);
 await pg.fill('#f_graben_L','1'); await pg.waitForTimeout(500); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(800);
-for(let i=0;i<10;i++){await pg.click('.leaflet-control-zoom-in'); await pg.waitForTimeout(120);} await pg.waitForTimeout(500); const bx=await pg.locator('#kmMap').boundingBox(); await pg.click('[data-k=mline]');
+await pg.evaluate(()=>window.__KM.map().setZoom(18,{animate:false})); await pg.waitForTimeout(500); const bx=await pg.locator('#kmMap').boundingBox(); await pg.click('[data-k=mline]');
 const clk=async(dx,dy)=>{await pg.mouse.click(bx.x+dx,bx.y+dy); await pg.waitForTimeout(150);};
 const ask=async(txt)=>{ await pg.locator('#kmAsk button',{hasText:txt}).first().click(); await pg.waitForTimeout(200); };
 // Linie 1: Start neuer Schacht, Ende Anschluss an bestehenden (neu angelegt)

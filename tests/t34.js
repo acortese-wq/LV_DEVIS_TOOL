@@ -1,7 +1,7 @@
 const {chromium,ok,mk}=require('./lib/k.js');
 (async()=>{const b=await chromium.launch(); const pg=await mk(b);
 await pg.fill('#f_graben_L','1'); await pg.waitForTimeout(500); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(800);
-for(let i=0;i<8;i++){await pg.click('.leaflet-control-zoom-in'); await pg.waitForTimeout(100);} 
+await pg.evaluate(()=>window.__KM.map().setZoom(16,{animate:false})); 
 await pg.evaluate(()=>{window.__o=[]; window.open=(u)=>{window.__o.push(u)}});
 const bx=await pg.locator('#kmMap').boundingBox(); await pg.mouse.click(bx.x+300,bx.y+150,{button:'right'}); await pg.waitForTimeout(250);
 ok((await pg.textContent('#kmCtx')).includes('Street View hier öffnen'),'Menü: Street View'); ok(!(await pg.textContent('#kmCtx')).includes('einbetten'),'ohne Schlüssel kein Einbetten');
