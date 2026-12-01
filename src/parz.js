@@ -150,18 +150,59 @@ var PARZ = (function () {
   function brOf(it, P) { return pn(it.bre) > 0 ? pn(it.bre) : pn(P && P.bre); }
   function dfl(it, P) { return Math.round(pn(it.len) * brOf(it, P) * 10) / 10; }
   function entSum(P) { var s = { d: 0, t: 0, e: 0 }; (P.items || []).forEach(function (i) { s.d += dfl(i, P); s.t += pn(i.tmp); s.e += pn(i.ent); }); return s; }
-  function entUsed(P) { return !!(pn(P.bre) || (P.items || []).some(function (i) { return i.eig || i.pae || pn(i.bre) || pn(i.tmp) || pn(i.ent); })); }
+  function entUsed(P) { return !!(pn(P.bre) || (P.items || []).some(function (i) { return i.eig || i.pae || pn(i.bre) || pn(i.tmp) || pn(i.ent) || i.gb || (i.xp && Object.keys(i.xp).some(function (k) { return pn(i.xp[k]) > 0; })) || DLV.suggest(i.nu); })); }
   function fch(v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function sel(opts, val, attrs, cls) { return '<select' + (cls ? ' class="' + cls + '"' : "") + " " + attrs + ">" + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; }
   function entTable(S, tt, ed) {
-    var P = S.parz, items = P.items || []; if (!items.length) return ""; var s = entSum(P), id = ed ? "" : "";
+    var P = S.parz, items = P.items || []; if (!items.length) return ""; var s = entSum(P), lang = S.lang || "de";
     var def = ed ? '<div class="pzdef"><label>' + esc(tt("pz_bre_def")) + ' <input class="mini" data-pzg="bre" inputmode="decimal" value="' + esc(P.bre || "") + '"></label> <span class="hint">' + esc(tt("pz_ent_hint")) + "</span></div>" : "";
-    var th = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_eig")) + "</th><th>" + esc(tt("pz_c_pae")) + "</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th class='num'>" + esc(tt("pz_c_bre")) + "</th><th class='num'>" + esc(tt("pz_c_dfl")) + "</th><th class='num'>" + esc(tt("pz_c_tfl")) + "</th><th class='num'>" + esc(tt("pz_c_ent")) + "</th></tr></thead>";
+    var th = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_eig")) + "</th><th>" + esc(tt("pz_c_pae")) + "</th><th>" + esc(tt("pz_c_gb")) + "</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th class='num'>" + esc(tt("pz_c_bre")) + "</th><th class='num'>" + esc(tt("pz_c_dfl")) + "</th><th class='num'>" + esc(tt("pz_c_tfl")) + "</th><th class='num'>" + esc(tt("dl_weitere")) + "</th></tr></thead>";
     var rows = items.map(function (it, i) {
       var inp = function (k, cls, lab) { return ed ? '<input class="' + cls + '" data-pz="' + k + '" data-i="' + i + '" value="' + esc(it[k] || "") + '" aria-label="' + esc(tt(lab)) + '" inputmode="' + (cls === "mini" ? "decimal" : "text") + '">' : esc(it[k] || ""); };
-      return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + "</td><td>" + inp("eig", "mid", "pz_c_eig") + "</td><td>" + inp("pae", "mid", "pz_c_pae") + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + '</td><td class="num">' + (ed ? inp("bre", "mini", "pz_c_bre") : esc(it.bre || (P.bre ? P.bre : ""))) + '</td><td class="num" data-dfl="' + i + '">' + (brOf(it, P) ? fm(dfl(it, P)) : "—") + '</td><td class="num">' + inp("tmp", "mini", "pz_c_tfl") + '</td><td class="num">' + inp("ent", "mini", "pz_c_ent") + "</td></tr>"; }).join("");
-    var tot = '<tr class="pztot"><td colspan="6">' + esc(tt("pz_ent_sum")) + '</td><td class="num" data-tot="d">' + fm(s.d) + '</td><td class="num" data-tot="t">' + fm(s.t) + '</td><td class="num" data-tot="e">' + fch(s.e) + "</td></tr>";
-    return '<h4 class="pzh4">' + esc(tt("pz_h_ent")) + "</h4>" + def + '<div class="pzwrap"><table class="pzent pzx">' + th + "<tbody>" + rows + "</tbody><tfoot>" + tot + "</tfoot></table></div>";
+      var sg = DLV.suggest(it.nu), gb = it.gb || "", gbTxt = gb ? DLV.areaName(gb, lang) : (sg ? tt("dl_gbSug").replace("{n}", DLV.areaName(sg, lang)) : tt("dl_gbPick"));
+      var gsel = ed ? sel([["", gbTxt]].concat(DLV.AREAS.map(function (g) { return [g, DLV.areaName(g, lang)]; })), gb, 'data-pz="gb" data-i="' + i + '" aria-label="' + esc(tt("pz_c_gb")) + '"') : esc(gbTxt);
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + "</td><td>" + inp("eig", "mid", "pz_c_eig") + "</td><td>" + inp("pae", "mid", "pz_c_pae") + "</td><td>" + gsel + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + '</td><td class="num">' + (ed ? inp("bre", "mini", "pz_c_bre") : esc(it.bre || (P.bre ? P.bre : ""))) + '</td><td class="num" data-dfl="' + i + '">' + (brOf(it, P) ? fm(dfl(it, P)) : "—") + '</td><td class="num">' + inp("tmp", "mini", "pz_c_tfl") + '</td><td class="num">' + inp("ent", "mini", "dl_weitere") + "</td></tr>"; }).join("");
+    var tot = '<tr class="pztot"><td colspan="7">' + esc(tt("pz_ent_sum")) + '</td><td class="num" data-tot="d">' + fm(s.d) + '</td><td class="num" data-tot="t">' + fm(s.t) + '</td><td class="num" data-tot="e">' + fch(s.e) + "</td></tr>";
+    var xp = "";
+    if (ed) {
+      var xh = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th>" + DLV.XP.concat(["Z601", "Z602"]).map(function (z) { return "<th class='num' title='" + esc(DLV.nm(z, lang)) + "'>" + esc(z) + "<br><small>" + esc(DLV.nm(z, lang)) + "</small></th>"; }).join("") + "</tr></thead>";
+      var xr = items.map(function (it, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + "</td>" + DLV.XP.concat(["Z601", "Z602"]).map(function (z) { return '<td class="num"><input class="mini" data-pzk="xp.' + z + '" data-i="' + i + '" inputmode="decimal" value="' + esc((it.xp || {})[z] || "") + '" aria-label="' + esc(z + " " + DLV.nm(z, lang)) + ' ' + esc(it.nr) + '"></td>'; }).join("") + "</tr>"; }).join("");
+      xp = '<h4 class="pzh4">' + esc(tt("dl_xp_h")) + '</h4><div class="pzwrap"><table class="pzent pzx">' + xh + "<tbody>" + xr + "</tbody></table></div>";
+    }
+    return '<h4 class="pzh4">' + esc(tt("pz_h_ent")) + "</h4>" + def + '<div class="pzwrap"><table class="pzent pzx">' + th + "<tbody>" + rows + "</tbody><tfoot>" + tot + "</tfoot></table></div>" +
+      xp + '<h4 class="pzh4">' + esc(tt("dl_h")) + '</h4><p class="hint">' + esc(tt("dl_stand").replace("{d}", DLV.data.stand)) + '</p><div data-dlvout="' + (ed ? 1 : 0) + '">' + dlvOut(S, tt, ed) + "</div>";
   }
+  /* DLV-Positionen je Parzelle und Zusammenfassung je Eigentümer (ed: Auswahl Trassebreite/Überdeckung, Kontrollkästchen) */
+  function dlvOut(S, tt, ed) {
+    var R = DLV.calc(S, S.lang), lang = S.lang || "de", items = S.parz.items || []; if (!items.length) return "";
+    var zOpts = [["", tt("dl_pick")]]; for (var k = 410; k <= 424; k++) zOpts.push(["Z" + k, "Z" + k + " · " + DLV.nm("Z" + k, lang)]);
+    var body = "";
+    R.parcels.forEach(function (pc) {
+      var first = true, it = items[pc.i];
+      var lead = function () { var s = first ? "<td>" + esc(pc.nr) + "</td><td>" + (pc.gOk ? esc(DLV.areaName(pc.g, lang)) + (pc.gAuto ? " <small>(" + esc(tt("dl_gbSug").split(":")[0]) + ")</small>" : "") : '<span class="pzmiss">' + esc(tt("dl_gbPick")) + "</span>") + "</td>" : '<td></td><td></td>'; first = false; return s; };
+      if (!pc.rows.length) body += "<tr>" + lead() + '<td colspan="6"><small>—</small></td></tr>';
+      pc.rows.forEach(function (r) {
+        var z = r.z ? esc(r.z) : "—", txt = r.text ? esc(tt("dl_weitere")) : esc(DLV.nm(r.z, lang)), zc = z;
+        if (r.kind === "line") {
+          zc = ed ? sel(zOpts, r.z, 'data-pzk="zb.' + r.li + '" data-i="' + pc.i + '" aria-label="' + esc(tt("dl_pick") + " " + pc.nr) + '"') : z;
+          txt = r.w > 0 && r.auto ? esc(tt("dl_wid").replace("{w}", fm(r.w))) : (r.z ? esc(DLV.nm(r.z, lang)) : '<span class="pzmiss">' + esc(tt("dl_pick")) + "</span>");
+        } else if (r.kind === "shaft") {
+          txt = esc((r.name || r.typ || "") + " · " + fm(r.fl) + " m²") + (ed ? " " + sel(DLV.UE.map(function (u) { return [u, tt("dl_ue_" + u)]; }), r.ue, 'data-pzk="sx.' + r.sid + '.ue" data-i="' + pc.i + '" aria-label="' + esc(tt("dl_ue_s")) + '"') : " · " + esc(tt("dl_ue_" + r.ue)));
+        }
+        body += "<tr>" + lead() + "<td>" + zc + "</td><td>" + txt + '</td><td class="num">' + esc(fm2(r.q)) + "</td><td>" + esc(r.u) + '</td><td class="num">' + (r.ep == null ? '<span class="pzmiss">—</span>' : fch(r.ep)) + '</td><td class="num">' + (r.ep == null ? "—" : fch(r.amt)) + "</td></tr>";
+      });
+      body += '<tr class="pzsub"><td colspan="7">' + esc(tt("dl_sub")) + " " + esc(pc.nr) + '</td><td class="num">' + fch(pc.sum) + "</td></tr>";
+    });
+    var th = "<thead><tr><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gb")) + "</th><th>" + esc(tt("dl_c_z")) + "</th><th>" + esc(tt("dl_c_txt")) + "</th><th class='num'>" + esc(tt("dl_c_q")) + "</th><th>" + esc(tt("dl_c_u")) + "</th><th class='num'>" + esc(tt("dl_c_ep")) + "</th><th class='num'>" + esc(tt("dl_c_amt")) + "</th></tr></thead>";
+    var warn = R.miss ? '<p class="pzwarn">' + esc(tt("dl_miss")) + "</p>" : "";
+    var oth = "<thead><tr><th>" + esc(tt("dl_c_own")) + "</th><th>" + esc(tt("dl_c_par")) + "</th><th class='num'>" + esc(tt("dl_c_pos")) + "</th><th class='num'>" + esc(tt("dl_c_z600")) + "</th><th class='num'>" + esc(tt("dl_c_teil")) + "</th><th class='num'>" + esc(tt("dl_c_tot")) + "</th></tr></thead>";
+    var orows = R.owners.map(function (o) {
+      var nr = o.parcels.map(function (i) { return items[i].nr; }).join(", "), tk = ed ? '<label class="pzchk"><input type="checkbox" data-pzo="' + esc(o.key) + '"' + (o.teil ? " checked" : "") + ' aria-label="' + esc(tt("dl_c_teil") + " " + (o.name || nr)) + '"> ' + fch(DLV.data.teilnahme || 0) + "</label>" : (o.teil ? fch(o.tn) : "—");
+      return "<tr><td>" + (o.name ? esc(o.name) : '<span class="hint">' + esc(tt("dl_noown")) + "</span>") + "</td><td>" + esc(nr) + '</td><td class="num">' + fch(o.sum) + '</td><td class="num">' + fch(o.z600) + '</td><td class="num">' + tk + '</td><td class="num">' + fch(o.total) + "</td></tr>"; }).join("");
+    return warn + '<div class="pzwrap"><table class="pzent pzx pzdl">' + th + "<tbody>" + body + "</tbody></table></div>" +
+      '<h4 class="pzh4">' + esc(tt("dl_own_h")) + '</h4><div class="pzwrap"><table class="pzent pzx">' + oth + "<tbody>" + orows + '</tbody><tfoot><tr class="pztot"><td colspan="5">' + esc(tt("dl_total")) + '</td><td class="num">' + fch(R.total) + "</td></tr></tfoot></table></div>";
+  }
+  function fm2(v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function artLab(tt, a) { return a ? tt("pz_art_" + a) : "—"; }
   function zLab(tt, z) { return tt("pz_z_" + (z || "offen")); }
   function mapSvg(S, tt, uid) {
@@ -250,10 +291,18 @@ var PARZ = (function () {
       if (t.hasAttribute("data-pzadd")) { P.items.push({ man: true, nr: "", gem: "", egrid: "", len: "", ak: "", art: "", zust: "offen", datum: "", bem: "" }); cx.save(); cx.rerender(); return; }
       P.items.splice(+t.getAttribute("data-pzdel"), 1); cx.save(); cx.rerender();
     });
-    var chg = function (e) { var t = e.target; if (!t.getAttribute || !t.getAttribute("data-pz")) return; var it = cx.S().parz.items[+t.getAttribute("data-i")]; if (!it) return; var kk = t.getAttribute("data-pz"); it[kk] = t.value; if (kk === "bz") { it.bzMan = 1; it.bzf = ""; it.bzc = ""; } if (kk === "nu") { it.nuMan = 1; it.nuf = it.nui = it.nue = ""; } cx.save();
+    var chg = function (e) { var t = e.target; if (!t.getAttribute || !t.getAttribute("data-pz")) return; var it = cx.S().parz.items[+t.getAttribute("data-i")]; if (!it) return; var kk = t.getAttribute("data-pz"); it[kk] = t.value; if (kk === "bz") { it.bzMan = 1; it.bzf = ""; it.bzc = ""; } if (kk === "nu") { it.nuMan = 1; it.nuf = it.nui = it.nue = ""; } if (kk === "gb") it.gbMan = 1; cx.save();
       if (e.type === "change" && /^(art|zust)$/.test(t.getAttribute("data-pz"))) cx.rerender(); else recalc(o.root); };
+    var chg3 = function (e) {   /* verschachtelte Felder: xp.Z500 (weitere Positionen), zb.<Linie> (Trassebreite), sx.<Schacht>.ue (Überdeckung) */
+      var t = e.target; if (!t.getAttribute) return; var pa = t.getAttribute("data-pzk"), ow = t.getAttribute("data-pzo"), Pj = cx.S().parz;
+      if (ow != null) { if (e.type !== "change") return; Pj.own = Pj.own || {}; Pj.own[ow] = Pj.own[ow] || {}; Pj.own[ow].teil = t.checked; cx.save(); recalc(o.root); return; }
+      if (!pa) return; var it = Pj.items[+t.getAttribute("data-i")]; if (!it) return; var ks = pa.split("."), ob = it, i;
+      for (i = 0; i < ks.length - 1; i++) { ob[ks[i]] = ob[ks[i]] || {}; ob = ob[ks[i]]; } ob[ks[ks.length - 1]] = t.value; cx.save(); if (e.type === "change" || t.tagName === "SELECT") recalc(o.root);
+    };
+    o.root.addEventListener("input", chg3); o.root.addEventListener("change", chg3);
     function recalc(root) {   /* Dauerfläche und Summen an Ort aktualisieren (kein Neuzeichnen: Tab-Taste und Eingabe bleiben erhalten) */
       var Pj = cx.S().parz, s = entSum(Pj); [].forEach.call(root.querySelectorAll("[data-dfl]"), function (c) { var it = Pj.items[+c.getAttribute("data-dfl")]; if (it) c.textContent = brOf(it, Pj) ? fm(dfl(it, Pj)) : "—"; });
+      [].forEach.call(root.querySelectorAll('[data-dlvout="1"]'), function (el) { var ao = document.activeElement, keep = ao && el.contains(ao) && /SELECT|INPUT/.test(ao.tagName) && ao.getAttribute("data-pzk"); if (!keep || true) el.innerHTML = dlvOut(cx.S(), cx.tt, true); });
       [["d", fm(s.d)], ["t", fm(s.t)], ["e", fch(s.e)]].forEach(function (a) { [].forEach.call(root.querySelectorAll('[data-tot="' + a[0] + '"]'), function (c) { c.textContent = a[1]; }); });
     }
     var chg2 = function (e) { var t = e.target; if (!t.getAttribute || t.getAttribute("data-pzg") !== "bre") return; cx.S().parz.bre = t.value; cx.save(); recalc(o.root); };
@@ -264,5 +313,5 @@ var PARZ = (function () {
     var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
     return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + (bzLab(p, S.lang, tt) ? " · " + bzLab(p, S.lang, tt) : "") + (nuLab(p, S.lang) ? " · " + nuLab(p, S.lang) : "") + " · " + zLab(tt, p.zust); });
   }
-  return { pn: pn, dfl: dfl, brOf: brOf, entSum: entSum, entUsed: entUsed, bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+  return { dlvOut: dlvOut, pn: pn, dfl: dfl, brOf: brOf, entSum: entSum, entUsed: entUsed, bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
 })();

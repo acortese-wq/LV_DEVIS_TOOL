@@ -35,3 +35,13 @@ Beide Spalten sind überschreibbar (`bzMan`/`nuMan`, bleiben bei erneuter Abfrag
 
 ## Entschädigung je Parzelle (01.12.2026)
 Im Reiter «Parzellen» unter dem Kartenbild: Tabelle «Entschädigung je Parzelle». Vorgabe-Streifenbreite (`S.parz.bre`) oder je Parzelle (`bre`); Dauerfläche = Länge × Breite (berechnet); von Hand: Eigentümer (`eig`), Pächter/Mieter (`pae`), temporäre Fläche m² (`tmp`: Arbeitsstreifen, Installationsplatz), Entschädigung CHF (`ent`). Summenzeile; Ausgabe in Bericht, PDF und im Excel-Blatt «Parzellen». Keine Verknüpfung mit dem Kostenvoranschlag. Test `t167`.
+
+## DLV-Entschädigung (01.12.2026)
+Berechnung je Parzelle nach «Entschädigungsansätze DLV» (gültig ab 01.05.2026, 25 Jahre). Ansätze und Texte (DE/FR/IT) in `src/data/dlv.js`, **generiert** aus der Excel-Tabelle mit `python3 tools/make_dlv.py <datei.xlsx>`; Rechnung in `src/dlv.js` (`DLV.calc`), Oberfläche im Reiter «Parzellen» (`src/parz.js`: `entTable`, `dlvOut`).
+- **Gebietsart** (9001–9010) je Parzelle: Auswahl; ohne Auswahl Vorschlag aus der Nutzung (Wald → 9008 usw.; Acker-/Wiesenstufen nicht ableitbar: Vorschlag Acker intensiv 9002 bzw. Wiese intensiv 9004).
+- **Leitung** (Z410–Z424, je m): Länge der Linie auf der Parzelle (exakt aus der Geometrie, je Linie); Trassebreite = Summe der Aussendurchmesser der Rohre (K22–K40 4 cm, K55 6.3, K80 9.2, K100 11.2, K120 13.2; Rohrblock = 1 m → Z419), aufgerundet auf die Stufe; je Parzelle überschreibbar. Von Hand erfasste Parzellen: Länge von Hand, Z-Code wählen.
+- **Schächte** (Z300–Z325): Schacht in der Parzelle (Punkt in der Fläche), Fläche aussen (B + 0.4) × (L + 0.4) aus den Schachtmassen; ≤ 1 m² Z300, ≤ 4 m² Z310, > 4 m² Z311; Überdeckung je Schacht wählbar (≤ 40 cm Z322, 41–80 cm Z323/Z324, über Terrain Z325; bei > 1 m² Menge in m²).
+- **Weitere Positionen** je Parzelle von Hand: Verteiler Z500–Z503, Dachständer Z603 (123), Gemeinschaftstragewerk Z900 (800), Z601 Pauschalbetrag, Z602 Inkonvenienz; «Weitere Entschädigung» (CHF).
+- **Je Eigentümer** (Feld «Eigentümer», Gross-/Kleinschreibung egal; ohne Namen je Parzelle ein Vertrag): Vertragspauschale Z600 (140) einmal, persönliche Teilnahme (151, nur auf Verlangen, Kontrollkästchen).
+- Nur «Ansatz neu». Fehlt Gebietsart oder Trassebreite, wird der Betrag nicht berechnet (Hinweis). Keine Verknüpfung mit dem Kostenvoranschlag.
+- Ausgabe: Reiter, Projekt-/Machbarkeitsbericht, PDF, Excel-Blatt «DLV-Entschädigung». Noch nicht: Assistent, Skill. Test `t168`.

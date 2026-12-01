@@ -77,7 +77,7 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#form .pzed 
   /* Projektbericht und Machbarkeitsbericht («Bericht erstellen») */
   const rep = async (art, parz) => { await pg2.evaluate(() => { window.__p = 0; document.getElementById('bReport').click(); }); await pg2.waitForSelector('#reportDlg[open]');
     await pg2.check('input[name=rpa][value=' + art + ']'); const cb = pg2.locator('#reportDlg input[data-rp=parz]'); const had = await cb.count(); if (had) await cb.setChecked(parz);
-    await pg2.click('#rpGo'); await pg2.waitForFunction(() => window.__p > 0, null, { timeout: 15000 }); const r = await pg2.evaluate(() => ({ sec: !!document.querySelector('#reportDoc .rp-parz'), rows: document.querySelectorAll('#reportDoc .rp-parz tbody tr').length, svg: !!document.querySelector('#reportDoc .rp-parz svg.pzmap') }));
+    await pg2.click('#rpGo'); await pg2.waitForFunction(() => window.__p > 0, null, { timeout: 15000 }); const r = await pg2.evaluate(() => ({ sec: !!document.querySelector('#reportDoc .rp-parz'), rows: document.querySelectorAll('#reportDoc .rp-parz table.pztab tbody tr').length, svg: !!document.querySelector('#reportDoc .rp-parz svg.pzmap') }));
     await pg2.evaluate(() => window.dispatchEvent(new Event('afterprint'))); return { had, ...r }; };
   const s3 = await setup(b, 'de'); var pg2 = s3.pg; await pg2.evaluate(() => { window.print = () => { window.__p = (window.__p || 0) + 1; }; }); await pg2.click('[data-pzrun]'); await pg2.waitForTimeout(1200);
   let rr = await rep('pb', true); ok(rr.had === 1 && rr.sec && rr.rows === 4 && rr.svg, 'Projektbericht: Abschnitt «Betroffene Parzellen» mit Tabelle und Kartenbild');

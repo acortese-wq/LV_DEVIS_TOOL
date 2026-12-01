@@ -57,7 +57,7 @@
     });
     if (!S.karte || !Array.isArray(S.karte.lines)) S.karte = { lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.karte.pts)) S.karte.pts = []; if (!Array.isArray(S.karte.sond)) S.karte.sond = []; if (!Array.isArray(S.karte.notes)) S.karte.notes = []; if (!Array.isArray(S.karte.areas)) S.karte.areas = []; if (!Array.isArray(S.karte.wl)) S.karte.wl = []; if (!Array.isArray(S.karte.geb)) S.karte.geb = [];
     if (!S.plan || !Array.isArray(S.plan.lines)) S.plan = { img: "", w: 0, h: 0, cal: {}, lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.plan.pts)) S.plan.pts = []; if (!Array.isArray(S.plan.sond)) S.plan.sond = []; if (!Array.isArray(S.plan.notes)) S.plan.notes = []; if (!Array.isArray(S.plan.areas)) S.plan.areas = []; if (!Array.isArray(S.plan.wl)) S.plan.wl = []; if (!Array.isArray(S.plan.geb)) S.plan.geb = []; if (!S.plan.cal) S.plan.cal = {};
-    if (!S.parz || typeof S.parz !== "object" || !Array.isArray(S.parz.items)) S.parz = { v: 1, stand: "", sig: "", tot: 0, bre: "", items: [] };
+    if (!S.parz || typeof S.parz !== "object" || !Array.isArray(S.parz.items)) S.parz = { v: 1, stand: "", sig: "", tot: 0, bre: "", own: {}, items: [] };
     if (!Array.isArray(S.fotos)) S.fotos = []; if (!S.mb || typeof S.mb !== "object") S.mb = { u: "", text: "", aus: [], eigene: "" }; if (!Array.isArray(S.mb.aus)) S.mb.aus = [];
     if (ALLTABS.indexOf(S.tab) < 0) S.tab = "graben";
   }
@@ -1913,20 +1913,39 @@
         hdr(["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_art"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust"), tt("pz_c_datum"), tt("pz_c_bem"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_bre"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")])];
       S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: PARZ.bzLab(it, S.lang, tt) }, { v: PARZ.nuLab(it, S.lang) }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }, { v: it.eig || "" }, { v: it.pae || "" }, { v: PARZ.brOf(it, S.parz) || "", s: XL.num }, { v: PARZ.brOf(it, S.parz) ? PARZ.dfl(it, S.parz) : "", s: XL.num }, { v: PARZ.pn(it.tmp) || "", s: XL.num }, { v: PARZ.pn(it.ent) || "", s: XL.num }]); });
       PZ.push([], [{ v: tt("pz_disc"), s: XL.wrap }]); }
+    var DLX = null; if ((S.parz.items || []).length && PARZ.entUsed(S.parz)) {
+      var RD = DLV.calc(S, S.lang);
+      DLX = [[{ v: tt("dl_h"), s: XL.title }, {}, {}, {}, {}, {}, {}], [{ v: fill(tt("dl_stand"), { d: RD.stand }), s: XL.grey }], [], hdr([tt("pz_c_nr"), tt("pz_c_gb"), tt("dl_c_z"), tt("dl_c_txt"), tt("dl_c_q"), tt("dl_c_u"), tt("dl_c_ep"), tt("dl_c_amt")])];
+      RD.parcels.forEach(function (pc) {
+        pc.rows.forEach(function (r) { DLX.push([{ v: pc.nr }, { v: pc.gOk ? DLV.areaName(pc.g, S.lang) : "" }, { v: r.z || "" }, { v: dlvRowText(r), s: XL.wrap }, { v: r.q, s: XL.num }, { v: r.u }, { v: r.ep == null ? "" : r.ep, s: XL.num }, { v: r.ep == null ? "" : r.amt, s: XL.num }]); });
+        DLX.push([{ v: tt("dl_sub") + " " + pc.nr, s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: pc.sum, s: XL.sum }]);
+      });
+      DLX.push([], hdr([tt("dl_c_own"), tt("dl_c_par"), tt("dl_c_pos"), tt("dl_c_z600"), tt("dl_c_teil"), tt("dl_c_tot")]));
+      RD.owners.forEach(function (o) { DLX.push([{ v: o.name || tt("dl_noown") }, { v: o.parcels.map(function (i) { return S.parz.items[i].nr; }).join(", ") }, { v: o.sum, s: XL.num }, { v: o.z600, s: XL.num }, { v: o.tn, s: XL.num }, { v: o.total, s: XL.sum }]); });
+      DLX.push([{ v: tt("dl_total"), s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: RD.total, s: XL.sumFill }]);
+    }
     var sheets = [{ name: nm.k, rows: K, cols: [46, 20, 18] }, offerSheet(out, false, used, txt), offerSheet(out, true, used, txt), { name: nm.a, rows: A, cols: [14, 88, 11, 7, 11, 13], freeze: 1 }, { name: nm.z, rows: Z, cols: [14, 88, 11, 7, 11, 13], freeze: 1 },
       { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
     if (H.length > 1) sheets.push({ name: sheetName(tt("tab_hon"), used), rows: H, cols: [30, 14, 8, 10, 10, 14, 12, 14] });
     if (PZ) sheets.push({ name: sheetName(tt("pz_sheet"), used), rows: PZ, cols: [5, 14, 22, 18, 12, 18, 14, 12, 40] });
+    if (DLX) sheets.push({ name: sheetName(tt("dl_xlsx"), used), rows: DLX, cols: [18, 26, 10, 60, 10, 8, 12, 14] });
     sheets.push({ name: nm.w, rows: W, cols: [36, 12, 110] }, { name: nm.g, rows: G, cols: [150] });
     /* Ausdruck aus Excel: Fusszeile mit Urheber und Seitenzahl auf allen Blättern, Spaltenköpfe auf jeder Seite wiederholen */
     var foot = "&L&8" + tt("title") + " · App-Konzept und Urheber: Alessandro Cortese&R&8" + tt("ox_page") + " &P / &N";
     sheets.forEach(function (sh) { if (!sh.footer) sh.footer = foot; });
     sheets.forEach(function (sh) { if (!sh.titles && sh.freeze) sh.titles = [sh.freeze, sh.freeze]; });
     if (PZ) sheets.forEach(function (sh) { if (sh.rows === PZ) { sh.titles = [4, 4]; sh.freeze = 4; } });
+    if (DLX) sheets.forEach(function (sh) { if (sh.rows === DLX) { sh.titles = [4, 4]; sh.freeze = 4; } });
     return sheets;
   }
   function xlsxBytes() { return XLSXW.build(xlsxSheets(KVE.calc(S, LV)), { noCache: false, meta: { title: (S.kopf.projekt || tt("title")) + (S.kopf.sap ? " · " + S.kopf.sap : ""), subject: tt("sub") } }); }
 
+  function dlvRowText(r) {
+    if (r.text) return tt("dl_weitere"); var nmz = DLV.nm(r.z, S.lang);
+    if (r.kind === "line") return r.w > 0 && r.auto ? nmz + " – " + fill(tt("dl_wid"), { w: num(r.w, 1) }) : nmz;
+    if (r.kind === "shaft") return (r.name || r.typ || "") + " · " + num(r.fl, 2) + " m² · " + tt("dl_ue_" + r.ue);
+    return nmz;
+  }
   /* PDF-Datei (Vektor, ohne Druckdialog) – für iPad/iPhone und überall dort, wo «Als PDF speichern» fehlt: Kopf, Kosten, Warnungen, Positionen, Parzellen */
   function pdfBytes() {
     var out = KVE.calc(S, LV), s = out.sum, k = S.kopf, ink = [16, 32, 43], D = new PDFX.Doc({ footerL: "NIUcost · " + (k.projekt || "") + (k.sap ? " · " + k.sap : "") + " · Alessandro Cortese", pageWord: tt("pdf_page") });
@@ -1967,6 +1986,19 @@
       D.heading(tt("pz_h_ent"), { size: 11 });
       D.table([{ w: 0.04 }, { w: 0.09 }, { w: 0.25 }, { w: 0.22 }, { w: 0.13, a: "r" }, { w: 0.13, a: "r" }, { w: 0.14, a: "r" }], ["#", tt("pz_c_nr"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")],
         P0.items.map(function (it, i) { return [String(i + 1), it.nr, it.eig || "", it.pae || "", PARZ.brOf(it, P0) ? num(PARZ.dfl(it, P0), 1) : "—", PARZ.pn(it.tmp) ? num(PARZ.pn(it.tmp), 0) : "", PARZ.pn(it.ent) ? chf(PARZ.pn(it.ent)) : ""]; }).concat([{ sum: [tt("pz_ent_sum") + ": " + num(es.d, 1) + " m² / " + num(es.t, 0) + " m²", "CHF " + chf(es.e)] }]), { size: 8 });
+    }
+    if (PARZ.entUsed(S.parz) && (S.parz.items || []).length) {
+      var RD = DLV.calc(S, S.lang);
+      D.heading(tt("dl_h"), { size: 11 }); D.para(fill(tt("dl_stand"), { d: RD.stand }), { size: 7.5, color: [81, 100, 112] });
+      var drows = []; RD.parcels.forEach(function (pc) {
+        drows.push({ grp: tt("pz_c_nr") + " " + pc.nr + " · " + (pc.gOk ? DLV.areaName(pc.g, S.lang) : tt("dl_gbPick")) });
+        pc.rows.forEach(function (r) { drows.push([r.z || "", dlvRowText(r), { t: num(r.q, 2), a: "r" }, r.u, { t: r.ep == null ? "—" : chf(r.ep), a: "r" }, { t: r.ep == null ? "—" : chf(r.amt), a: "r" }]); });
+        drows.push({ sum: [tt("dl_sub") + " " + pc.nr, chf(pc.sum)] });
+      });
+      D.table([{ w: 0.09 }, { w: 0.47 }, { w: 0.09, a: "r" }, { w: 0.07 }, { w: 0.13, a: "r" }, { w: 0.15, a: "r" }], [tt("dl_c_z"), tt("dl_c_txt"), tt("dl_c_q"), tt("dl_c_u"), tt("dl_c_ep"), tt("dl_c_amt")], drows, { size: 7.5 });
+      D.heading(tt("dl_own_h"), { size: 10, before: 4 });
+      D.table([{ w: 0.32 }, { w: 0.18 }, { w: 0.13, a: "r" }, { w: 0.13, a: "r" }, { w: 0.12, a: "r" }, { w: 0.12, a: "r" }], [tt("dl_c_own"), tt("dl_c_par"), tt("dl_c_pos"), tt("dl_c_z600"), tt("dl_c_teil"), tt("dl_c_tot")],
+        RD.owners.map(function (o) { return [o.name || tt("dl_noown"), o.parcels.map(function (i) { return S.parz.items[i].nr; }).join(", "), { t: chf(o.sum), a: "r" }, { t: chf(o.z600), a: "r" }, { t: o.teil ? chf(o.tn) : "—", a: "r" }, { t: chf(o.total), a: "r" }]; }).concat([{ sum: [tt("dl_total"), "CHF " + chf(RD.total)] }]), { size: 8 });
     }
     D.para(tt("x_stand"), { size: 7.5, color: [100, 116, 128] });
     return D.finish({ title: (k.projekt || tt("title")) + (k.sap ? " · " + k.sap : ""), subject: tt("pdf_title"), author: "Alessandro Cortese" });
