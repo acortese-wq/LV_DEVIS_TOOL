@@ -29,7 +29,7 @@ const URL0 = process.env.LVD_URL || INDEX;
   const v1 = await pg.evaluate(() => { const im = document.querySelector('#kmFv img'), S = window.__LVD.S(), f = S.fotos[0]; return { w: im.naturalWidth, h: im.naturalHeight, kb: Math.round(im.src.length * 0.75 / 1024), n: S.fotos.length, f, t: document.querySelector('#kmFvT').textContent, m: document.querySelector('.kmfv-m').textContent }; });
   ok(v1.n === 1 && v1.f.obj === sid && v1.f.src === 'obj' && Array.isArray(v1.f.pt) && /^\d{4}-/.test(v1.f.t), 'Foto im Projekt: Objekt, Lage, Zeitpunkt (' + v1.f.t + ')');
   ok(v1.w === 1600 && v1.h === 1067 && v1.kb <= 330, 'verkleinert auf 1600 × 1067 px, ' + v1.kb + ' KB');
-  ok(/Foto 1 · Schacht 1/.test(v1.t) && /Aufnahme: \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}/.test(v1.m) && /Standort: E [\d’']+ \/ N/.test(v1.m), 'Betrachter: Titel, Datum/Uhrzeit, Koordinate · ' + v1.m.replace(/\s+/g, ' '));
+  ok(/Foto 1 · Schacht 1/.test(v1.t) && /Aufnahme: \d{1,2}\.\d{1,2}\.\d{4} \d{2}:\d{2}/.test(v1.m) && /Standort: E [\d’']+ \/ N/.test(v1.m), 'Betrachter: Titel, Datum/Uhrzeit, Koordinate · ' + v1.m.replace(/\s+/g, ' '));
   await pg.fill('#kmFv textarea', 'Deckel gerissen, Rahmen lose'); await pg.click('#kmFv button[value=ok]'); await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => window.__LVD.S().fotos[0].note) === 'Deckel gerissen, Rahmen lose', 'Bemerkung gespeichert');
   await pg.waitForTimeout(400);

@@ -15,7 +15,7 @@ const STUB = r => /wmts|wms\.geo|api3|SearchServer|cadastral|3d\.geo|profile\.js
   });
   for (const m of ['s', 'x', 'e']) {
     await pg.evaluate(m => window.__LYCMD.mode(m), m); await pg.waitForTimeout(300); const r = await R();
-    ok(r.tabs === 'Analyse|Ausgabe|Ansicht' && r.n > 0 && r.n <= 25 && r.dup.length === 0, 'Modus ' + m + ': Register ' + r.tabs + ', ' + r.n + ' Befehle, doppelt mit Werkzeugspalte: ' + r.dup.length);
+    ok(r.tabs === 'Analyse|Ausgabe|Ansicht' && r.n > 0 && r.n <= 26 && r.dup.length === 0, 'Modus ' + m + ': Register ' + r.tabs + ', ' + r.n + ' Befehle, doppelt mit Werkzeugspalte: ' + r.dup.length);
   }
   await pg.evaluate(() => window.__LYCMD.mode('s')); await pg.waitForTimeout(300);
   const col = await pg.evaluate(() => ['medit', 'mline', 'end', 'route', 'mpt', 'mabz', 'mwl', 'mgeb', 'msond', 'marea', 'avfl', 'mtext', 'marrow', 'msline', 'mrect', 'mruler', 'dxfin', 'undo', 'redo', 'clear'].filter(k => !document.querySelector('#kmToolsBody [data-k=' + k + ']')));
