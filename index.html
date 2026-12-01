@@ -4811,6 +4811,7 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     km_drawOn: ["Zeichnen aktiv", "Dessin actif", "Disegno attivo", "Drawing on"],
     km_center: ["Punkt in Kartenmitte", "Point au centre", "Punto al centro", "Point at map centre"],
     km_end: ["Linie beenden", "Terminer la ligne", "Terminare la linea", "Finish line"],
+    km_delSch: ["{n} zugehörige Schächte mit entfernt.", "{n} chambres associées supprimées.", "{n} pozzetti associati rimossi.", "{n} associated manholes removed too."],
     km_undo: ["Rückgängig", "Annuler", "Annulla", "Undo"],
     km_clear: ["Alles löschen", "Tout effacer", "Cancellare tutto", "Clear all"],
     km_clearQ: ["Alle gezeichneten Linien löschen?", "Effacer toutes les lignes?", "Cancellare tutte le linee?", "Delete all drawn lines?"],
@@ -11407,8 +11408,8 @@ var FOTO = (function () {
       refresh();
     }
     function delSel() {
-      var ids = selIds(); if (!ids.length) return; snap(); ids.forEach(function (id) { var f = findObj(id); if (!f) return; f.arr.splice(f.arr.indexOf(f.o), 1); if (cur === id) cur = null; if (curN === id) curN = null; if (curA === id) curA = null; });
-      sel = null; msel = {}; refresh(); toast(dlg, tt("ms_deleted").replace("{n}", ids.length), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
+      var ids = selIds(); if (!ids.length) return; snap(); var gone = []; ids.forEach(function (id) { var f = findObj(id); if (!f) return; f.arr.splice(f.arr.indexOf(f.o), 1); if (f.arr === M.lines) gone.push(f.o); if (cur === id) cur = null; if (curN === id) curN = null; if (curA === id) curA = null; });
+      var ns = dropOrphanShafts(gone); sel = null; msel = {}; refresh(); toast(dlg, tt("ms_deleted").replace("{n}", ids.length) + (ns ? " " + tt("km_delSch").replace("{n}", ns) : ""), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
     }
     /* Zwischenablage der Karte (Rechtsklick/Strg+C/Strg+V): Kopieren merkt die gewählten Objekte, Einfügen setzt sie am Klickpunkt ein (Verknüpfungen zu Datensätzen werden nicht mitkopiert, wie bei «Kopieren» der Mehrfachauswahl) */
     var clip = null, CLIPN = ["lines", "pts", "sond", "notes", "areas", "wl", "geb"];
@@ -11454,9 +11455,25 @@ var FOTO = (function () {
       var b = $("#kmMsb"); if (!b) return; var ids = selIds(), on = mode !== "paint" && ((mode === "edit" && ids.length > 0) || ids.length > 1); b.hidden = !on; if (!on) return;   /* 30.11.2026: Mehrfachauswahl in jedem Werkzeug */
       $("#kmMsN").textContent = tt("ms_n").replace("{n}", ids.length); var f = ids.length === 1 && findObj(ids[0]); b.querySelector('[data-ms=par]').disabled = !(f && M.lines.indexOf(f.o) >= 0); var nLj = ids.filter(function (i) { var x = findObj(i); return x && M.lines.indexOf(x.o) >= 0 && x.o.pts.length > 1; }).length, jb = b.querySelector('[data-ms=join]'); jb.textContent = tt("ms_join") + (nLj > 1 ? " (" + nLj + ")" : ""); jb.title = tt("ms_join_t") + " (J)"; jb.disabled = nLj < 2;
     }
+    /* Linie gelöscht: Schächte, die nur wegen dieser Linie da waren (Vorschlag/Linienende; neu, ohne eigenen Namen, an keiner anderen Linie), verschwinden mit ihr. Rückgabe: Anzahl */
+    function dropOrphanShafts(gone) {
+      var lines = gone.filter(function (o) { return o && o.pts && o.pts.length > 1; }); if (!lines.length) return 0;
+      var cand = M.pts.filter(function (p) {
+        if (p.mode && p.mode !== "neu") return false; if (p.name) return false;
+        return lines.some(function (l) { return l.s === p.id || l.e === p.id || l.pts.some(function (q) { return AD.dist(q, p.pt) <= 0.3; }); });
+      });
+      var rest = M.lines.filter(function (l) { return l.pts.length > 1; }), n = 0;
+      cand.forEach(function (p) {
+        var used = rest.some(function (l) { return l.s === p.id || l.e === p.id || l.pts.some(function (q) { return AD.dist(q, p.pt) <= 0.3; }) || (l.pts.length > 1 && l.pts.slice(1).some(function (q, i) { var a0 = l.pts[i], dx = q[0] - a0[0], dy = q[1] - a0[1], L2 = dx * dx + dy * dy, u = L2 ? Math.max(0, Math.min(1, ((p.pt[0] - a0[0]) * dx + (p.pt[1] - a0[1]) * dy) / L2)) : 0; return AD.dist([a0[0] + u * dx, a0[1] + u * dy], p.pt) <= 0.3; })); });
+        if (used) return; M.pts.splice(M.pts.indexOf(p), 1); n++; if (sel && sel.id === p.id) sel = null;
+      });
+      return n;
+    }
     function del(id) {
       var f = findObj(id); if (!f) return; snap(); f.arr.splice(f.arr.indexOf(f.o), 1);
+      var ns = f.arr === M.lines ? dropOrphanShafts([f.o]) : 0;
       if (cur === id) cur = null; if (curN === id) curN = null; if (curA === id) curA = null; sel = null; refresh();
+      if (ns) toast(dlg, tt("km_delSch").replace("{n}", ns), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
     }
     function show(id) {
       var f = findObj(id); if (!f) return; sel = { id: id }; var ps = f.o.pts || [f.o.pt];

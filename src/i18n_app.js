@@ -409,6 +409,7 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     km_drawOn: ["Zeichnen aktiv", "Dessin actif", "Disegno attivo", "Drawing on"],
     km_center: ["Punkt in Kartenmitte", "Point au centre", "Punto al centro", "Point at map centre"],
     km_end: ["Linie beenden", "Terminer la ligne", "Terminare la linea", "Finish line"],
+    km_delSch: ["{n} zugehörige Schächte mit entfernt.", "{n} chambres associées supprimées.", "{n} pozzetti associati rimossi.", "{n} associated manholes removed too."],
     km_undo: ["Rückgängig", "Annuler", "Annulla", "Undo"],
     km_clear: ["Alles löschen", "Tout effacer", "Cancellare tutto", "Clear all"],
     km_clearQ: ["Alle gezeichneten Linien löschen?", "Effacer toutes les lignes?", "Cancellare tutte le linee?", "Delete all drawn lines?"],
