@@ -33,7 +33,7 @@ const STUB = r => /wmts|wms\.geo|api3|SearchServer|cadastral|3d\.geo|profile\.js
   await pg.evaluate(() => localStorage.setItem('lvd-layout', 'a')); await pg.click('#bLyMap'); for (let t = 0; t < 30 && !(await pg.locator('dialog.kmlya[open]').count()); t++) await pg.waitForTimeout(200); await pg.waitForTimeout(800);
   await pg.evaluate(() => { window.__LYRB.min(false); document.querySelector('#lyRT_out').click(); }); await pg.waitForTimeout(300);
   const g = await pg.evaluate(() => [...document.querySelectorAll('#lyRP_out .lyrb-g')].map(x => x.getAttribute('aria-label') + ':' + x.querySelectorAll('[data-rb]').length));
-  ok(g.join(',') === 'Drucken:1,Exportieren:5,Datei:3', 'Layout A «Ausgabe» (Datei: Sichern, Laden, Neues Projekt): ' + g.join(', '));
+  ok(g.join(',') === 'Drucken:1,Exportieren:5,Datei:4', 'Layout A «Ausgabe» (Datei: Sichern, Laden, Neues Projekt): ' + g.join(', '));
   const [d2] = await Promise.all([pg.waitForEvent('download'), pg.click('#lyRP_out [data-rb="#bXlsx"]')]); ok(/\.xlsx$/.test(d2.suggestedFilename()), 'Excel aus dem Arbeitsplatz');
   const jf = K.tmp('t141.json'); fs.writeFileSync(jf, JSON.stringify(J));
   await pg.evaluate(() => { window.__LVD.S().kopf.projekt = 'anders'; });

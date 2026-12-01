@@ -2027,10 +2027,25 @@
     var o = KVE.calc(S, LV), n = o.vor.lines.length + o.be.lines.filter(function (l) { return l.total; }).length; o.elems.forEach(function (e) { n += e.lines.length; });
     return !!(n || k.projekt || k.ort || k.sap || (K.lines || []).length || (K.pts || []).length || (K.notes || []).length || (S.plan && S.plan.img));
   }
-  function saveJson() {   /* V145: Fotos (Bilder aus dem Gerätespeicher) werden mitgesichert */
+  /* «Sichern unter …»: Dateiauswahl des Systems (Chrome/Edge: showSaveFilePicker), iPad/iPhone: Teilen-Blatt («In Dateien sichern»), sonst Abfrage des Dateinamens und Download */
+  function saveAs(name, text, type) {
+    var viaDl = function () { var n = window.prompt(tt("sv_nameQ"), name); if (n === null) return; n = String(n).trim().replace(/[\\/:*?"<>|]+/g, "_") || name; if (!/\.json$/i.test(n)) n += ".json"; download(n, text, type); };
+    if (window.claude && window.claude.use) { download(name, text, type); return; }
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({ suggestedName: name, types: [{ description: "JSON", accept: { "application/json": [".json"] } }] })
+        .then(function (h) { return h.createWritable().then(function (w) { return w.write(text).then(function () { return w.close(); }); }); })
+        .then(function () { var b = document.getElementById("saveInfo"); if (b) b.textContent = ""; }, function (e) { if (e && e.name === "AbortError") return; viaDl(); });
+      return;
+    }
+    var touch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), file = null;
+    try { file = new File([text], name, { type: type }); } catch (e) { }
+    if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(function (e) { if (e && e.name !== "AbortError") viaDl(); }); return; }
+    viaDl();
+  }
+  function saveJson(as) {   /* V145: Fotos (Bilder aus dem Gerätespeicher) werden mitgesichert; as === true: «Sichern unter …» */
     svrReset();
     var c = JSON.parse(JSON.stringify(S)); delete c.ui; var ids = (S.fotos || []).map(function (f) { return f.id; });
-    var go = function (img) { if (img && Object.keys(img).length) c.fotosImg = img; download(fname("json"), JSON.stringify({ v: 2, tool: "LV-Devis Tiefbau", lv: "V1.1 10.07.2026", data: c }, null, 1), "application/json"); };
+    var go = function (img) { if (img && Object.keys(img).length) c.fotosImg = img; var txt = JSON.stringify({ v: 2, tool: "LV-Devis Tiefbau", lv: "V1.1 10.07.2026", data: c }, null, 1); if (as === true) saveAs(fname("json"), txt, "application/json"); else download(fname("json"), txt, "application/json"); };
     if (ids.length && window.FOTO) FOTO.getAll(ids).then(go, function () { go(null); }); else go(null);
   }
   function load(file, then) {
@@ -2088,7 +2103,7 @@
     if (window.__LVCHAT) window.__LVCHAT.relang();
     $("#helpTitle").textContent = tt("helpTitle"); $("#helpSteps").innerHTML = (T[S.lang] || T.de).help.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); $("#helpNote").textContent = tt("helpNote");
     $("#h-result").textContent = tt("h_result");
-    $("#bPrint").textContent = tt("btnPrint"); $("#bPrintFull").textContent = tt("btnPrintFull"); $("#bPrintSum").textContent = tt("btnPrintSum"); $("#bReport").textContent = tt("btnReport"); $("#bXlsx").textContent = tt("btnXlsx"); $("#bPdf").textContent = tt("btnPdf"); $("#bSave").textContent = tt("btnSave"); $("#bLoad").textContent = tt("btnLoad"); $("#bNew").textContent = tt("btnNew");
+    $("#bPrint").textContent = tt("btnPrint"); $("#bPrintFull").textContent = tt("btnPrintFull"); $("#bPrintSum").textContent = tt("btnPrintSum"); $("#bReport").textContent = tt("btnReport"); $("#bXlsx").textContent = tt("btnXlsx"); $("#bPdf").textContent = tt("btnPdf"); $("#bSave").textContent = tt("btnSave"); $("#bSaveAs").textContent = tt("btnSaveAs"); $("#bLoad").textContent = tt("btnLoad"); $("#bNew").textContent = tt("btnNew");
     document.querySelectorAll(".langs button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === S.lang ? "true" : "false"); });
     if (window.__EXPDATE && !document.getElementById("expwarn")) { var ew = document.createElement("p"); ew.id = "expwarn"; ew.className = "expwarn no-print"; ew.setAttribute("role", "status"); ew.hidden = window.__EXPDAYS > 7; ew.textContent = fill(tt("ux_validUntil"), { d: window.__EXPDATE, n: window.__EXPDAYS }); var shEl = document.querySelector(".sheet"); if (shEl) shEl.insertBefore(ew, shEl.firstChild); }
     $("#versionline").innerHTML = "<b>" + esc(tt("version")) + " 2.0</b><span>Build " + BUILD + "</span>" + (window.__EXPDATE ? "<span class=\"bad\">" + esc(fill(tt("ux_validUntil"), { d: window.__EXPDATE, n: window.__EXPDAYS })) + "</span>" : "") + "<span>LV DE V1.1 (10.07.2026)</span><span>LV FR V1.0 (27.06.2026)</span><span>LV IT V1.0 (27.06.2026)</span>" + (RECIPIENT ? "<span>" + esc(fill(tt("wm_txt"), { n: RECIPIENT })) + "</span>" : "");
@@ -2206,7 +2221,7 @@
     $("#bPrintSum").onclick = function () { document.body.classList.add("summary-print"); window.print(); };
     $("#bReport").onclick = reportOpen;
     $("#bPdf").onclick = savePdf; $("#bXlsx").onclick = function () { download(fname("xlsx"), xlsxBytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); };
-    $("#bSave").onclick = saveJson;
+    $("#bSave").onclick = saveJson; $("#bSaveAs").onclick = function () { saveJson(true); };
     $("#bLoad").onclick = function () { $("#fileIn").click(); };
     [].slice.call(document.querySelectorAll(".resbar .morep")).forEach(function (d) {   /* UX-Runde P8: Menüs «Exportieren ▾» / «Datei ▾» – Wahl schliesst das Menü, nur eines offen, Esc und Klick daneben schliessen */
       d.addEventListener("toggle", function () { if (d.open) [].slice.call(document.querySelectorAll(".resbar .morep[open]")).forEach(function (o) { if (o !== d) o.open = false; }); });

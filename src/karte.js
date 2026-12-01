@@ -997,7 +997,7 @@
             /* UX-Runde 2 P3: Zeichnen, Ändern, Beschriften und Einfügen nur noch in der Werkzeugspalte (vorher doppelt: Start/Zeichnen/Ändern/Beschriften/Einfügen);
                die Leiste zeigt nur, was die Spalte nicht hat: Analyse, Ausgabe, Ansicht */
             ["an", [["rb_pEval", [D("prof"), D("aus"), D("kost"), D("pos"), D("offen"), D("warn")]], ["rb_pProf", ["[data-pfb]"]]]],
-            ["out", [["rb_pPrint", ["#bPrint"]], ["rb_pExp", ["#bPdf", "#bXlsx", "#bReport", "#bPrintFull", "#bPrintSum"]], ["rb_pFile", ["#bSave", "[data-k=ldjson]", "[data-k=newproj]"]]]],   /* UX-Runde P8: gleiche Gruppierung wie die klassische Seite */
+            ["out", [["rb_pPrint", ["#bPrint"]], ["rb_pExp", ["#bPdf", "#bXlsx", "#bReport", "#bPrintFull", "#bPrintSum"]], ["rb_pFile", ["#bSave", "#bSaveAs", "[data-k=ldjson]", "[data-k=newproj]"]]]],   /* UX-Runde P8: gleiche Gruppierung wie die klassische Seite */
             ["view", [["rb_pMap", [".lybtn", ".lysbtn"]], ["rb_pShow", ["[data-k=lbl]", "[data-k=band]", "[data-k=pit]", "[data-k=bend]", "[data-k=v3d]"]], ["rb_pWin", [".nc-theme", ".lycmdk-b", "[data-hpk]"]]]]
           ];
           var rb = E("section", "lyrb"); rb.setAttribute("aria-label", tt("rb_label"));
@@ -1009,7 +1009,7 @@
               '<button type="button" class="lyrb-min" data-rbmin aria-expanded="' + (min ? "false" : "true") + '" aria-label="' + esc(tt("rb_min")) + '" title="' + esc(tt("rb_min")) + ' (Strg+F1)">' + (min ? "▾" : "▴") + "</button></div>";
             TABS.forEach(function (t) {
               h += '<div class="lyrb-p" role="tabpanel" id="lyRP_' + t[0] + '" aria-labelledby="lyRT_' + t[0] + '"' + (t[0] === cur && !min ? "" : " hidden") + ">" + t[1].map(function (g) {
-                var bs = g[1].map(function (s) { var b = tgt(s); if (!b) return ""; var k = b.getAttribute("data-k") || "", ic = G[k] || ({ bPrint: "⎙", bPdf: "⇩", bXlsx: "▤", bReport: "▧", bPrintFull: "⎘", bPrintSum: "▭", bSave: "💾", lyT_prof: "⌒", lyT_aus: "⊞", lyT_kost: "Σ", lyT_pos: "☰", lyT_offen: "⚠", lyT_warn: "⚑" })[b.id] || (b.hasAttribute("data-pfb") ? "⟋" : ""); return '<button type="button" class="lyrb-b" data-rb="' + esc(s) + '"><span class="lyrb-i" aria-hidden="true">' + (ic || "•") + '</span><span class="lyrb-l">' + esc(labOf(b)) + "</span></button>"; }).join("");
+                var bs = g[1].map(function (s) { var b = tgt(s); if (!b) return ""; var k = b.getAttribute("data-k") || "", ic = G[k] || ({ bPrint: "⎙", bPdf: "⇩", bXlsx: "▤", bReport: "▧", bPrintFull: "⎘", bPrintSum: "▭", bSave: "💾", bSaveAs: "🗂", lyT_prof: "⌒", lyT_aus: "⊞", lyT_kost: "Σ", lyT_pos: "☰", lyT_offen: "⚠", lyT_warn: "⚑" })[b.id] || (b.hasAttribute("data-pfb") ? "⟋" : ""); return '<button type="button" class="lyrb-b" data-rb="' + esc(s) + '"><span class="lyrb-i" aria-hidden="true">' + (ic || "•") + '</span><span class="lyrb-l">' + esc(labOf(b)) + "</span></button>"; }).join("");
                 return bs ? '<div class="lyrb-g" role="group" aria-label="' + esc(tt(g[0])) + '"><div class="lyrb-gb">' + bs + '</div><div class="lyrb-gt" aria-hidden="true">' + esc(tt(g[0])) + "</div></div>" : ""; }).join("") + "</div>";
             });
             rb.innerHTML = h; sync();
