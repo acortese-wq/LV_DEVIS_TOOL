@@ -163,29 +163,30 @@ var PARZ = (function () {
       var gsel = ed ? sel([["", gbTxt]].concat(DLV.AREAS.map(function (g) { return [g, DLV.areaName(g, lang)]; })), gb, 'data-pz="gb" data-i="' + i + '" aria-label="' + esc(tt("pz_c_gb")) + '"') : esc(gbTxt);
       return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + "</td><td>" + inp("eig", "mid", "pz_c_eig") + "</td><td>" + inp("pae", "mid", "pz_c_pae") + "</td><td>" + gsel + '</td><td class="num">' + (it.len === "" ? "—" : fm(+it.len || 0)) + '</td><td class="num">' + (ed ? inp("bre", "mini", "pz_c_bre") : esc(it.bre || (P.bre ? P.bre : ""))) + '</td><td class="num" data-dfl="' + i + '">' + (brOf(it, P) ? fm(dfl(it, P)) : "—") + '</td><td class="num">' + inp("tmp", "mini", "pz_c_tfl") + '</td><td class="num">' + inp("ent", "mini", "dl_weitere") + "</td></tr>"; }).join("");
     var tot = '<tr class="pztot"><td colspan="7">' + esc(tt("pz_ent_sum")) + '</td><td class="num" data-tot="d">' + fm(s.d) + '</td><td class="num" data-tot="t">' + fm(s.t) + '</td><td class="num" data-tot="e">' + fch(s.e) + "</td></tr>";
-    var xp = "";
-    if (ed) {
+    var xp = "", full = !!P.dlvFull;
+    if (ed && full) {
       var xh = "<thead><tr><th>#</th><th>" + esc(tt("pz_c_nr")) + "</th>" + DLV.XP.concat(["Z601", "Z602"]).map(function (z) { return "<th class='num' title='" + esc(DLV.nm(z, lang)) + "'>" + esc(z) + "<br><small>" + esc(DLV.nm(z, lang)) + "</small></th>"; }).join("") + "</tr></thead>";
       var xr = items.map(function (it, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(it.nr) + "</td>" + DLV.XP.concat(["Z601", "Z602"]).map(function (z) { return '<td class="num"><input class="mini" data-pzk="xp.' + z + '" data-i="' + i + '" inputmode="decimal" value="' + esc((it.xp || {})[z] || "") + '" aria-label="' + esc(z + " " + DLV.nm(z, lang)) + ' ' + esc(it.nr) + '"></td>'; }).join("") + "</tr>"; }).join("");
-      xp = '<h4 class="pzh4">' + esc(tt("dl_xp_h")) + '</h4><div class="pzwrap"><table class="pzent pzx">' + xh + "<tbody>" + xr + "</tbody></table></div>";
+      xp = '<h4 class="pzh4">' + esc(tt("dl_xp_h")) + '</h4><div class="pzwrap" tabindex="0"><table class="pzent pzx">' + xh + "<tbody>" + xr + "</tbody></table></div>";
     }
-    return '<h4 class="pzh4">' + esc(tt("pz_h_ent")) + "</h4>" + def + '<div class="pzwrap"><table class="pzent pzx">' + th + "<tbody>" + rows + "</tbody><tfoot>" + tot + "</tfoot></table></div>" +
-      xp + '<h4 class="pzh4">' + esc(tt("dl_h")) + '</h4><p class="hint">' + esc(tt("dl_stand").replace("{d}", DLV.data.stand)) + '</p><div data-dlvout="' + (ed ? 1 : 0) + '">' + dlvOut(S, tt, ed) + "</div>";
+    return '<h4 class="pzh4">' + esc(tt("pz_h_ent")) + "</h4>" + def + '<div class="pzwrap" tabindex="0"><table class="pzent pzx">' + th + "<tbody>" + rows + "</tbody><tfoot>" + tot + "</tfoot></table></div>" +
+      xp + '<h4 class="pzh4">' + esc(tt("dl_h")) + '</h4>' + (ed ? '<label class="pzchk"><input type="checkbox" data-pzg="full"' + (full ? " checked" : "") + '> ' + esc(tt("dl_full")) + "</label>" : "") + '<p class="hint">' + esc(tt("dl_stand").replace("{d}", DLV.data.stand)) + '</p><div data-dlvout="' + (ed ? 1 : 0) + '">' + dlvOut(S, tt, ed) + "</div>";
   }
   /* DLV-Positionen je Parzelle und Zusammenfassung je Eigentümer (ed: Auswahl Trassebreite/Überdeckung, Kontrollkästchen) */
   function dlvOut(S, tt, ed) {
     var R = DLV.calc(S, S.lang), lang = S.lang || "de", items = S.parz.items || []; if (!items.length) return "";
+    var full = R.full; ed = ed && full;   /* vereinfacht: keine Auswahl je Linie/Schacht */
     var zOpts = [["", tt("dl_pick")]]; for (var k = 410; k <= 424; k++) zOpts.push(["Z" + k, "Z" + k + " · " + DLV.nm("Z" + k, lang)]);
     var body = "";
     R.parcels.forEach(function (pc) {
       var first = true, it = items[pc.i];
-      var lead = function () { var s = first ? "<td>" + esc(pc.nr) + "</td><td>" + (pc.gOk ? esc(DLV.areaName(pc.g, lang)) + (pc.gAuto ? " <small>(" + esc(tt("dl_gbSug").split(":")[0]) + ")</small>" : "") : '<span class="pzmiss">' + esc(tt("dl_gbPick")) + "</span>") + "</td>" : '<td></td><td></td>'; first = false; return s; };
+      var lead = function () { var s = first ? "<td>" + esc(pc.nr) + "</td><td>" + (pc.gOk ? esc(DLV.areaName(pc.g, lang)) + (pc.gAs ? " <small>(" + esc(tt("dl_assumed")) + ")</small>" : pc.gAuto ? " <small>(" + esc(tt("dl_gbSug").split(":")[0]) + ")</small>" : "") : '<span class="pzmiss">' + esc(tt("dl_gbPick")) + "</span>") + "</td>" : '<td></td><td></td>'; first = false; return s; };
       if (!pc.rows.length) body += "<tr>" + lead() + '<td colspan="6"><small>—</small></td></tr>';
       pc.rows.forEach(function (r) {
         var z = r.z ? esc(r.z) : "—", txt = r.text ? esc(tt("dl_weitere")) : esc(DLV.nm(r.z, lang)), zc = z;
         if (r.kind === "line") {
           zc = ed ? sel(zOpts, r.z, 'data-pzk="zb.' + r.li + '" data-i="' + pc.i + '" aria-label="' + esc(tt("dl_pick") + " " + pc.nr) + '"') : z;
-          txt = r.w > 0 && r.auto ? esc(tt("dl_wid").replace("{w}", fm(r.w))) : (r.z ? esc(DLV.nm(r.z, lang)) : '<span class="pzmiss">' + esc(tt("dl_pick")) + "</span>");
+          txt = r.zAs ? esc(DLV.nm(r.z, lang)) + " <small>(" + esc(tt("dl_assumed")) + ")</small>" : r.w > 0 && r.auto ? esc(tt("dl_wid").replace("{w}", fm(r.w))) : (r.z ? esc(DLV.nm(r.z, lang)) : '<span class="pzmiss">' + esc(tt("dl_pick")) + "</span>");
         } else if (r.kind === "shaft") {
           txt = esc((r.name || r.typ || "") + " · " + fm(r.fl) + " m²") + (ed ? " " + sel(DLV.UE.map(function (u) { return [u, tt("dl_ue_" + u)]; }), r.ue, 'data-pzk="sx.' + r.sid + '.ue" data-i="' + pc.i + '" aria-label="' + esc(tt("dl_ue_s")) + '"') : " · " + esc(tt("dl_ue_" + r.ue)));
         }
@@ -194,13 +195,18 @@ var PARZ = (function () {
       body += '<tr class="pzsub"><td colspan="7">' + esc(tt("dl_sub")) + " " + esc(pc.nr) + '</td><td class="num">' + fch(pc.sum) + "</td></tr>";
     });
     var th = "<thead><tr><th>" + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gb")) + "</th><th>" + esc(tt("dl_c_z")) + "</th><th>" + esc(tt("dl_c_txt")) + "</th><th class='num'>" + esc(tt("dl_c_q")) + "</th><th>" + esc(tt("dl_c_u")) + "</th><th class='num'>" + esc(tt("dl_c_ep")) + "</th><th class='num'>" + esc(tt("dl_c_amt")) + "</th></tr></thead>";
-    var warn = R.miss ? '<p class="pzwarn">' + esc(tt("dl_miss")) + "</p>" : "";
-    var oth = "<thead><tr><th>" + esc(tt("dl_c_own")) + "</th><th>" + esc(tt("dl_c_par")) + "</th><th class='num'>" + esc(tt("dl_c_pos")) + "</th><th class='num'>" + esc(tt("dl_c_z600")) + "</th><th class='num'>" + esc(tt("dl_c_teil")) + "</th><th class='num'>" + esc(tt("dl_c_tot")) + "</th></tr></thead>";
+    var warn = (R.miss ? '<p class="pzwarn">' + esc(tt("dl_miss")) + "</p>" : "") + dlvNotes(R, tt).map(function (s, i) { return '<p class="' + (i ? "hint" : "pzwarn") + '">' + esc(s) + "</p>"; }).join("");
+    var oth = "<thead><tr><th>" + esc(tt("dl_c_own")) + "</th><th>" + esc(tt("dl_c_par")) + "</th><th class='num'>" + esc(tt("dl_c_pos")) + "</th><th class='num'>" + esc(tt("dl_c_z600")) + "</th>" + (full ? "<th class='num'>" + esc(tt("dl_c_teil")) + "</th>" : "") + "<th class='num'>" + esc(tt("dl_c_tot")) + "</th></tr></thead>";
     var orows = R.owners.map(function (o) {
       var nr = o.parcels.map(function (i) { return items[i].nr; }).join(", "), tk = ed ? '<label class="pzchk"><input type="checkbox" data-pzo="' + esc(o.key) + '"' + (o.teil ? " checked" : "") + ' aria-label="' + esc(tt("dl_c_teil") + " " + (o.name || nr)) + '"> ' + fch(DLV.data.teilnahme || 0) + "</label>" : (o.teil ? fch(o.tn) : "—");
-      return "<tr><td>" + (o.name ? esc(o.name) : '<span class="hint">' + esc(tt("dl_noown")) + "</span>") + "</td><td>" + esc(nr) + '</td><td class="num">' + fch(o.sum) + '</td><td class="num">' + fch(o.z600) + '</td><td class="num">' + tk + '</td><td class="num">' + fch(o.total) + "</td></tr>"; }).join("");
-    return warn + '<div class="pzwrap"><table class="pzent pzx pzdl">' + th + "<tbody>" + body + "</tbody></table></div>" +
-      '<h4 class="pzh4">' + esc(tt("dl_own_h")) + '</h4><div class="pzwrap"><table class="pzent pzx">' + oth + "<tbody>" + orows + '</tbody><tfoot><tr class="pztot"><td colspan="5">' + esc(tt("dl_total")) + '</td><td class="num">' + fch(R.total) + "</td></tr></tfoot></table></div>";
+      return "<tr><td>" + (o.name ? esc(o.name) : '<span class="hint">' + esc(tt("dl_noown")) + "</span>") + "</td><td>" + esc(nr) + '</td><td class="num">' + fch(o.sum) + '</td><td class="num">' + fch(o.z600) + "</td>" + (full ? '<td class="num">' + tk + "</td>" : "") + '<td class="num">' + fch(o.total) + "</td></tr>"; }).join("");
+    return warn + '<div class="pzwrap" tabindex="0"><table class="pzent pzx pzdl">' + th + "<tbody>" + body + "</tbody></table></div>" +
+      '<h4 class="pzh4">' + esc(tt("dl_own_h")) + '</h4><div class="pzwrap" tabindex="0"><table class="pzent pzx">' + oth + "<tbody>" + orows + '</tbody><tfoot><tr class="pztot"><td colspan="' + (full ? 5 : 4) + '">' + esc(tt("dl_total")) + '</td><td class="num">' + fch(R.total) + "</td></tr></tfoot></table></div>";
+  }
+  /* Annahmen der vereinfachten Schätzung («zu prüfen»); leer im detaillierten Modus */
+  function dlvNotes(R, tt) {
+    if (R.full) return []; var n = [tt("dl_check"), tt("dl_simp")];
+    if (R.assumed.g) n.push(tt("dl_asG").replace("{n}", R.assumed.g)); if (R.assumed.z) n.push(tt("dl_asZ").replace("{n}", R.assumed.z)); return n;
   }
   function fm2(v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function artLab(tt, a) { return a ? tt("pz_art_" + a) : "—"; }
@@ -256,7 +262,7 @@ var PARZ = (function () {
     if (mode === "print") return items.length ? '<div class="pzblk print-only">' + head + stat + touch + mapSvg(S, tt, "p") + '<table class="pztab">' + th + "</tr></thead><tbody>" + rows(false) + "</tbody></table>" + (entUsed(P) ? entTable(S, tt, false) : "") + "<p class=\"pznote\">" + esc(tt("pz_disc")) + "</p></div>" : "";
     var bar = '<div class="pzbar no-print"><button type="button" class="btn" data-pzrun="1"' + (busy || !T.length ? " disabled" : "") + ">" + esc(tt(P.stand ? "pz_requery" : "pz_query")) + '</button><button type="button" class="btn ghost" data-pzadd="1">' + esc(tt("pz_add")) + '</button><span class="pzprog" role="status" aria-live="polite">' + (busy ? esc(fill(tt("pz_loading"), { n: prog.split("/")[0], m: prog.split("/")[1] })) : "") + "</span></div>";
     var empty = !items.length ? '<p class="pzstat no-print">' + esc(T.length ? tt("pz_none") : tt("pz_nolines")) + "</p>" : "";
-    var tab = items.length ? '<div class="pzwrap no-print"><table class="pztab">' + th + '<th class="no-print"><span class="vh">' + esc(tt("pz_del")) + '</span></th></tr></thead><tbody>' + rows(true) + "</tbody></table></div>" : "";
+    var tab = items.length ? '<div class="pzwrap no-print" tabindex="0"><table class="pztab">' + th + '<th class="no-print"><span class="vh">' + esc(tt("pz_del")) + '</span></th></tr></thead><tbody>' + rows(true) + "</tbody></table></div>" : "";
     return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, mode === "dock" ? "d" : "e") + "</div>" : "") + '<div class="no-print">' + entTable(S, tt, true) + "</div>" + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
   }
 
@@ -305,7 +311,7 @@ var PARZ = (function () {
       [].forEach.call(root.querySelectorAll('[data-dlvout="1"]'), function (el) { var ao = document.activeElement, keep = ao && el.contains(ao) && /SELECT|INPUT/.test(ao.tagName) && ao.getAttribute("data-pzk"); if (!keep || true) el.innerHTML = dlvOut(cx.S(), cx.tt, true); });
       [["d", fm(s.d)], ["t", fm(s.t)], ["e", fch(s.e)]].forEach(function (a) { [].forEach.call(root.querySelectorAll('[data-tot="' + a[0] + '"]'), function (c) { c.textContent = a[1]; }); });
     }
-    var chg2 = function (e) { var t = e.target; if (!t.getAttribute || t.getAttribute("data-pzg") !== "bre") return; cx.S().parz.bre = t.value; cx.save(); recalc(o.root); };
+    var chg2 = function (e) { var t = e.target; if (!t.getAttribute || !/^(bre|full)$/.test(t.getAttribute("data-pzg") || "")) return; var Pg = cx.S().parz; if (t.getAttribute("data-pzg") === "full") { if (e.type === "change") { Pg.dlvFull = t.checked; cx.save(); cx.rerender(); } return; } Pg.bre = t.value; cx.save(); recalc(o.root); };
     o.root.addEventListener("input", chg2); o.root.addEventListener("change", chg2);
     o.root.addEventListener("input", chg); o.root.addEventListener("change", chg);
   }
@@ -313,5 +319,5 @@ var PARZ = (function () {
     var P = S.parz || {}, it = P.items || []; if (!it.length) return null;
     return it.map(function (p, i) { return (i + 1) + ". " + (p.nr || "?") + (p.gem ? ", " + p.gem : "") + (p.egrid ? " (" + p.egrid + ")" : "") + " · " + (p.len === "" ? "—" : fm(+p.len || 0) + " m") + (bzLab(p, S.lang, tt) ? " · " + bzLab(p, S.lang, tt) : "") + (nuLab(p, S.lang) ? " · " + nuLab(p, S.lang) : "") + " · " + zLab(tt, p.zust); });
   }
-  return { dlvOut: dlvOut, pn: pn, dfl: dfl, brOf: brOf, entSum: entSum, entUsed: entUsed, bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
+  return { dlvNotes: dlvNotes, dlvOut: dlvOut, pn: pn, dfl: dfl, brOf: brOf, entSum: entSum, entUsed: entUsed, bzLab: bzLab, nuLab: nuLab, init: init, html: html, report: report, mapData: mapData, run: run, analyse: analyse, traces: traces, sig: sig, lines: lines, ART: ART, ZUST: ZUST, geo: { clip: clip, minDist: minDist, inPoly: inPoly }, busy: function () { return busy; } };
 })();

@@ -144,6 +144,7 @@
       Rd.owners.forEach(function (o) { tx.push("• " + (o.name || tt0("dl_noown")) + " – " + tt0("dl_c_par") + " " + o.parcels.map(function (i) { return Sd.parz.items[i].nr; }).join(", ") + ": CHF " + fch(o.total) + " (" + tt0("dl_c_pos") + " " + fch(o.sum) + " + Z600 " + fch(o.z600) + (o.teil ? " + " + fch(o.tn) : "") + ")"); });
       Rd.parcels.forEach(function (pc) { tx.push("– " + tt0("pz_c_nr") + " " + pc.nr + " (" + (pc.gOk ? DLV.areaName(pc.g, Sd.lang) : tt0("dl_gbPick")) + "): CHF " + fch(pc.sum) + (pc.rows.length ? " · " + pc.rows.map(function (r) { return (r.z || "+") + (r.ep == null ? "?" : ""); }).join(", ") : "")); });
       if (Rd.miss || Rd.parcels.some(function (p) { return !p.gOk; })) tx.push("⚠ " + tt0("dl_miss"));
+      if (!Rd.full) tx.push("ℹ " + tt0("dl_check") + " " + tt0("dl_simp"));
       if (how) tx.push("\n" + hw);
       return { t: tx.join("\n"), s: "DLV" };
     }

@@ -13,7 +13,7 @@ const X = 2759000, Y = 1191000;
     const ring = (x0, x1) => [[[x0, Y - 10], [x1, Y - 10], [x1, Y + 10], [x0, Y + 10], [x0, Y - 10]]];
     S.parz.items = [{ nr: '1', gem: 'M', egrid: 'CH1', len: 60, poly: ring(X - 10, X + 60), gb: '9004', eig: 'Muster AG', zust: 'offen', art: '', datum: '', bem: '' },
                     { nr: '2', gem: 'M', egrid: 'CH2', len: 40, poly: ring(X + 60, X + 110), gb: '9007', eig: 'muster ag', zust: 'offen', art: '', datum: '', bem: '' }];
-    S.parz.items[0].xp = { Z500: '1' }; S.parz.own = {}; window.__LVD.renderResult(); }, [X, Y]);
+    S.parz.items[0].xp = { Z500: '1' }; S.parz.own = {}; S.parz.dlvFull = true; window.__LVD.renderResult(); }, [X, Y]);
   const R = await pg.evaluate(() => DLV.calc(window.__LVD.S(), 'de'));
   const p1 = R.parcels[0], p2 = R.parcels[1];
   ok(p1.rows[0].z === 'Z411' && p1.rows[0].q === 60 && p1.rows[0].ep === 4.15 && p1.rows[0].amt === 249, 'Parzelle 1: 3×K55 → Z411, 60 m × 4.15 = 249.00 (Wiese intensiv)');
@@ -28,7 +28,16 @@ const X = 2759000, Y = 1191000;
   ok((await pg.evaluate(() => DLV.calc(window.__LVD.S(), 'de').parcels[0].rows[1].z)) === 'Z323', 'Überdeckung 41–80 cm → Z323');
   await pg.evaluate(() => { const S = window.__LVD.S(); S.parz.items[0].gb = ''; S.parz.items[0].nu = 'Wald'; });
   ok((await pg.evaluate(() => DLV.calc(window.__LVD.S(), 'de').parcels[0].g)) === '9008', 'Gebietsart-Vorschlag aus der Nutzung (Wald → 9008)');
-  await pg.evaluate(() => { const S = window.__LVD.S(); S.parz.items[0].gb = '9004'; S.parz.items[0].nu = ''; S.parz.own = {}; S.parz.items[0].sx = {}; window.__LVD.renderResult(); });
+  /* vereinfacht (Standard): Annahmen statt Eingaben, nur was in der Parzelle vorkommt */
+  await pg.evaluate(([X, Y]) => { const S = window.__LVD.S(); S.parz.dlvFull = false; S.parz.own = { 'muster ag': { teil: true } }; S.parz.items[0].sx = { p1: { ue: 'u80' } }; S.parz.items[0].gb = '9004'; S.parz.items[0].nu = ''; S.parz.items[1].gb = ''; S.parz.items[1].nu = '';
+    S.parz.items.push({ nr: '3', gem: 'M', egrid: 'CH3', len: 0, poly: [[[X + 500, Y - 10], [X + 520, Y - 10], [X + 520, Y + 10], [X + 500, Y + 10], [X + 500, Y - 10]]], gb: '9001', eig: 'Leer AG', zust: 'offen', art: '', datum: '', bem: '' }); }, [X, Y]);
+  const Rs = await pg.evaluate(() => DLV.calc(window.__LVD.S(), 'de'));
+  ok(Rs.full === false && Rs.parcels.length === 2 && Rs.parcels[0].rows.every(r => r.kind !== 'xp') && Rs.parcels[0].rows[1].z === 'Z310', 'vereinfacht: Verteiler, Überdeckung und Teilnahme werden ignoriert (Schacht sichtbar Z310)');
+  ok(Rs.parcels.every(p => p.nr !== '3') && Rs.owners.length === 1, 'Parzelle ohne Leitung/Schacht (3) erscheint nicht und löst keinen Vertrag aus');
+  ok(Rs.parcels[1].g === '9004' && Rs.parcels[1].gAs === true && Rs.assumed.g === 1 && Rs.parcels[1].rows[0].ep === 2.075 * 0 + Rs.parcels[1].rows[0].ep, 'ohne Gebietsart: Wiese intensiv (9004) angenommen, als «angenommen» gezählt');
+  ok(Rs.owners[0].total === 249 + 432 + Rs.parcels[1].sum + 140, 'Total vereinfacht = Leitung + Schacht + Parzelle 2 + Z600 (' + Rs.owners[0].total + ')');
+  await pg.evaluate(() => { const S = window.__LVD.S(); S.parz.items.pop(); S.parz.items[1].gb = '9007'; S.parz.dlvFull = true; S.parz.items[0].sx = {}; S.parz.own = {}; });
+  await pg.evaluate(() => { const S = window.__LVD.S(); S.parz.items[0].gb = '9004'; S.parz.items[0].nu = ''; S.parz.own = {}; S.parz.items[0].sx = {}; S.parz.dlvFull = true; window.__LVD.renderResult(); });
   await pg.click('#result [data-go="parz:0"]'); await pg.waitForTimeout(600);
   ok(await pg.locator('#form [data-dlvout] table.pzdl').count() >= 1 && await pg.locator('#form select[data-pzk="zb.0"][data-i="0"]').inputValue() === 'Z411', 'Reiter «Parzellen»: DLV-Tabelle mit Z411');
   ok(/Total DLV-Entschädigung/.test(await pg.textContent('#form [data-dlvout]')) && /1.262\.70/.test(await pg.textContent('#form [data-dlvout]')), 'Total sichtbar');

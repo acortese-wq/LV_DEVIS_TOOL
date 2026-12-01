@@ -55,32 +55,33 @@ var DLV = (function () {
   function calc(S, lang) {
     var P = S.parz || {}, items = P.items || [], G = (typeof PARZ !== "undefined" && PARZ.geo) || null, T = typeof PARZ !== "undefined" ? PARZ.traces(S) : [];
     var shafts = ((S.karte && S.karte.pts) || []).filter(function (p) { return p && p.pt && p.mode !== "abz"; });
-    var res = { stand: D.stand, parcels: [], owners: [], total: 0, miss: 0 }, own = {}, order = [];
+    var full = !!P.dlvFull, res = { stand: D.stand, full: full, parcels: [], owners: [], total: 0, miss: 0, assumed: { g: 0, z: 0 } }, own = {}, order = [];   /* vereinfacht (Standard, Kostenvoranschlag): Annahmen statt Eingaben */
     items.forEach(function (it, i) {
-      var g = String(it.gb || suggest(it.nu) || ""), rows = [], miss = 0, add = function (r) { if (r.ep == null) { miss++; r.amt = 0; } else r.amt = r2(r.q * r.ep); rows.push(r); };
+      var g0 = String(it.gb || suggest(it.nu) || ""), g = g0 || (full ? "" : "9004"), gAs = !g0 && !!g;   /* ohne Angabe/Vorschlag: Wiese intensiv */ if (gAs) res.assumed.g++; var rows = [], miss = 0, add = function (r) { if (r.ep == null) { miss++; r.amt = 0; } else r.amt = r2(r.q * r.ep); rows.push(r); };
       var gOk = !!(g && D.areas[g]);
       if (it.poly && T.length) {
         T.forEach(function (l, li) {
           var len = 0; for (var k = 1; k < l.pts.length; k++) len += G.clip(l.pts[k - 1], l.pts[k], it.poly).len;
-          if (len < 0.05) return; var z = (it.zb && it.zb[li]) || zOfWidth(widthOf(l)); len = Math.round(len * 10) / 10;
-          add({ kind: "line", key: "L" + li, li: li, z: z, q: len, u: "m", ep: z && gOk ? rate(z, g) : null, auto: !(it.zb && it.zb[li]), w: widthOf(l) });
+          if (len < 0.05) return; var z = (full && it.zb && it.zb[li]) || zOfWidth(widthOf(l)), zAs = false; if (!z && !full) { z = "Z412"; zAs = true; res.assumed.z++; } len = Math.round(len * 10) / 10;
+          add({ kind: "line", key: "L" + li, li: li, z: z, q: len, u: "m", ep: z && gOk ? rate(z, g) : null, auto: !(full && it.zb && it.zb[li]), w: widthOf(l), zAs: zAs });
         });
         shafts.forEach(function (p) {
-          if (!G.inPoly(p.pt, it.poly)) return; var a = shaftArea(p), sx = (it.sx && it.sx[p.id]) || {}, ue = UE.indexOf(sx.ue) >= 0 ? sx.ue : "s", fl = pn(sx.fl) > 0 ? pn(sx.fl) : a.a, c = shaftCode(fl, ue);
+          if (!G.inPoly(p.pt, it.poly)) return; var a = shaftArea(p), sx = (full && it.sx && it.sx[p.id]) || {}, ue = UE.indexOf(sx.ue) >= 0 ? sx.ue : "s", fl = pn(sx.fl) > 0 ? pn(sx.fl) : a.a, c = shaftCode(fl, ue);
           add({ kind: "shaft", key: "S" + p.id, sid: p.id, name: p.name || "", typ: p.typ || "", ue: ue, fl: fl, flOk: a.ok || pn(sx.fl) > 0, z: c.z, q: c.q, u: c.u, ep: gOk ? rate(c.z, g) : null });
         });
       } else if (pn(it.len) > 0) {   /* von Hand erfasste Parzelle: Länge von Hand, Trassebreite wählbar */
-        var zm = (it.zb && it.zb.m) || ""; add({ kind: "line", key: "Lm", li: "m", z: zm, q: pn(it.len), u: "m", ep: zm && gOk ? rate(zm, g) : null, auto: false, w: 0 });
+        var zm = (full && it.zb && it.zb.m) || (full ? "" : "Z412"); if (!full) res.assumed.z++; add({ kind: "line", key: "Lm", li: "m", z: zm, q: pn(it.len), u: "m", ep: zm && gOk ? rate(zm, g) : null, auto: false, w: 0 });
       }
-      XP.forEach(function (z) { var n = pn((it.xp || {})[z]); if (!(n > 0)) return; var fl = D.flat[z]; add({ kind: "xp", key: z, z: z, q: n, u: "Stk", ep: fl != null ? fl : (gOk ? rate(z, g) : null) }); });
-      ["Z601", "Z602"].forEach(function (z) { var v = pn((it.xp || {})[z]); if (v > 0) add({ kind: "xp", key: z, z: z, q: 1, u: "pausch", ep: v }); });
+      if (full) XP.forEach(function (z) { var n = pn((it.xp || {})[z]); if (!(n > 0)) return; var fl = D.flat[z]; add({ kind: "xp", key: z, z: z, q: n, u: "Stk", ep: fl != null ? fl : (gOk ? rate(z, g) : null) }); });
+      if (full) ["Z601", "Z602"].forEach(function (z) { var v = pn((it.xp || {})[z]); if (v > 0) add({ kind: "xp", key: z, z: z, q: 1, u: "pausch", ep: v }); });
       if (pn(it.ent) > 0) add({ kind: "xp", key: "weitere", z: "", q: 1, u: "pausch", ep: pn(it.ent), text: true });
       var sum = r2(rows.reduce(function (a, r) { return a + r.amt; }, 0)); res.miss += miss + (gOk || !rows.length ? 0 : 0);
-      res.parcels.push({ i: i, nr: it.nr, g: g, gOk: gOk, gAuto: !it.gb, rows: rows, sum: sum, miss: miss, noArea: !gOk });
+      if (!rows.length) { if (gAs) res.assumed.g--; res.empty = (res.empty || 0) + 1; return; }   /* nichts in der Parzelle: nicht aufführen, kein Vertrag */
+      res.parcels.push({ i: i, nr: it.nr, g: g, gOk: gOk, gAuto: !it.gb, gAs: gAs, rows: rows, sum: sum, miss: miss, noArea: !gOk });
       var k = ownerKey(it, i); if (!own[k]) { own[k] = { key: k, name: String(it.eig || "").trim(), parcels: [], sum: 0 }; order.push(k); } own[k].parcels.push(i); own[k].sum = r2(own[k].sum + sum);
     });
     order.forEach(function (k) {
-      var o = own[k], teil = !!((P.own || {})[k] && P.own[k].teil), z600 = D.flat.Z600 || 0, tn = teil ? (D.teilnahme || 0) : 0;
+      var o = own[k], teil = full && !!((P.own || {})[k] && P.own[k].teil), z600 = D.flat.Z600 || 0, tn = teil ? (D.teilnahme || 0) : 0;
       o.z600 = z600; o.teil = teil; o.tn = tn; o.total = r2(o.sum + z600 + tn); res.owners.push(o); res.total = r2(res.total + o.total);
     });
     res.hasData = items.length > 0; return res;

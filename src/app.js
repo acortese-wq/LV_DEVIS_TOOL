@@ -1921,6 +1921,7 @@
         DLX.push([{ v: tt("dl_sub") + " " + pc.nr, s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: pc.sum, s: XL.sum }]);
       });
       DLX.push([], hdr([tt("dl_c_own"), tt("dl_c_par"), tt("dl_c_pos"), tt("dl_c_z600"), tt("dl_c_teil"), tt("dl_c_tot")]));
+      PARZ.dlvNotes(RD, tt).forEach(function (s, i) { DLX.splice(2 + i, 0, [{ v: s, s: i ? XL.wrap : XL.warnA }]); });
       RD.owners.forEach(function (o) { DLX.push([{ v: o.name || tt("dl_noown") }, { v: o.parcels.map(function (i) { return S.parz.items[i].nr; }).join(", ") }, { v: o.sum, s: XL.num }, { v: o.z600, s: XL.num }, { v: o.tn, s: XL.num }, { v: o.total, s: XL.sum }]); });
       DLX.push([{ v: tt("dl_total"), s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: RD.total, s: XL.sumFill }]);
     }
@@ -1990,6 +1991,7 @@
     if (PARZ.entUsed(S.parz) && (S.parz.items || []).length) {
       var RD = DLV.calc(S, S.lang);
       D.heading(tt("dl_h"), { size: 11 }); D.para(fill(tt("dl_stand"), { d: RD.stand }), { size: 7.5, color: [81, 100, 112] });
+      PARZ.dlvNotes(RD, tt).forEach(function (s, i) { D.para(s, { size: 7.5, bold: !i, color: i ? [81, 100, 112] : [150, 90, 0], after: 2 }); });
       var drows = []; RD.parcels.forEach(function (pc) {
         drows.push({ grp: tt("pz_c_nr") + " " + pc.nr + " · " + (pc.gOk ? DLV.areaName(pc.g, S.lang) : tt("dl_gbPick")) });
         pc.rows.forEach(function (r) { drows.push([r.z || "", dlvRowText(r), { t: num(r.q, 2), a: "r" }, r.u, { t: r.ep == null ? "—" : chf(r.ep), a: "r" }, { t: r.ep == null ? "—" : chf(r.amt), a: "r" }]); });
