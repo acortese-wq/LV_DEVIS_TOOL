@@ -971,7 +971,7 @@
             dlg.appendChild(ldb); dlg.appendChild(ldi); ldb.addEventListener("click", function () { ldi.value = ""; ldi.click(); }); ldi.addEventListener("change", function () { var f = ldi.files && ldi.files[0]; if (f) { close(); opt.start.load(f); } }); } kp.addEventListener("click", function (e) { if (e.target.closest("button:not(.lyc)")) return; if (window.matchMedia && window.matchMedia("(max-width:860px)").matches) tog(); });
         })();
         bar.querySelector("#lyProj").textContent = bar.querySelector("#lyProj").title = LY.proj || tt("ly_noProj"); bar.querySelector("#lyOrt").textContent = LY.ort || "–";
-        var DT = [["prof", "ly_tProf"], ["aus", "ly_tAus"], ["kost", "ly_tKost"], ["pos", "ly_tPos"], ["offen", "ly_tOffen"], ["warn", "ly_tWarn"]], dock = E("section", "lydock"); dock.setAttribute("aria-label", tt("ly_dock"));
+        var DT = [["prof", "ly_tProf"], ["aus", "ly_tAus"], ["kost", "ly_tKost"], ["pos", "ly_tPos"], ["parz", "ly_tParz"], ["offen", "ly_tOffen"], ["warn", "ly_tWarn"]], dock = E("section", "lydock"); dock.setAttribute("aria-label", tt("ly_dock"));
         dock.innerHTML = '<div class="lydbar"><div class="lydtabs" role="tablist" aria-label="' + esc(tt("ly_dock")) + '">' + DT.map(function (d) { return '<button type="button" role="tab" id="lyT_' + d[0] + '" aria-controls="lyP_' + d[0] + '" data-dt="' + d[0] + '">' + esc(tt(d[1])) + ' <span class="lycnt" data-cnt="' + d[0] + '"></span></button>'; }).join("") + "</div>" +
           '<button type="button" class="btn ghost small lydcol" data-dcol aria-expanded="true">' + esc(tt("ly_dCol")) + "</button></div>" +
           DT.map(function (d) { return '<div class="lydpan" role="tabpanel" id="lyP_' + d[0] + '" aria-labelledby="lyT_' + d[0] + '"' + (d[0] === "prof" ? "" : ' tabindex="0"') + " hidden>" + (d[0] === "prof" ? "" : '<p class="hint">' + esc(tt("km_loading")) + "</p>") + "</div>"; }).join("");
@@ -3570,17 +3570,17 @@
     function lyRender(v) {
       var k = $("#lyKpi"); if (!k) return; var ly = v && typeof v === "object" ? v.ly : null, f0 = function (x) { return Math.round(x).toLocaleString("de-CH"); };
       var len = M.lines.filter(function (l) { return l.pts.length > 1; }).reduce(function (a, l) { return a + effLen(l.pts); }, 0);
-      var kc = function (lab, val, cls, sh, dt) { var tg = dt ? "button" : "div"; return "<" + tg + (dt ? ' type="button" data-lykd="' + dt + '" title="' + esc(tt("ly_kOpen").replace("{t}", tt(dt === "kost" ? "ly_tKost" : "ly_tAus"))) + '"' : "") + ' class="lyc' + (cls ? " " + cls : "") + '"><span class="lyk">' + (sh ? '<span class="lyk-l">' + esc(lab) + '</span><span class="lyk-s" aria-hidden="true">' + esc(sh) + "</span>" : esc(lab)) + "</span> <b>" + val + "</b></" + tg + ">"; };   /* UX-Runde 2 P2: Kennzahl öffnet den passenden Reiter unten */
+      var kc = function (lab, val, cls, sh, dt) { var tg = dt ? "button" : "div"; return "<" + tg + (dt ? ' type="button" data-lykd="' + dt + '" title="' + esc(tt("ly_kOpen").replace("{t}", tt({ kost: "ly_tKost", aus: "ly_tAus", parz: "ly_tParz", hon: "tab_hon" }[dt] || "ly_tAus"))) + '"' : "") + ' class="lyc' + (cls ? " " + cls : "") + '"><span class="lyk">' + (sh ? '<span class="lyk-l">' + esc(lab) + '</span><span class="lyk-s" aria-hidden="true">' + esc(sh) + "</span>" : esc(lab)) + "</span> <b>" + val + "</b></" + tg + ">"; };   /* UX-Runde 2 P2: Kennzahl öffnet den passenden Reiter unten */
       k.innerHTML = kc(tt("ly_kLen"), esc(fmt(len)) + " m", "lyk-len", null, "aus") + kc(tt("ly_kAus"), ly ? esc(fmt(ly.V)) + " m³" : "–", "lyk-aus", null, "aus") + kc(tt("ly_kSch"), String(M.pts.filter(function (x) { return x.mode !== "abz"; }).length), "lyk-sch", null, "aus") +
         kc(tt("ly_kNet"), (v && v.n != null ? "CHF " + f0(v.n) : "–") + lyFlashTxt(), "lymain lyk-net", tt("ly_kNetS"), "kost") + kc(tt("ly_kBru"), v && v.b != null ? "CHF " + f0(v.b) : "–", "lyk-bru", null, "kost") +
-        (v && v.ph && v.ph.g > 0 ? '<div class="lyc lyx lyk-gen" title="' + esc(v.phSpan || "") + '"><span class="lyk">' + esc(tt("ly_kGen")) + "</span><b>± " + v.ph.g + " %</b></div>" : "") +   /* UX-Runde P9 */
-        (v && v.st != null ? kc(tt("ly_kRab"), esc(tt("ly_kRabV").replace("{s}", v.st).replace("{p}", v.pct)), "lyx") : "") + (v && v.hon > 0 ? kc(tt("ly_kHon"), "CHF " + f0(v.hon), "lyx") : "");   /* UX-Runde 2 P4: Hinweise und offene Positionen nur noch im Status-Knopf (vorher drei Signale) */
+        (v && v.ph && v.ph.g > 0 ? '<button type="button" data-lykd="kost" class="lyc lyx lyk-gen" title="' + esc(v.phSpan || "") + '"><span class="lyk">' + esc(tt("ly_kGen")) + "</span> <b>± " + v.ph.g + " %</b></button>" : "") +   /* UX-Runde P9 */
+        (v && v.st != null ? kc(tt("ly_kRab"), esc(tt("ly_kRabV").replace("{s}", v.st).replace("{p}", v.pct)), "lyx", null, "kost") : "") + (v && v.hon > 0 ? kc(tt("ly_kHon"), "CHF " + f0(v.hon), "lyx", null, "hon") : "") + (LY && LY.parz && LY.parz.n() ? kc(tt("ly_kParz"), String(LY.parz.n()), "lyx", null, "parz") : "");   /* UX-Runde 2 P4: Hinweise und offene Positionen nur noch im Status-Knopf (vorher drei Signale) */
       lyBase(); var st = $("#lySt"); if (st) { var sk = ly ? ly.st : "empty"; st.className = "lyst lyst-" + sk; st.textContent = tt("ly_st_" + sk) + (sk === "stop" && ly && ly.nInc ? " (" + ly.nInc + ")" : "");
         var sb = st.closest("[data-lywarn]"), sn = sb && sb.querySelector(".lystn"), nW = ly ? ly.nWarn : 0, nO = v && v.o ? v.o : 0, pa = [];   /* UX-Runde 2 P4: ein Status-Element mit Zähler; Klick → Hinweise (dort auch die offenen Positionen) */
         if (nW) pa.push(tt(nW === 1 ? "ly_kWarn1" : "ly_kWarn").replace("{n}", nW)); if (nO) pa.push(tt("ly_stOff").replace("{n}", nO));
         if (sn) { sn.textContent = pa.join(" · "); sn.hidden = !pa.length; }
         if (sb) sb.title = (pa.length ? pa.join(", ") + (nO ? " – " + tt("ly_stOffT") : "") + ". " : "") + tt("ly_stGo"); }
-      if (ly) { ["aus", "kost", "pos", "warn"].forEach(function (t) { var p = $("#lyP_" + t); if (p) p.innerHTML = ly[t]; }); (function () { var po = $("#lyP_offen"), ao = document.activeElement; if (po && !(ao && po.contains(ao) && ao.tagName === "INPUT")) po.innerHTML = ly.of; var co = dlg.querySelector('[data-cnt="offen"]'); if (co) co.textContent = ly.nOf ? "(" + ly.nOf + ")" : ""; })(); var cp = dlg.querySelector('[data-cnt="pos"]'), cw = dlg.querySelector('[data-cnt="warn"]'); if (cp) cp.textContent = ly.nPos ? "(" + ly.nPos + ")" : ""; if (cw) cw.textContent = ly.nWarn ? "(" + ly.nWarn + ")" : ""; }
+      if (ly) { ["aus", "kost", "pos", "warn"].forEach(function (t) { var p = $("#lyP_" + t); if (p) p.innerHTML = ly[t]; }); (function () { var po = $("#lyP_offen"), ao = document.activeElement; if (po && !(ao && po.contains(ao) && ao.tagName === "INPUT")) po.innerHTML = ly.of; var co = dlg.querySelector('[data-cnt="offen"]'); if (co) co.textContent = ly.nOf ? "(" + ly.nOf + ")" : ""; })(); var cp = dlg.querySelector('[data-cnt="pos"]'), cw = dlg.querySelector('[data-cnt="warn"]'); if (cp) cp.textContent = ly.nPos ? "(" + ly.nPos + ")" : ""; if (cw) cw.textContent = ly.nWarn ? "(" + ly.nWarn + ")" : ""; if (LY && LY.parz) { if (lyD.t === "parz" && !lyD.c) lyParz(); else { var cq = dlg.querySelector('[data-cnt="parz"]'), nq = LY.parz.n(); if (cq) cq.textContent = nq ? "(" + nq + ")" : ""; } } }
     }
     /* ---------- Projektexplorer ---------- */
     function exObjs() {
@@ -3614,9 +3614,15 @@
     }
     function exSelect(id) { if (!findObj(id)) return; sel = { id: id }; msel = {}; exZoom(id, false); refresh(); if (typeof showProps === "function") try { showProps(id); } catch (e) { } }
     function lyBase() { var cl = ""; dlg.querySelectorAll("[data-lyb]").forEach(function (x) { var on = x.getAttribute("data-lyb") === base; x.setAttribute("aria-pressed", on ? "true" : "false"); if (on) cl = x.textContent; }); var bt0 = dlg.querySelector(".lybtn .lybt"); if (bt0) bt0.textContent = cl || tt("km_src"); }
+    function lyParz() {   /* Reiter «Parzellen» im Planungsfokus: Inhalt und Zähler aus dem Projekt (Bearbeitung wie im Reiter der Datensätze) */
+      var p = dlg.querySelector("#lyP_parz"); if (!p || !LY || !LY.parz) return; if (!p._b) { LY.parz.bind(p); p._b = 1; }
+      var n = LY.parz.n(), cn = dlg.querySelector('[data-cnt="parz"]'); if (cn) cn.textContent = n ? "(" + n + ")" : "";
+      var ao = document.activeElement; if (ao && p.contains(ao) && /INPUT|SELECT|TEXTAREA/.test(ao.tagName)) return; if (!p.hidden || !p.innerHTML || /km_loading/.test(p.innerHTML) || p.querySelector(".hint")) p.innerHTML = LY.parz.html();
+    }
     function lyDock() {
       var c = lyD.c; dlg.querySelectorAll(".lydtabs [role=tab]").forEach(function (b) { var on = b.getAttribute("data-dt") === lyD.t; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
       dlg.querySelectorAll(".lydpan").forEach(function (p) { p.hidden = c || p.id !== "lyP_" + lyD.t; });
+      if (!c && lyD.t === "parz") lyParz();
       var cb = dlg.querySelector("[data-dcol]"); if (cb) { cb.setAttribute("aria-expanded", c ? "false" : "true"); cb.textContent = tt(c ? "ly_dOpen" : "ly_dCol"); }
       dlg.classList.toggle("lydock-c", c);
       if (!lyDock.q) try { if (lyNq.matches) localStorage.setItem("lvd-ly-dockn", JSON.stringify({ c: lyD.c })); else { lyWideC = lyD.c; localStorage.setItem("lvd-ly-dock", JSON.stringify(lyD)); } } catch (e) { }
@@ -3677,7 +3683,7 @@
       var fr = dr._from; dr.remove(); var nb = dlg.querySelector('.lynav [data-ly=proj]'); if (nb) nb.setAttribute("aria-expanded", "false"); if (fr && fr.focus && document.body.contains(fr)) fr.focus();
     }
     function lyClick(b) {
-      if (b.hasAttribute("data-lykd")) { if (window.matchMedia && window.matchMedia("(max-width:860px)").matches) return; lyD.t = b.getAttribute("data-lykd"); lyD.c = false; lyDock(); var tk = dlg.querySelector("#lyT_" + lyD.t); if (tk) tk.focus(); return; }   /* UX-Runde 2 P2; Handy: Tipp zeigt alle Kennzahlen (unten) */
+      if (b.hasAttribute("data-lykd")) { if (b.getAttribute("data-lykd") === "hon") { lyGo("tab:hon"); return; } if (window.matchMedia && window.matchMedia("(max-width:860px)").matches) return; lyD.t = b.getAttribute("data-lykd"); lyD.c = false; lyDock(); var tk = dlg.querySelector("#lyT_" + lyD.t); if (tk) tk.focus(); return; }   /* UX-Runde 2 P2; Handy: Tipp zeigt alle Kennzahlen (unten) */
       if (b.hasAttribute("data-lywarn")) { lyD.t = "warn"; lyD.c = false; lyDock(); var tw = dlg.querySelector("#lyT_warn"); if (tw) tw.focus(); return; }
       if (b.hasAttribute("data-ly")) { var lv0 = b.getAttribute("data-ly"); if (lv0 === "proj" && document.getElementById("kopfbox")) return lyProj(b); if (lv0 === "map") { lyProjClose(); return; } return lyGo(lv0); }   /* UX-Runde P5: Projekt als Seitenpanel, ohne Layoutwechsel */
       if (b.hasAttribute("data-lylang")) {   /* Sprache wechseln: Karte in der neuen Sprache neu aufbauen, Zeichnung (auch nicht übernommene Änderungen) und Ausschnitt bleiben */

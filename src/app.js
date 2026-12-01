@@ -32,7 +32,7 @@
   var fill = function (s, a) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return a && a[k] != null ? (typeof a[k] === "number" ? String(r2(a[k])) : a[k]) : m; }); };
   var today = function () { var d = new Date(); return ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear(); };
   var KEY = "lv-devis-tiefbau-v2";
-  var LVTABS = KVE.TABS, TABS = LVTABS.concat(["hon"]), ALLTABS = TABS.concat(["plan", "par"]);
+  var LVTABS = KVE.TABS, TABS = LVTABS.concat(["hon"]), ALLTABS = TABS.concat(["plan", "parz", "par"]);
 
   /* Positionstexte je Sprache (FR aus LV FR, IT sobald hinterlegt) */
   window.lvT = function (k) { var m = S && S.lang === "fr" ? LV_FR : S && S.lang === "it" ? LV_IT : null; return m && m[k] && m[k].t ? m[k].t : (LV[k] ? LV[k].t : k); };
@@ -584,7 +584,7 @@
 
   function figHtml() {
     if (S.tab === "hon") return honFig(rec());
-    if (S.tab === "par" || S.tab === "plan") return "";
+    if (S.tab === "par" || S.tab === "plan" || S.tab === "parz") return "";
     return FIG.html(S.tab, rec(), S, tt);
   }
   function honFig(r) {
@@ -602,6 +602,7 @@
   function renderTabs() {
     var out = lastOut, cnt = {};
     if (out) out.elems.forEach(function (e) { if (e.lines.length) cnt[e.tab] = (cnt[e.tab] || 0) + 1; });
+    cnt.parz = (S.parz.items || []).length;
     TABS.forEach(function (t) { if (t === "hon") cnt.hon = S.recs.hon.filter(function (r) { return honCalc(r, out ? out.sum.netto : 0).ok; }).length; });
     document.body.classList.toggle("lv-on", S.ui.lvCol !== false);
     var lb = $("#lvBtn"); if (lb) { lb.textContent = tt(S.ui.lvCol !== false ? "lv_hide" : "lv_show"); lb.setAttribute("aria-pressed", S.ui.lvCol !== false); }
@@ -609,7 +610,7 @@
       return '<button type="button" role="tab" data-tab="' + t + '"' + (S.tab === t ? ' id="tabCur"' : "") + ' aria-controls="formwrap" tabindex="' + (S.tab === t ? "0" : "-1") + '" class="tab' + (S.tab === t ? " on" : "") + (t === "hon" || t === "plan" || t === "par" ? " sep" : "") + '" aria-selected="' + (S.tab === t) + '">' + esc(tt("tab_" + t)) + (cnt[t] ? '<span class="cnt">' + cnt[t] + "</span>" : "") + "</button>";
     }).join("");
   }
-  function updateRecLabel() { var e = $("#recName"); if (e && S.tab !== "par" && S.tab !== "plan") e.textContent = rec().name || ""; }
+  function updateRecLabel() { var e = $("#recName"); if (e && S.tab !== "par" && S.tab !== "plan" && S.tab !== "parz") e.textContent = rec().name || ""; }
 
   /* Karte (swisstopo): Linien = Rohranlage je Graben-Datensatz, Punkte = Schacht-Datensätze; Verknüpfung über rec.uid */
   var newUid = function () { return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
@@ -729,6 +730,7 @@
   }
   function lyGo(t) {   /* Wechsel aus Layout A in eine Ansicht der klassischen Seite */
     if (/^gof:/.test(t)) { var pf = t.split(":"); S.tab = pf[1]; S.idx[pf[1]] = +pf[2]; save(); renderForm(); renderResult(); setTimeout(function () { var fe = document.getElementById("f_" + pf[1] + "_" + pf[3]) || $("#tabs"); if (fe) { fe.scrollIntoView({ block: "center" }); if (fe.focus) fe.focus(); } }, 30); return; }   /* UX-Runde P2: fehlende Pflichtangabe → Feld */
+    if (/^tab:/.test(t)) { var tn = t.slice(4); if (ALLTABS.indexOf(tn) >= 0) { S.tab = tn; save(); renderForm(); renderResult(); setTimeout(function () { var tb = $("#tabCur") || $("#tabs"); window.scrollTo({ top: Math.max(0, $("#tabs").getBoundingClientRect().top + window.scrollY - 8) }); if (tb && tb.focus) tb.focus(); }, 30); } return; }   /* Kennzahl «Honorar» u. a.: direkt zum Reiter */
     var tgt = t === "rec" ? $("#tabs") : t === "res" ? $("#kpi") : $(".plankopf");
     if (t === "rep") { reportOpen(); return; }
     if (tgt) { window.scrollTo({ top: Math.max(0, tgt.getBoundingClientRect().top + window.scrollY - 8) }); var f = t === "rec" ? $("#tabCur") || $("#tabs button") : t === "res" ? $("#kpi") : $("#bLyMap"); if (f) { if (!f.hasAttribute("tabindex") && f.id === "kpi") f.setAttribute("tabindex", "-1"); f.focus(); } }
@@ -932,7 +934,7 @@
           defRohr: { sys: g ? cfg.rohrSystem : "k55", dn: g ? cfg.dn : "55", len: g ? cfg.len : "10", n: g ? cfg.n : "1" }, defTyp: g ? "KES150" : tab === "schacht" && cfg ? cfg.typ : "KES150", defGeb: { cm: tab === "geb" && cfg ? cfg.cm : "", abd: tab === "geb" && cfg ? cfg.abd : "hauff" }, defBelag: tab === "belag" && cfg ? { bk: cfg.bk, d: cfg.d, wi: cfg.wi } : { bk: "gehweg", d: "0.08", wi: "B" },
           recName: function (id) { return recName("graben")(id) || recName("schacht")(id) || recName("belag")(id) || recName("werkloch")(id) || recName("geb")(id); },
           onClose: function () { if (ex.layoutA) return; var o = $(ex.focus || "#kmOpen"); if (o) o.focus(); },
-          layoutA: ex.layoutA ? { flash: function () { return lyFlash && Date.now() - lyFlash.t < 2500 ? lyFlash : null; }, recs: function () { return TABS.map(function (t) { return [t, (S.recs[t] || []).length, tt("tab_" + t)]; }); }, proj: S.kopf.projekt || "", ort: S.kopf.ort || "", go: lyGo,
+          layoutA: ex.layoutA ? { flash: function () { return lyFlash && Date.now() - lyFlash.t < 2500 ? lyFlash : null; }, recs: function () { return TABS.map(function (t) { return [t, (S.recs[t] || []).length, tt("tab_" + t)]; }); }, proj: S.kopf.projekt || "", ort: S.kopf.ort || "", go: lyGo, parz: { html: function () { return PARZ.html(S, tt, fill, "dock"); }, bind: function (el) { PARZ.init(Object.assign({ root: el }, pzCx)); }, n: function () { return (S.parz.items || []).length; } },
             recUid: function (tab, i) { var r = (S.recs[tab] || [])[i]; return r ? r.uid || null : null; }, reqLab: function (tab, k) { var q = reqInfo(tab, {}); var j = q.keys.indexOf(k); return j >= 0 ? q.miss[j] : k; },
             hasContent: hasContent, newProj: function (sv) { if (sv) saveJson(); var full = JSON.stringify(S), l = S.lang; S = defaults(); S.lang = l; heal(); save(); svrReset(); applyKopf(); applyLang(); renderForm(); renderResult();   /* 30.11.2026: Neues Projekt aus dem Planungsfokus, danach Startkarte */
               setTimeout(function () { lyOpen(); setTimeout(function () { var d = document.querySelector("dialog.kmlya[open]"); KARTE.toast(d || document.body, tt(sv ? "np_doneS" : "newDone"), tt("km_undoBtn"), function () { var d2 = document.querySelector("dialog.kmdlg[open]"); if (d2) { d2.close(); d2.remove(); } S = JSON.parse(full); heal(); save(); applyKopf(); applyLang(); renderForm(); renderResult(); setTimeout(function () { lyOpen(); }, 50); }); }, 900); }, 50); },
@@ -1072,6 +1074,7 @@
     var h = document.createElement("h2"); h.innerHTML = '<span class="num">1</span>' + esc(tt("ht_" + S.tab)); host.appendChild(h);
     $("#main").classList.toggle("planmode", S.tab === "plan");
     if (S.tab === "par") { host.appendChild(parEl()); renderTabs(); return; }
+    if (S.tab === "parz") { host.appendChild(parzEl()); renderTabs(); return; }
     if (S.tab === "plan") { host.appendChild(planEl()); renderTabs(); return; }
     var list = S.recs[S.tab], i = S.idx[S.tab], cfg = rec();
     var nav = document.createElement("div"); nav.className = "recnav";
@@ -1117,6 +1120,15 @@
     aussenReq();
     var tc = $("#tabCur"); if (tc && tc.scrollIntoView && $("#tabs").scrollWidth > $("#tabs").clientWidth) tc.scrollIntoView({ block: "nearest", inline: "center" });
   }
+  /* Reiter «Parzellen» (Datensätze, klassisch) und gleichnamiger Reiter unten im Planungsfokus: gleiche Bearbeitung (PARZ), Abfrage swisstopo */
+  var pzCx = { S: function () { return S; }, save: function () { save(); }, rerender: function () { renderResult(); }, tt: function (k) { return tt(k); }, fill: function (a, b) { return fill(a, b); } };
+  function parzRefresh() {
+    var ao = document.activeElement, ed = function (e) { return ao && e.contains(ao) && /INPUT|TEXTAREA/.test(ao.tagName); };   /* nicht mitten im Tippen neu zeichnen */
+    var h = document.querySelector("#form .pzhost"); if (h && S.tab === "parz" && !ed(h)) h.innerHTML = PARZ.html(S, tt, fill);
+    var d = document.getElementById("lyP_parz"); if (d && !ed(d)) d.innerHTML = PARZ.html(S, tt, fill, "dock");
+    var n = (S.parz.items || []).length; [].forEach.call(document.querySelectorAll('[data-cnt="parz"]'), function (c) { c.textContent = n ? "(" + n + ")" : ""; });
+  }
+  function parzEl() { var w = document.createElement("div"); w.className = "elbody formbody pzhost"; w.innerHTML = PARZ.html(S, tt, fill); return w; }
   function parEl() {
     var w = document.createElement("div"); w.className = "elbody formbody";
     var P = S.par, rows = [["dichte", S], ["mwst", S], ["reserve", S], ["genau", S], ["ns", P], ["deckG", P], ["deckS", P], ["deckK", P], ["gehMin", P], ["gehMax", P], ["strMin", P], ["strMax", P], ["kanMin", P], ["kanMax", P]];
@@ -1463,7 +1475,7 @@
     }
     var ws = wl(out).slice().sort(function (a, b) { var r = { stop: 0, amber: 1, info: 2 }; return r[a.sev] - r[b.sev]; });
     if (ws.length) html += '<div class="no-summary"><h3 id="warns" tabindex="-1">' + esc(tt("h_warn")) + '</h3><ul class="warns">' + ws.map(function (w) { return '<li class="' + w.sev + '"><b>' + (w.tab ? '<a href="#" data-go="' + w.tab + ":" + w.idx + '" title="' + esc(tt("ux_go")) + '">' + esc(tt("tab_" + w.tab) + " · " + w.el) + "</a>" : esc(w.el || "")) + "</b> · " + esc(fill(tt("w_" + w.id), w.args)) + "</li>"; }).join("") + "</ul></div>";
-    html += PARZ.html(S, tt, fill);   /* Betroffene Parzellen (Abfrage swisstopo, Zustimmungsliste, Kartenbild) */
+    html += PARZ.html(S, tt, fill, "sum");   /* Betroffene Parzellen (Abfrage swisstopo, Zustimmungsliste, Kartenbild) */
     html += '<details class="ref no-summary"><summary>' + esc(tt("h_grund")) + "</summary><ul class='doclist' style='padding:6px 14px'>" + (T[S.lang] || T.de).g_list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "<li>" + esc(tt("g_lvOnlyDE")) + "</li></ul></details>";
     html += '<div class="sigline print-only"><div>' + esc(tt("sigA")) + "</div><div>" + esc(tt("sigB")) + "</div></div>";
     $("#result").innerHTML = html; wrapTables($("#result")); pruefInit(); applyFilter(); situRender();
@@ -1471,7 +1483,7 @@
     kpiRender(out, hon, n);
     renderTabs(); refreshFig(); if (S.tab === "hon") refreshHon();
     var hb = $("#honBv"); if (hb) hb.value = chf(out.sum.netto);
-    window.__OUT = out;
+    window.__OUT = out; parzRefresh();
   }
 
   /* ---------- Offene Positionen erfassen: eigener Einheitspreis je OFFEN-Zeile (ausserhalb LV); gespeichert im Datensatz unter oep (Rechenkern JS und Skill) ---------- */
@@ -2045,7 +2057,7 @@
     LVARR = null; renderForm(); renderResult();
   }
   function init() {
-    PARZ.init({ root: $("#result"), S: function () { return S; }, save: save, rerender: renderResult, tt: tt, fill: fill });
+    PARZ.init(Object.assign({ root: $("#form") }, pzCx));
     KOPF.forEach(function (k) { $("#p_" + k[0]).addEventListener("input", function () { S.kopf[k[0]] = this.value; save(); kopfSum(); }); });
     if (S.ui.kopfZu !== false) $("#kopfbox").open = false;   /* Projektangaben standardmässig eingeklappt: Arbeitsbereich sofort sichtbar */
     document.body.classList.toggle("rules-on", !!S.ui.rules);   /* Rechenweg nur auf Wunsch */

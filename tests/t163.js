@@ -20,14 +20,15 @@ async function setup(b, lang, fail) {
   });
   if (lang && lang !== 'de') { await pg.click('[data-lang=' + lang + ']'); await pg.waitForTimeout(500); }
   await pg.evaluate(() => window.__LVD.loadDemo()); await pg.waitForTimeout(1200);
+  await pg.click('#result [data-go="parz:0"]'); await pg.waitForTimeout(500);   /* Reiter «Parzellen» */
   return { pg, reqs };
 }
-const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#result .pzed .pztab tbody tr')].map(r => ({ cls: r.className, t: [...r.children].map(c => { const f = c.querySelector('select,input'); return f ? (f.tagName === 'SELECT' ? f.selectedOptions[0].textContent : f.value) : c.textContent.trim(); }) })));
+const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#form .pzed .pztab tbody tr')].map(r => ({ cls: r.className, t: [...r.children].map(c => { const f = c.querySelector('select,input'); return f ? (f.tagName === 'SELECT' ? f.selectedOptions[0].textContent : f.value) : c.textContent.trim(); }) })));
 (async () => {
   const b = await chromium.launch(); let { pg, reqs } = await setup(b, 'de');
   ok(await pg.locator('#result .pzblk h3').first().textContent() === 'Betroffene Parzellen', 'Abschnitt «Betroffene Parzellen» im Bericht');
   ok(await pg.locator('[data-pzrun]').isEnabled() && /Trasse|Parzellen abfragen/.test(await pg.locator('.pzbar').textContent()), 'Knopf «Parzellen abfragen» aktiv (Trasse vorhanden)');
-  await pg.click('[data-pzrun]'); await pg.waitForFunction(() => document.querySelectorAll('#result .pzed .pztab tbody tr').length > 0, null, { timeout: 15000 }); await pg.waitForTimeout(300);
+  await pg.click('[data-pzrun]'); await pg.waitForFunction(() => document.querySelectorAll('#form .pzed .pztab tbody tr').length > 0, null, { timeout: 15000 }); await pg.waitForTimeout(300);
   let R = await rows(pg);
   ok(R.length === 4, '4 Parzellen (105 liegt weit weg und entfällt): ' + R.map(r => r.t[1]).join(','));
   ok(R.map(r => r.t[1].replace(/\D/g, '')).join(',') === '101,102,103,104', 'Reihenfolge entlang der Trasse');
@@ -38,22 +39,22 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#result .pze
   ok(reqs.par >= 4 && reqs.gem === 1, 'Abfragen: Abschnitte je Linie (' + reqs.par + '), Gemeinde einmal je Grundbuchkreis (' + reqs.gem + ')');
   ok(/4 Parzellen/.test(await pg.locator('.pzed .pzstat').first().textContent()) && /Abfrage vom \d\d\.\d\d\.\d{4}/.test(await pg.locator('.pzed .pzstat').first().textContent()), 'Zusammenfassung mit Abfragedatum');
   ok(/35[.,]\d m der Trasse liegen auf keiner nummerierten Parzelle/.test(await pg.locator('.pzed .pzwarn').first().textContent()), 'Hinweis: Trassenlänge ohne Parzelle (35 m Hausanschluss)');
-  const map = await pg.evaluate(() => { const s = document.querySelector('#result .pzed svg.pzmap'); return s ? { paths: s.querySelectorAll('path').length, labels: [...s.querySelectorAll('text')].map(t => t.textContent).join(' ') } : null; });
+  const map = await pg.evaluate(() => { const s = document.querySelector('#form .pzed svg.pzmap'); return s ? { paths: s.querySelectorAll('path').length, labels: [...s.querySelectorAll('text')].map(t => t.textContent).join(' ') } : null; });
   ok(map && /101/.test(map.labels) && /102/.test(map.labels) && /103/.test(map.labels) && /N/.test(map.labels) && /m/.test(map.labels), 'Kartenbild (SVG) mit Parzellennummern, Nordpfeil, Massstab');
   ok(await pg.locator('.pzblk.print-only table.pztab tbody tr').count() === 4 && await pg.locator('.pzblk.print-only svg.pzmap').count() === 1, 'Druckfassung: statische Tabelle und Kartenbild');
-  const dup = await pg.evaluate(() => { const ids = [...document.querySelectorAll('#result [id]')].map(e => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
+  const dup = await pg.evaluate(() => { const ids = [...document.querySelectorAll('#form [id]')].map(e => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
   ok(dup.length === 0, 'keine doppelten IDs im Bericht (zwei Kartenbilder)' + (dup.length ? ': ' + dup.join(',') : ''));
   /* Zustimmung erfassen, erneut abfragen: Angaben bleiben */
-  await pg.selectOption('#result .pzed select[data-pz=zust][data-i="0"]', 'erteilt'); await pg.selectOption('#result .pzed select[data-pz=art][data-i="0"]', 'privat');
-  await pg.fill('#result .pzed input[data-pz=bem][data-i="0"]', 'Telefon 12.11.'); await pg.fill('#result .pzed input[data-pz=datum][data-i="0"]', '12.11.2026'); await pg.waitForTimeout(500);
+  await pg.selectOption('#form .pzed select[data-pz=zust][data-i="0"]', 'erteilt'); await pg.selectOption('#form .pzed select[data-pz=art][data-i="0"]', 'privat');
+  await pg.fill('#form .pzed input[data-pz=bem][data-i="0"]', 'Telefon 12.11.'); await pg.fill('#form .pzed input[data-pz=datum][data-i="0"]', '12.11.2026'); await pg.waitForTimeout(500);
   let st = await K.getS(pg); ok(st.parz.items[0].zust === 'erteilt' && st.parz.items[0].art === 'privat' && st.parz.items[0].bem === 'Telefon 12.11.', 'Zustimmung, Art, Datum, Bemerkung im Projektspeicher');
   await pg.click('[data-pzrun]'); await pg.waitForTimeout(1200);
   R = await rows(pg); ok(R.length === 4 && R[0].t[6] === 'erteilt' && R[0].t[5] === 'Privat' && R[0].t[8] === 'Telefon 12.11.', 'erneute Abfrage behält die Angaben');
   ok(await pg.locator('.pzblk.print-only').textContent().then(t => /erteilt/.test(t) && /Telefon 12\.11\./.test(t) && /Privat/.test(t)), 'Druckfassung zeigt Zustimmung, Art und Bemerkung');
   /* Handerfassung */
   await pg.click('[data-pzadd]'); await pg.waitForTimeout(300);
-  await pg.fill('#result .pzed input[data-pz=nr][data-i="4"]', '77'); await pg.fill('#result .pzed input[data-pz=gem][data-i="4"]', 'Muster'); await pg.fill('#result .pzed input[data-pz=len][data-i="4"]', '12.5'); await pg.waitForTimeout(400);
-  R = await rows(pg); ok(R.length === 5 && R[4].t[1] === '77' && R[4].t[4] === '12.5' && await pg.locator('#result .pzed tbody tr').nth(4).locator('.pztag').textContent() === 'von Hand', 'Parzelle von Hand erfasst, als «von Hand» gekennzeichnet');
+  await pg.fill('#form .pzed input[data-pz=nr][data-i="4"]', '77'); await pg.fill('#form .pzed input[data-pz=gem][data-i="4"]', 'Muster'); await pg.fill('#form .pzed input[data-pz=len][data-i="4"]', '12.5'); await pg.waitForTimeout(400);
+  R = await rows(pg); ok(R.length === 5 && R[4].t[1] === '77' && R[4].t[4] === '12.5' && await pg.locator('#form .pzed tbody tr').nth(4).locator('.pztag').textContent() === 'von Hand', 'Parzelle von Hand erfasst, als «von Hand» gekennzeichnet');
   /* Excel */
   const xl = await pg.evaluate(() => { const b = window.__LVD.xlsxBytes(); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return { ok: /Parzellen/.test(s) && /Musterdorf/.test(s) || /Parzellen/.test(s), n: b.length }; });
   ok(xl.ok, 'Excel enthält das Blatt «Parzellen»');
@@ -66,7 +67,7 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#result .pze
   ok(/Trasse wurde seit der Abfrage geändert/.test(await pg.locator('.pzed .pzwarn').first().textContent()), 'Hinweis bei geänderter Trasse: neu abfragen');
   /* Projekt speichern und laden */
   const j = await pg.evaluate(() => JSON.stringify(window.__LVD.S().parz)); ok(JSON.parse(j).items.length === 5 && JSON.parse(j).items[0].poly.length > 0, 'Parzellen samt Geometrie im Projekt');
-  await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#result .pzblk', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ':' + v.nodes.length + ' ' + v.nodes[0].target)));
+  await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#form .pzblk', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ':' + v.nodes.length + ' ' + v.nodes[0].target)));
   ok(ax.length === 0, 'axe ohne Verstösse im Parzellenbereich' + (ax.length ? ' – ' + ax.join('; ') : ''));
   ok(pg.errs.length === 0, 'keine Skriptfehler ' + pg.errs.join('|')); await pg.context().close();
   /* Projektbericht und Machbarkeitsbericht («Bericht erstellen») */
@@ -88,7 +89,7 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#result .pze
   const o = await setup(b, 'de', true); await o.pg.click('[data-pzrun]'); await o.pg.waitForTimeout(1500);
   ok(/Abfrage nicht möglich/.test(await o.pg.locator('.pzed .pzerr').textContent()) && await o.pg.locator('[data-pzadd]').isEnabled(), 'ohne Internet: klare Meldung, Handerfassung bleibt möglich'); await o.pg.context().close();
   /* ohne Trasse */
-  const e = await mk(b, 1440, 1000); await e.goto(process.env.LVD_URL || K.INDEX); await e.waitForTimeout(800);
+  const e = await mk(b, 1440, 1000); await e.goto(process.env.LVD_URL || K.INDEX); await e.waitForTimeout(800); await e.click('#tabs [data-tab=parz]'); await e.waitForTimeout(400);
   ok(await e.locator('[data-pzrun]').isDisabled() && /Keine Trasse/.test(await e.locator('.pzed .pzstat').textContent()), 'ohne Trasse: Abfrage gesperrt, Hinweis'); await e.context().close();
   await b.close();
 })();

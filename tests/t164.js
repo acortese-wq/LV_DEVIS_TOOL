@@ -21,6 +21,7 @@ async function setup(b, lang, fail) {
   });
   if (lang && lang !== 'de') { await pg.click('[data-lang=' + lang + ']'); await pg.waitForTimeout(500); }
   await pg.evaluate(() => window.__LVD.loadDemo()); await pg.waitForTimeout(1200);
+  await pg.click('#result [data-go="parz:0"]'); await pg.waitForTimeout(500);   /* Reiter «Parzellen» */
   return { pg, reqs };
 }
 
@@ -34,7 +35,7 @@ async function setup(b, lang, fail) {
   const xr = +s.match(/startxref\n(\d+)/)[1]; ok(s.substr(xr, 4) === 'xref', 'startxref zeigt auf die Verweistabelle');
   const offs = [...s.matchAll(/(\d{10}) 00000 n /g)].map(m => +m[1]); ok(offs.every((o, i) => s.substr(o, String(i + 1).length + 6) === (i + 1) + ' 0 obj'), 'alle Objekt-Offsets stimmen');
   ok(/Kostenvoranschlag Tiefbau|Kostenübersicht/.test(s) || s.includes('Kosten'), 'Inhalt enthält Kostenübersicht');
-  await pg.click('[data-pzrun]'); await pg.waitForFunction(() => document.querySelectorAll('#result .pzed .pztab tbody tr').length > 0, null, { timeout: 15000 });
+  await pg.click('[data-pzrun]'); await pg.waitForFunction(() => document.querySelectorAll('#form .pzed .pztab tbody tr').length > 0, null, { timeout: 15000 });
   a = await get(); s = str(a);
   if (process.env.PDF_OUT) require('fs').writeFileSync(process.env.PDF_OUT, Buffer.from(a));
   ok(/Betroffene Parzellen/.test(s) && /CH0+101/.test(s) && / re W n/.test(s), 'Parzellen-Abschnitt mit Kartenbild (Clip + Flächen)');

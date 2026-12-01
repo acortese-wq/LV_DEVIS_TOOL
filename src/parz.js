@@ -108,7 +108,7 @@ var PARZ = (function () {
     var tasks = []; T.forEach(function (l) { chunks(l.pts).forEach(function (c) { var bb = bbox(c);
       tasks.push(function () { return ident(LAYER, "esriGeometryPolyline", JSON.stringify({ paths: [c] }), bb, true); }); }); });
     var seen = {}, feats = [], cut = false;
-    return pool(tasks, 4, function (d, n) { prog = d + "/" + n; var e = document.getElementById("pzProg"); if (e) e.textContent = cx.fill(cx.tt("pz_loading"), { n: d, m: n }); })
+    return pool(tasks, 4, function (d, n) { prog = d + "/" + n; var tx = cx.fill(cx.tt("pz_loading"), { n: d, m: n }); [].forEach.call(document.querySelectorAll(".pzprog"), function (e) { e.textContent = tx; }); })
       .then(function (all) { all.forEach(function (rs) { if (rs.length >= 200) cut = true; rs.forEach(function (f) { var k = f.featureId || (f.properties || {}).egris_egrid; if (!seen[k]) { seen[k] = 1; feats.push(f); } }); });
         var items = analyse(S, feats), ids = {}; items.forEach(function (it) { ids[it.identnd] = it.ip; });
         var keys = Object.keys(ids); return pool(keys.map(function (k) { return function () { return gemOf(ids[k]).then(function (g) { return [k, g]; }); }; }), 4, function () { })
@@ -150,6 +150,10 @@ var PARZ = (function () {
     var P = S.parz, items = P.items || [], T = traces(S), changed = P.sig && P.sig !== sig(S), h = "";
     var err = P.err === "net" ? tt("pz_offline") : P.err === "nolines" ? tt("pz_nolines") : "";
     var head = '<h3>' + esc(tt("pz_title")) + "</h3>";
+    if (mode === "sum") {   /* Ergebnis: nur Zusammenfassung, Bearbeitung im Reiter «Parzellen» */
+      var sm = items.length ? esc(fill(tt("pz_sum"), { n: items.length, l: fm(items.reduce(function (a, i) { return a + (+i.len || 0); }, 0)) })) + (P.stand ? " · " + esc(fill(tt("pz_stand"), { d: P.stand })) : "") : esc(T.length ? tt("pz_none") : tt("pz_nolines"));
+      return '<div class="pzblk no-summary no-print">' + head + '<p class="pzstat">' + sm + '</p><button type="button" class="btn ghost small" data-go="parz:0">' + esc(tt("pz_open")) + "</button></div>";
+    }
     var stat = items.length ? '<p class="pzstat">' + esc(fill(tt("pz_sum"), { n: items.length, l: fm(items.reduce(function (a, i) { return a + (+i.len || 0); }, 0)) })) + (P.stand ? " · " + esc(fill(tt("pz_stand"), { d: P.stand })) : "") + "</p>" : "";
     var warn = (changed ? '<p class="pzwarn">' + esc(tt("pz_changed")) + "</p>" : "") + (P.cut ? '<p class="pzwarn">' + esc(tt("pz_limit")) + "</p>" : "");
     var rest = P.tot && items.some(function (i) { return !i.man; }) ? Math.round((P.tot - items.reduce(function (a, i) { return a + (i.man ? 0 : +i.len || 0); }, 0)) * 10) / 10 : 0;
@@ -171,10 +175,10 @@ var PARZ = (function () {
     };
     var th = '<thead><tr><th>#</th><th>' + esc(tt("pz_c_nr")) + "</th><th>" + esc(tt("pz_c_gem")) + "</th><th>EGRID</th><th class='num'>" + esc(tt("pz_c_len")) + "</th><th>" + esc(tt("pz_c_art")) + "</th><th>" + esc(tt("pz_c_zust")) + "</th><th>" + esc(tt("pz_c_datum")) + "</th><th>" + esc(tt("pz_c_bem")) + "</th>";
     if (mode === "print") return items.length ? '<div class="pzblk print-only">' + head + stat + touch + mapSvg(S, tt, "p") + '<table class="pztab">' + th + "</tr></thead><tbody>" + rows(false) + "</tbody></table><p class=\"pznote\">" + esc(tt("pz_disc")) + "</p></div>" : "";
-    var bar = '<div class="pzbar no-print"><button type="button" class="btn" data-pzrun="1"' + (busy || !T.length ? " disabled" : "") + ">" + esc(tt(P.stand ? "pz_requery" : "pz_query")) + '</button><button type="button" class="btn ghost" data-pzadd="1">' + esc(tt("pz_add")) + '</button><span id="pzProg" class="pzprog" role="status" aria-live="polite">' + (busy ? esc(fill(tt("pz_loading"), { n: prog.split("/")[0], m: prog.split("/")[1] })) : "") + "</span></div>";
+    var bar = '<div class="pzbar no-print"><button type="button" class="btn" data-pzrun="1"' + (busy || !T.length ? " disabled" : "") + ">" + esc(tt(P.stand ? "pz_requery" : "pz_query")) + '</button><button type="button" class="btn ghost" data-pzadd="1">' + esc(tt("pz_add")) + '</button><span class="pzprog" role="status" aria-live="polite">' + (busy ? esc(fill(tt("pz_loading"), { n: prog.split("/")[0], m: prog.split("/")[1] })) : "") + "</span></div>";
     var empty = !items.length ? '<p class="pzstat no-print">' + esc(T.length ? tt("pz_none") : tt("pz_nolines")) + "</p>" : "";
     var tab = items.length ? '<div class="pzwrap no-print"><table class="pztab">' + th + '<th class="no-print"><span class="vh">' + esc(tt("pz_del")) + '</span></th></tr></thead><tbody>' + rows(true) + "</tbody></table></div>" : "";
-    return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
+    return '<div class="pzblk no-summary"><div class="pzed no-print">' + head + bar + (err ? '<p class="pzerr" role="alert">' + esc(err) + "</p>" : "") + empty + stat + warn + touch + tab + (items.length ? '<div class="pzmapw">' + mapSvg(S, tt, mode === "dock" ? "d" : "e") + "</div>" : "") + '<p class="pznote">' + esc(tt("pz_disc")) + "</p></div>" + html(S, tt, fill, "print") + "</div>";
   }
 
   /* Daten für das PDF (Vektor): Trasse, Parzellenflächen mit Nummern in einem Ausschnitt um die Trasse */
