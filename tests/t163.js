@@ -16,6 +16,8 @@ async function setup(b, lang, fail) {
     const u = r.request().url(); if (fail) return r.abort();
     const h = { 'access-control-allow-origin': '*' };
     if (/cadastralwebmap/.test(u)) { reqs.par++; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: FEATS }) }); }
+    if (/ch\.are\.bauzonen/.test(u)) { reqs.bz = (reqs.bz || 0) + 1; const n = parseFloat(decodeURIComponent(u).split('geometry=')[1]) >= 2759210; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: n ? [] : [{ attributes: { ch_bez_d: 'Wohnzonen', ch_bez_f: 'Zones d\'habitation', ch_code_hn: '11' } }] }) }); }
+    if (/arealstatistik/.test(u)) { reqs.nu = (reqs.nu || 0) + 1; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: [{ attributes: { year: 1984, desc_as_72_de: 'Alt', desc_as_72_fr: 'Vieux', desc_as_72_it: 'Vecchio', desc_as_72_en: 'Old' } }, { attributes: { year: 2020, desc_as_72_de: 'Naturwiesen', desc_as_72_fr: 'Prairies naturelles', desc_as_72_it: 'Prati naturali', desc_as_72_en: 'Meadows' } }] }) }); }
     reqs.gem++; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: [{ attributes: { gemname: 'Alt-Musterdorf', is_current_jahr: false, jahr: 1850 } }, { attributes: { gemname: 'Musterdorf', is_current_jahr: true, jahr: 2026 } }] }) });
   });
   if (lang && lang !== 'de') { await pg.click('[data-lang=' + lang + ']'); await pg.waitForTimeout(500); }
@@ -37,6 +39,8 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#form .pzed 
   ok(R[3].cls === 'pzr' && /Rand/.test(R[3].t[4]) && len[3] === 0, '104 nur im 1-m-Puffer: «Rand», Länge 0');
   ok(R.every(r => r.t[2] === 'Musterdorf') && /^CH0+101$/.test(R[0].t[3]), 'Gemeinde aktuell (nicht historisch), EGRID');
   ok(reqs.par >= 4 && reqs.gem === 1, 'Abfragen: Abschnitte je Linie (' + reqs.par + '), Gemeinde einmal je Grundbuchkreis (' + reqs.gem + ')');
+  ok(R[0].t[6] === 'Wohnzonen' && R[2].t[6] === 'ausserhalb Bauzone' && R.every(r => r.t[7] === 'Naturwiesen'), 'Bauzone (ARE) und Nutzung (Arealstatistik, neuester Stand) je Parzelle: ' + R.map(r => r.t[6] + '/' + r.t[7]).join(' · '));
+  ok(reqs.bz >= 4 && reqs.nu >= 4, 'je Parzelle eine Abfrage Bauzone/Nutzung (' + reqs.bz + '/' + reqs.nu + ')');
   ok(/4 Parzellen/.test(await pg.locator('.pzed .pzstat').first().textContent()) && /Abfrage vom \d\d\.\d\d\.\d{4}/.test(await pg.locator('.pzed .pzstat').first().textContent()), 'Zusammenfassung mit Abfragedatum');
   ok(/35[.,]\d m der Trasse liegen auf keiner nummerierten Parzelle/.test(await pg.locator('.pzed .pzwarn').first().textContent()), 'Hinweis: Trassenlänge ohne Parzelle (35 m Hausanschluss)');
   const map = await pg.evaluate(() => { const s = document.querySelector('#form .pzed svg.pzmap'); return s ? { paths: s.querySelectorAll('path').length, labels: [...s.querySelectorAll('text')].map(t => t.textContent).join(' ') } : null; });
@@ -49,7 +53,7 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#form .pzed 
   await pg.fill('#form .pzed input[data-pz=bem][data-i="0"]', 'Telefon 12.11.'); await pg.fill('#form .pzed input[data-pz=datum][data-i="0"]', '12.11.2026'); await pg.waitForTimeout(500);
   let st = await K.getS(pg); ok(st.parz.items[0].zust === 'erteilt' && st.parz.items[0].art === 'privat' && st.parz.items[0].bem === 'Telefon 12.11.', 'Zustimmung, Art, Datum, Bemerkung im Projektspeicher');
   await pg.click('[data-pzrun]'); await pg.waitForTimeout(1200);
-  R = await rows(pg); ok(R.length === 4 && R[0].t[6] === 'erteilt' && R[0].t[5] === 'Privat' && R[0].t[8] === 'Telefon 12.11.', 'erneute Abfrage behält die Angaben');
+  R = await rows(pg); ok(R.length === 4 && R[0].t[8] === 'erteilt' && R[0].t[5] === 'Privat' && R[0].t[10] === 'Telefon 12.11.', 'erneute Abfrage behält die Angaben');
   ok(await pg.locator('.pzblk.print-only').textContent().then(t => /erteilt/.test(t) && /Telefon 12\.11\./.test(t) && /Privat/.test(t)), 'Druckfassung zeigt Zustimmung, Art und Bemerkung');
   /* Handerfassung */
   await pg.click('[data-pzadd]'); await pg.waitForTimeout(300);

@@ -25,3 +25,10 @@ Stand 30.11.2026. App-Konzept und Urheber: Alessandro Cortese.
 ## Geprüft
 - Echt gegen api3.geo.admin.ch am 30.11.2026 (Chur): Polygone in LV95, Attribute `number`, `egris_egrid`, `identnd`, `ak`.
 - Test `t163` mit nachgebildetem Dienst (Länge je Parzelle, Rand, Reihenfolge, Gemeinde, Erhalt der Angaben, Handerfassung, Excel, Assistent, Sprachen, ohne Internet, ohne Trasse, axe).
+
+
+## Bauzone und Nutzung (01.12.2026)
+Je Parzelle werden am Punkt der Trasse (Mitte des ersten Abschnitts auf der Parzelle) zwei weitere Angaben abgefragt (api3.geo.admin.ch, identify, ohne Geometrie):
+- **Bauzone**: ARE «Bauzonen Schweiz (harmonisiert)», Layer `ch.are.bauzonen`, Feld `ch_bez_d`/`ch_bez_f` (Bundeskategorien wie Wohn-, Misch-, Arbeitszonen; nicht die kommunale Bezeichnung). Kein Treffer = «ausserhalb Bauzone» (`bzc = "0"`).
+- **Nutzung**: BFS Arealstatistik, Layer `ch.bfs.arealstatistik`, neuester Stand, 72 Kategorien (Wald, Naturwiesen, Gebäude …) in DE/FR/IT/EN; 100-m-Raster, nur Richtwert.
+Beide Spalten sind überschreibbar (`bzMan`/`nuMan`, bleiben bei erneuter Abfrage erhalten) und stehen in Tabelle, Bericht, PDF, Excel-Blatt, JSON, Assistent und Skill. Test `t163`.

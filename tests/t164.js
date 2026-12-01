@@ -17,6 +17,8 @@ async function setup(b, lang, fail) {
     const u = r.request().url(); if (fail) return r.abort();
     const h = { 'access-control-allow-origin': '*' };
     if (/cadastralwebmap/.test(u)) { reqs.par++; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: FEATS }) }); }
+    if (/ch\.are\.bauzonen/.test(u)) { reqs.bz = (reqs.bz || 0) + 1; const n = parseFloat(decodeURIComponent(u).split('geometry=')[1]) >= 2759210; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: n ? [] : [{ attributes: { ch_bez_d: 'Wohnzonen', ch_bez_f: 'Zones d\'habitation', ch_code_hn: '11' } }] }) }); }
+    if (/arealstatistik/.test(u)) { reqs.nu = (reqs.nu || 0) + 1; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: [{ attributes: { year: 1984, desc_as_72_de: 'Alt', desc_as_72_fr: 'Vieux', desc_as_72_it: 'Vecchio', desc_as_72_en: 'Old' } }, { attributes: { year: 2020, desc_as_72_de: 'Naturwiesen', desc_as_72_fr: 'Prairies naturelles', desc_as_72_it: 'Prati naturali', desc_as_72_en: 'Meadows' } }] }) }); }
     reqs.gem++; return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ results: [{ attributes: { gemname: 'Alt-Musterdorf', is_current_jahr: false, jahr: 1850 } }, { attributes: { gemname: 'Musterdorf', is_current_jahr: true, jahr: 2026 } }] }) });
   });
   if (lang && lang !== 'de') { await pg.click('[data-lang=' + lang + ']'); await pg.waitForTimeout(500); }
