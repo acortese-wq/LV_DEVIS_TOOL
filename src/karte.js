@@ -2824,9 +2824,18 @@
       var nw = it.filter(function (x) { return !old[x[2]] && (x[1] === "r" || x[3]); });
       nw.sort(function (a, b) { return (a[1] === "r" ? 0 : 1) - (b[1] === "r" ? 0 : 1); }); if (nw.length) { var f0 = nw[0]; if (f0[4]) toast(dlg, "⛔ " + f0[2], tt("rc_fix").replace("{t}", f0[4].toFixed(2)), function () { depthFix(f0[0]); }); else toast(dlg, (f0[1] === "r" ? "⛔ " : "⚠ ") + f0[2]); }
     }
+    /* Fehler und Hinweise direkt im Plan: Zeichen an der Stelle (Schacht, Linienmitte, freies Ende), Klick wählt das Objekt und nennt den Grund */
+    var RCMAP = true, rcLayer = null; try { RCMAP = localStorage.getItem("lvd-km-rcmap") !== "0"; } catch (e) { }
+    function rcMarks(it) {
+      if (!rcLayer) rcLayer = L.layerGroup().addTo(map); rcLayer.clearLayers(); if (!RCMAP) return;
+      it.filter(function (x) { return x[1] !== "i"; }).slice(0, 80).forEach(function (x) {
+        var o = findObj(x[0]), c = x[5] || (o && (o.o.pt || (o.o.pts && o.o.pts.length > 1 ? atDist(o.o.pts, lineLen(o.o.pts) / 2) : null))); if (!c) return;
+        var m = L.marker(AD.ll(c), { icon: L.divIcon({ className: "kmrcb " + x[1], html: "<span>" + (x[1] === "r" ? "!" : "?") + "</span>", iconSize: [24, 24], iconAnchor: [12, 12] }), title: x[2], alt: x[2], keyboard: false, zIndexOffset: 900, bubblingMouseEvents: false });
+        m.on("click", function () { sel = { id: x[0] }; msel = {}; refresh(); toast(dlg, (x[1] === "r" ? "⛔ " : "⚠ ") + x[2]); }); m.addTo(rcLayer); });
+    }
     function rcRender() {
-      var h = $("#kmChk"); if (!h) return; var it = rcCheck(), ic = { r: "⛔ ", y: "⚠ ", i: "ℹ " }; rcLive(it);
-      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + "</h3>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\">" + ic[x[1]] + esc(x[2]) + "</button>" + (x[4] ? "<button type=\"button\" class=\"btn small kmrcfix\" data-rcfix=\"" + x[0] + "\">" + esc(tt("rc_fix").replace("{t}", x[4].toFixed(2))) + "</button>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
+      var h = $("#kmChk"); if (!h) return; var it = rcCheck(), ic = { r: "⛔ ", y: "⚠ ", i: "ℹ " }; rcLive(it); rcMarks(it);
+      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + '</h3><label class="kmbl kmrcmap"><input type="checkbox" data-rcmap="1"' + (RCMAP ? " checked" : "") + "> " + esc(tt("rc_map")) + "</label>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\">" + ic[x[1]] + esc(x[2]) + "</button>" + (x[4] ? "<button type=\"button\" class=\"btn small kmrcfix\" data-rcfix=\"" + x[0] + "\">" + esc(tt("rc_fix").replace("{t}", x[4].toFixed(2))) + "</button>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
     }
     /* Vorschläge: Schächte an Knicken und im Richtabstand, Werklöcher an Abzweigen */
     function sugCompute() {
@@ -3851,7 +3860,7 @@
       rd.readAsArrayBuffer(f);
     });
 
-    dlg.addEventListener("change", function (e) { var ha = e.target.closest("[data-hz=auto]"); if (ha) { HZAUTO = ha.checked; try { localStorage.setItem("lvd-km-hzauto", HZAUTO ? "1" : "0"); } catch (x) { } if (HZAUTO) { hzSkip = {}; hzSeed(); } return; } var hm = e.target.closest("[data-hz=mode]"); if (hm) { SLOPE = hm.checked; try { localStorage.setItem("lvd-km-slope", SLOPE ? "1" : "0"); } catch (x) { } refresh(); return; } var t = e.target.closest("[data-rc]"); if (!t) return; RC[t.dataset.rc] = t.value; try { localStorage.setItem("lvd-km-rc", JSON.stringify(RC)); } catch (x) { } sugs = []; sugDraw(); sugRender(); rcRender(); });
+    dlg.addEventListener("change", function (e) { var rm = e.target.closest("[data-rcmap]"); if (rm) { RCMAP = rm.checked; try { localStorage.setItem("lvd-km-rcmap", RCMAP ? "1" : "0"); } catch (x) { } rcRender(); return; } var ha = e.target.closest("[data-hz=auto]"); if (ha) { HZAUTO = ha.checked; try { localStorage.setItem("lvd-km-hzauto", HZAUTO ? "1" : "0"); } catch (x) { } if (HZAUTO) { hzSkip = {}; hzSeed(); } return; } var hm = e.target.closest("[data-hz=mode]"); if (hm) { SLOPE = hm.checked; try { localStorage.setItem("lvd-km-slope", SLOPE ? "1" : "0"); } catch (x) { } refresh(); return; } var t = e.target.closest("[data-rc]"); if (!t) return; RC[t.dataset.rc] = t.value; try { localStorage.setItem("lvd-km-rc", JSON.stringify(RC)); } catch (x) { } sugs = []; sugDraw(); sugRender(); rcRender(); });
     dlg.addEventListener("click", function (e) {
       var pb = e.target.closest("[data-prov]");
       if (LY) { var lyb = e.target.closest("[data-ly],[data-lya],[data-dt],[data-dcol],[data-lyb],[data-lylang],[data-lywarn],[data-lykd]"); if (lyb) { lyClick(lyb); return; } }

@@ -68,6 +68,7 @@
     dl_full: ["Detaillierte Eingabe (Überdeckung, Verteiler, Pauschalen, Teilnahme, Trassebreite je Parzelle)", "Saisie détaillée (recouvrement, distributeurs, forfaits, participation, largeur par parcelle)", "Inserimento dettagliato (copertura, distributori, forfait, partecipazione, larghezza per particella)", "Detailed input (cover, distributors, lump sums, attendance, width per parcel)"],
     btnSaveAs: ["Sichern unter … (JSON)", "Enregistrer sous … (JSON)", "Salva con nome … (JSON)", "Save as … (JSON)"],
     sv_nameQ: ["Dateiname für die Sicherung:", "Nom du fichier de sauvegarde :", "Nome del file di salvataggio:", "File name for the backup:"],
+    rc_map: ["Fehler und Hinweise im Plan anzeigen","Afficher erreurs et remarques sur le plan","Mostrare errori e avvisi sulla pianta","Show errors and notes on the plan"],
     pz_open: ["Parzellen öffnen", "Ouvrir les parcelles", "Apri le particelle", "Open parcels"],
     pz_title: ["Betroffene Parzellen", "Parcelles concernées", "Particelle interessate", "Affected parcels"],
     pz_query: ["Parzellen abfragen", "Interroger les parcelles", "Interroga le particelle", "Query parcels"],
