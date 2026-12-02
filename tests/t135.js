@@ -8,12 +8,14 @@ const K = require('./lib/k.js'), { chromium, ok, mk } = K;
   const box = () => pg.evaluate(() => { const s = document.querySelector('#result .status'); return { cls: s.className, t: s.querySelector('.stitle').textContent, rq: (s.querySelector('.reqsum-t') || {}).textContent || '', li: [...s.querySelectorAll('.reqsum-l li')].map(l => l.textContent) }; });
   let r = await box();
   ok(/\bempty\b/.test(r.cls) && !/\bok\b/.test(r.cls) && r.t === 'Noch keine Positionen', 'leeres Projekt: neutraler Status «' + r.t + '» (nicht grün)');
-  ok(r.rq === '1 Pflichtangabe fehlt' && /Graben · Leitungsgraben 1: Länge Graben/.test(r.li[0]), 'eigene Kategorie: ' + r.rq + ' – ' + r.li[0]);
+  ok(r.rq === '' && !r.li.length, 'Länge Graben ist keine Pflichtangabe (Datensatz kann nur ein Deckel sein): keine Meldung bei leerer Länge');
+  await pg.evaluate(() => { window.__LVD.S().recs.graben[0].name = ''; window.__LVD.renderResult(); }); r = await box();
+  ok(/Pflichtangabe/.test(r.rq) && /Graben · Graben 1: /.test(r.li[0]), 'eigene Kategorie bei anderer fehlender Angabe (Bezeichnung): ' + r.rq + ' – ' + r.li[0]);
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#result .status')).backgroundColor) !== 'rgb(230, 244, 237)', 'kein grüner Hintergrund');
   await pg.click('#result .reqsum-l a[data-gof]'); await pg.waitForTimeout(400);
-  ok(await pg.evaluate(() => document.activeElement && document.activeElement.id) === 'f_graben_L', 'Klick springt zum Feld «Länge Graben»');
+  ok(await pg.evaluate(() => document.activeElement && document.activeElement.id) === 'f_graben_name', 'Klick springt zum Feld «Bezeichnung»');
   // Positionen, alles vollständig
-  await pg.fill('#f_graben_L', '20'); await pg.waitForTimeout(900);
+  await pg.fill('#f_graben_name', 'Leitungsgraben 1'); await pg.fill('#f_graben_L', '20'); await pg.waitForTimeout(900);
   r = await box();
   ok(!/\bempty\b/.test(r.cls) && r.rq === '', 'mit Länge: keine fehlenden Pflichtangaben (' + r.t + ')');
   const okSt = r;

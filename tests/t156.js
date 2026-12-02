@@ -11,13 +11,14 @@ const STUB = r => /wmts|wms\.geo|api3|SearchServer|cadastral|3d\.geo|profile\.js
   let pg = await b.newPage({ viewport: { width: 1440, height: 900 } }); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.addInitScript(() => { if (!localStorage.getItem('t156')) { localStorage.setItem('lvd-layout', 'a'); localStorage.setItem('t156', '1'); } window.__LVD_START_OFF = 1; });
   await pg.route('**/*', STUB); await pg.goto(process.env.LVD_URL || INDEX); await pg.waitForSelector('dialog.kmlya[open] #lyKpi', { timeout: 30000 }); await pg.waitForTimeout(1500);
+  await pg.evaluate(() => { window.__LVD.S().recs.graben[0].name = ''; window.__LVD.commit(); }); await pg.waitForTimeout(500); await pg.reload(); await pg.waitForSelector('dialog.kmlya[open] #lyKpi', { timeout: 30000 }); await pg.waitForTimeout(1500);   /* Länge ist keine Pflicht; es fehlt die Bezeichnung */
   await pg.click('[data-lywarn]'); await pg.waitForTimeout(400);
-  const inp = pg.locator('#lyP_warn input[data-rqi="graben:0:L"]');
-  ok(await inp.count() === 1 && /Länge Graben/.test(await pg.textContent('#lyP_warn label.lyrqi')), 'ohne Kartenobjekt: Feld «Länge Graben» direkt im Hinweis');
+  const inp = pg.locator('#lyP_warn input[data-rqi="graben:0:name"]');
+  ok(await inp.count() === 1 && /Bezeichnung/i.test(await pg.textContent('#lyP_warn label.lyrqi')), 'ohne Kartenobjekt: Feld «Bezeichnung» direkt im Hinweis');
   await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#lyP_warn').then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].target))); ok(ax.length === 0, 'Hinweise ohne axe-Verstösse ' + ax.join('|'));
-  await inp.fill('40'); await inp.press('Tab'); await pg.waitForTimeout(1500);
-  const r = await pg.evaluate(() => ({ L: window.__LVD.S().recs.graben[0].L, still: !!document.querySelector('#lyP_warn input[data-rqi="graben:0:L"]'), open: !!document.querySelector('dialog.kmlya[open]') }));
-  ok(r.L === '40' && !r.still && r.open, 'eingetippt: Datensatz L = 40, Hinweis weg, Planungsfokus bleibt offen');
+  await inp.fill('Graben A'); await inp.press('Tab'); await pg.waitForTimeout(1500);
+  const r = await pg.evaluate(() => ({ L: window.__LVD.S().recs.graben[0].name, still: !!document.querySelector('#lyP_warn input[data-rqi="graben:0:name"]'), open: !!document.querySelector('dialog.kmlya[open]') }));
+  ok(r.L === 'Graben A' && !r.still && r.open, 'eingetippt: Datensatz-Bezeichnung gesetzt, Hinweis weg, Planungsfokus bleibt offen');
   errs.push(...[]); await pg.close();
   // B: Beispielprojekt, Bezeichnung eines Schachts fehlt → Objekt auf der Karte, Feld fokussiert
   pg = await b.newPage({ viewport: { width: 1440, height: 900 } }); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());

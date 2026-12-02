@@ -966,7 +966,7 @@
   /* Pflichtangaben je Datensatz */
   function reqInfo(tab, c) {   /* [Bezeichnung, erfüllt, Feld] */
     var ch = [["f_name", String(c.name || "").trim() !== "", "name"]];
-    if (tab === "graben") ch.push(["f_L", num(c.L, 0) > 0, "L"], ["f_T", num(c.T, 0) > 0, "T"], ["f_n", c.rohrSystem === "block" || num(c.n, 0) > 0, "n"]);
+    if (tab === "graben") { if (num(c.L, 0) > 0) ch.push(["f_T", num(c.T, 0) > 0, "T"], ["f_n", c.rohrSystem === "block" || num(c.n, 0) > 0, "n"]); }   /* Länge ist keine Pflicht (Datensatz kann nur ein Deckel/Schacht sein); Tiefe und Rohre nur mit Länge */
     else if (tab === "schacht") ch.push(["f_typ", !!c.typ, "typ"]);
     else if (tab === "werkloch") ch.push(["f_ts", ["ts", "bo", "sg", "zs"].some(function (k) { return num(c[k], 0) > 0; }), "ts"]);
     else if (tab === "fund") ch.push(["f_vk", !!(c.vk || c.kvs), "vk"]);
