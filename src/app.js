@@ -57,6 +57,7 @@
     });
     if (!S.karte || !Array.isArray(S.karte.lines)) S.karte = { lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.karte.pts)) S.karte.pts = []; if (!Array.isArray(S.karte.sond)) S.karte.sond = []; if (!Array.isArray(S.karte.notes)) S.karte.notes = []; if (!Array.isArray(S.karte.areas)) S.karte.areas = []; if (!Array.isArray(S.karte.wl)) S.karte.wl = []; if (!Array.isArray(S.karte.geb)) S.karte.geb = [];
     if (!S.plan || !Array.isArray(S.plan.lines)) S.plan = { img: "", w: 0, h: 0, cal: {}, lines: [], pts: [], sond: [], notes: [], areas: [], wl: [], geb: [] }; if (!Array.isArray(S.plan.pts)) S.plan.pts = []; if (!Array.isArray(S.plan.sond)) S.plan.sond = []; if (!Array.isArray(S.plan.notes)) S.plan.notes = []; if (!Array.isArray(S.plan.areas)) S.plan.areas = []; if (!Array.isArray(S.plan.wl)) S.plan.wl = []; if (!Array.isArray(S.plan.geb)) S.plan.geb = []; if (!S.plan.cal) S.plan.cal = {};
+    if (!S.kt || typeof S.kt !== "object") S.kt = { rolle: "fuehrend", fuehrung: "" };
     if (!S.parz || typeof S.parz !== "object" || !Array.isArray(S.parz.items)) S.parz = { v: 1, stand: "", sig: "", tot: 0, bre: "", own: {}, items: [] };
     if (!Array.isArray(S.fotos)) S.fotos = []; if (!S.mb || typeof S.mb !== "object") S.mb = { u: "", text: "", aus: [], eigene: "" }; if (!Array.isArray(S.mb.aus)) S.mb.aus = [];
     if (ALLTABS.indexOf(S.tab) < 0) S.tab = "graben";
@@ -147,7 +148,7 @@
   var curShape = function (c) { return kindOf(c) === "KS" ? "rund" : c.shape; };
   var COVERS = Object.keys(LV).filter(function (k) { return k.indexOf("151/632.1") === 0; }).sort();
   var F = {
-    graben: [{ sec: "s_graben" }, { id: "name", t: "text" }, { id: "L", t: "num" }, { t: "trasse" }, { id: "bau", t: "sel", opts: ["proj", "allein", "koop"], hint: "hint_bau" }, { id: "schutzL", t: "num" }, { id: "T", t: "num" },
+    graben: [{ sec: "s_graben" }, { id: "name", t: "text" }, { id: "L", t: "num" }, { t: "trasse" }, { id: "bau", t: "sel", opts: ["proj", "allein", "koop"], hint: "hint_bau", struct: 1 }, { t: "ktBlock" }, { id: "schutzL", t: "num" }, { id: "T", t: "num" },
       { id: "bmode", t: "sel", opts: ["min60", "begangen", "nicht_begangen", "manuell"], struct: 1, hint: "hint_breite" },
       { id: "aussen", t: "num", show: function (c) { return c.bmode === "begangen" || c.bmode === "nicht_begangen"; } },
       { id: "bman", t: "num", show: function (c) { return c.bmode === "manuell"; } },
@@ -742,7 +743,7 @@
         S = JSON.parse(JSON.stringify(S0)); var cc = (S.recs[tab] || []).filter(function (r) { return cfg.uid && r.uid === cfg.uid; })[0] || JSON.parse(JSON.stringify(cfg)), st = karteApply(M, cc, lenFn, Object.assign({ src: "karte" }, fns));
         S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: S.karte.dxf || null, base: S.karte.base, bg: null, overlay: null }; syncDerived(cc, st);
         var oc = KVE.calc(S, LV), sm = oc.sum, hon = (S.recs.hon || []).reduce(function (a, r) { try { var h = LVM.honCalc(r, sm.netto); return a + (h && h.net > 0 ? h.net : 0); } catch (e) { return a; } }, 0);   /* nur Anzeige (Kostenleiste), keine Rechenänderung */
-        out = { n: sm.netto, b: sm.brutto, o: oc.nOffen, st: sm.stufe, pct: sm.pct, hon: hon, ly: lyData(oc), ph: phaseOf(), phSpan: phaseSpan(sm.netto) };
+        var kk = KT.calc(S, oc); out = { kt: kk.on ? { b: kk.swisscom.brutto } : null, n: sm.netto, b: sm.brutto, o: oc.nOffen, st: sm.stufe, pct: sm.pct, hon: hon, ly: lyData(oc), ph: phaseOf(), phSpan: phaseSpan(sm.netto) };
       } catch (e) { out = null; } finally { S = S0; }
       return out;
     };
@@ -1095,6 +1096,7 @@
       if (f.sec) { var h4 = document.createElement("h3"); h4.className = "sec"; h4.textContent = tt(f.sec); body.appendChild(h4); return; }
       if (f.t === "trasse") return;   /* steht oben (kmtop) */
       if (f.t === "blockList") { tgt.appendChild(blockListEl(cfg)); return; }
+      if (f.t === "ktBlock") { tgt.appendChild(ktEl(cfg)); return; }
       if (f.t === "abzwList") { tgt.appendChild(abzwListEl(cfg)); return; }
       if (f.t === "opts") { tgt.appendChild(optsEl(cfg)); return; }
       if (f.t === "phases") { tgt.appendChild(phasesEl(cfg)); return; }
@@ -1127,6 +1129,27 @@
     var h = document.querySelector("#form .pzhost"); if (h && S.tab === "parz" && !ed(h)) h.innerHTML = PARZ.html(S, tt, fill);
     var d = document.getElementById("lyP_parz"); if (d && !ed(d)) d.innerHTML = PARZ.html(S, tt, fill, "dock");
     var n = (S.parz.items || []).length; [].forEach.call(document.querySelectorAll('[data-cnt="parz"]'), function (c) { c.textContent = n ? "(" + n + ")" : ""; });
+  }
+  /* Kostenteiler (Baukooperation): Partner, Anteil in % und Mehrkosten je Graben-Datensatz */
+  function ktEl(cfg) {
+    var w = document.createElement("div"); w.className = "ktbox";
+    if (!cfg.kt || typeof cfg.kt !== "object") cfg.kt = { on: false, p: [] }; if (!Array.isArray(cfg.kt.p)) cfg.kt.p = [];
+    var K = cfg.kt, spn = function () { return Math.round((100 - K.p.reduce(function (s, p) { return s + num(p.pct, 0); }, 0)) * 10) / 10; };
+    function draw() {
+      var koop = KT.isKoop(S, cfg), on = !!K.on;
+      w.innerHTML = '<div class="check"><input type="checkbox" id="ktOn"' + (on ? " checked" : "") + '><label for="ktOn">' + esc(tt("kt_on")) + "</label></div>" +
+        (on ? (koop ? '<p class="hint reqmsg">' + esc(tt("kt_koop")) + "</p>" : "") + '<p class="hint">' + esc(tt("kt_hint")) + '</p><table class="cost ktt"><thead><tr><th scope="col">' + esc(tt("kt_c_n")) + '</th><th scope="col" class="num">' + esc(tt("kt_c_p")) + '</th><th scope="col" class="num">' + esc(tt("kt_c_m")) + '</th><th scope="col"><span class="vh">' + esc(tt("kt_del")) + "</span></th></tr></thead><tbody>" +
+          K.p.map(function (p, i) { return '<tr><td><input type="text" class="mid" data-ktf="n" data-i="' + i + '" value="' + esc(p.n || "") + '" aria-label="' + esc(tt("kt_c_n")) + " " + (i + 1) + '"></td><td class="num"><input type="text" inputmode="decimal" class="mini" data-ktf="pct" data-i="' + i + '" value="' + esc(p.pct || "") + '" aria-label="' + esc(tt("kt_c_p")) + " " + (i + 1) + '"></td><td class="num"><input type="text" inputmode="decimal" class="mini" data-ktf="mehr" data-i="' + i + '" value="' + esc(p.mehr || "") + '" aria-label="' + esc(tt("kt_c_m")) + " " + (i + 1) + '"></td><td><button type="button" class="btn ghost small" data-ktdel="' + i + '" aria-label="' + esc(tt("kt_del")) + '">×</button></td></tr>'; }).join("") +
+          '</tbody></table><p class="ktsw" role="status">' + esc(tt("kt_sw")) + ' <b id="ktSw">' + spn() + ' %</b></p><button type="button" class="btn ghost small" data-ktadd="1">' + esc(tt("kt_add")) + "</button>" : "");
+      [].forEach.call(w.querySelectorAll("input[inputmode=decimal]"), function (e) { if (window.numCheck) numCheck(e); });
+    }
+    w.addEventListener("change", function (e) { if (e.target.id !== "ktOn") return; K.on = e.target.checked; if (K.on && !K.p.length) K.p.push({ n: "", pct: "", mehr: "" }); save(); draw(); renderResult(); });
+    w.addEventListener("input", function (e) { var f = e.target.getAttribute && e.target.getAttribute("data-ktf"); if (!f) return; var p = K.p[+e.target.getAttribute("data-i")]; if (!p) return; p[f] = e.target.value; var sw = w.querySelector("#ktSw"); if (sw) sw.textContent = spn() + " %"; save(); renderResult(); });
+    w.addEventListener("click", function (e) {
+      var d = e.target.closest("[data-ktdel]"), a = e.target.closest("[data-ktadd]");
+      if (d) { K.p.splice(+d.getAttribute("data-ktdel"), 1); save(); draw(); renderResult(); } else if (a) { K.p.push({ n: "", pct: "", mehr: "" }); save(); draw(); renderResult(); var ins = w.querySelectorAll('input[data-ktf="n"]'); if (ins.length) ins[ins.length - 1].focus(); }
+    });
+    draw(); return w;
   }
   function parzEl() { var w = document.createElement("div"); w.className = "elbody formbody pzhost"; w.innerHTML = PARZ.html(S, tt, fill); return w; }
   function parEl() {
@@ -1400,6 +1423,22 @@
     if (c) c.textContent = on ? (shown ? fill(tt("fl_count"), { n: shown, m: tot }) : tt("fl_none")) : ""; if (cl) cl.hidden = !on;
   }
   /* Kostentabelle (Ergebnis, Bericht-Vorschau, Layout-A-Dock): identische Darstellung */
+  /* Kostenteiler: Aufstellung (Ergebnis, Kosten-Reiter, Bericht) und Zeile «Anteil Swisscom» unter dem Total */
+  function ktRow(out) { var R = KT.calc(S, out); return R.on ? '<tr class="kt"><td>' + esc(tt(R.rolle === "mit" ? "kt_h_mit" : "kt_rowK")) + '</td><td class="num">' + chf(R.swisscom.brutto) + "</td></tr>" : ""; }
+  function ktHtml(out) {
+    var R = KT.calc(S, out); if (!R.on) return ""; var sw = R.swisscom, mit = R.rolle === "mit", it = function (a, b, c) { return "<tr" + (c ? ' class="' + c + '"' : "") + "><td>" + esc(a) + '</td><td class="num">' + b + "</td></tr>"; };
+    var h = "<h3>" + esc(tt(mit ? "kt_h_mit" : "kt_h")) + '</h3><div class="ktctl no-print"><label>' + esc(tt("kt_rolle")) + ' <select data-ktrolle="1"><option value="fuehrend"' + (mit ? "" : " selected") + ">" + esc(tt("kt_r_f")) + '</option><option value="mit"' + (mit ? " selected" : "") + ">" + esc(tt("kt_r_m")) + "</option></select></label>" + (mit ? ' <label>' + esc(tt("kt_fuehrung")) + ' <input type="text" data-ktfuehr="1" class="mid" value="' + esc(R.fuehrung) + '"></label>' : "") + "</div>" +
+      (mit ? '<p class="hint">' + esc(R.fuehrung ? fill(tt("kt_r_m").replace(/ an den federführenden Bauherrn.*$/, ""), {}) + " → " + R.fuehrung : tt("kt_r_m")) + "</p>" : "") +
+      (R.warn.length ? '<p class="warns"><b>⚠ ' + esc(tt("kt_pctw")) + "</b></p>" : "") +
+      '<table class="cost"><tbody>' + it(tt("kt_total"), chf(R.total)) + it(tt("kt_shared"), chf(R.shared)) + it(tt("kt_swpct"), R.swPct + " %") +
+      '<tr class="sub"><td colspan="2">' + esc(tt("kt_swh")) + "</td></tr>" + it(tt("k_zw"), chf(sw.zwischen)) +
+      (sw.rabatt ? it(fill(tt("k_rabatt"), { s: sw.stufe, p: sw.pct }), "− " + chf(sw.rabatt)) + it(tt("k_nach"), chf(sw.nachRabatt)) : "") + (sw.inst ? it(tt("k_inst"), "+ " + chf(sw.inst)) : "") + it(tt("k_netto"), chf(sw.netto), "sub") +
+      (sw.reserve ? it(fill(tt("k_reserve"), { p: sw.reservePct }), "+ " + chf(sw.reserve)) : "") + it(mwLab(sw.mwSatz * 100), chf(sw.mwst)) + it(tt("kt_sum"), chf(sw.brutto), "sum") + "</tbody></table>" +
+      '<table class="cost kttab"><thead><tr><th scope="col">' + esc(tt("kt_c_pp")) + '</th><th scope="col" class="num">' + esc(tt("kt_c_sh")) + '</th><th scope="col" class="num">' + esc(tt("kt_c_net")) + '</th><th scope="col" class="num">' + esc(tt("kt_c_mw")) + '</th><th scope="col" class="num">' + esc(tt("kt_c_tot")) + "</th></tr></thead><tbody>" +
+      R.partners.map(function (p) { var me = p.rows.reduce(function (a, r) { return a + r.mehr; }, 0); return "<tr><td>" + esc(p.name || tt("kt_partner")) + (me ? '<div class="rw">' + esc(tt("kt_mehr")) + " CHF " + chf(me) + "</div>" : "") + '</td><td class="num">' + p.pct + ' %</td><td class="num">' + chf(p.netto) + '</td><td class="num">' + chf(p.mwst) + '</td><td class="num">' + chf(p.brutto) + "</td></tr>"; }).join("") +
+      "</tbody></table>" + '<p class="hint">' + esc(tt("kt_note")) + "</p>";
+    return h;
+  }
   function kostTable(out) {
     var s = out.sum, z1 = s.stufe === 1,   /* UX-Runde P6: Rabatt 0 % und Installation 0 bei Stufe 1 ausblenden */ erfL = []; out.elems.forEach(function (e) { e.lines.forEach(function (l) { if (l.flag === "erfasst" || l.flag === "ausserLV") erfL.push(l); }); });   /* eigene Preise: ohne LV-Rabatt */ var sErf = r2(erfL.reduce(function (a, l) { return a + l.total; }, 0));
     return "<h3>" + esc(tt("h_kosten")) + '</h3><table class="cost"><tbody><tr><td>' + esc(tt("k_zw")) + '</td><td class="num">' + chf(s.zwischen) + "</td></tr>" +
@@ -1408,8 +1447,8 @@
         (z1 && !s.rabatt ? "" : "<tr><td>" + esc(fill(tt("k_rabatt"), { s: s.stufe, p: s.pct })) + (s.eigen ? " " + esc(fill(tt("k_rabattLV"), { b: chf(s.rabattBasis) })) : "") + '</td><td class="num">− ' + chf(s.rabatt) + "</td></tr><tr><td>" + esc(tt("k_nach")) + '</td><td class="num">' + chf(s.nachRabatt) + "</td></tr>") +
         (z1 && !s.inst ? "" : "<tr><td>" + esc(tt("k_inst")) + '</td><td class="num">+ ' + chf(s.inst) + "</td></tr>") + '<tr class="sub"><td>' + esc(tt("k_netto")) + '</td><td class="num">' + chf(s.netto) + "</td></tr>" +
         (s.reserve ? '<tr class="kres"><td>' + esc(fill(tt("k_reserve"), { p: s.reservePct })) + '</td><td class="num">+ ' + chf(s.reserve) + '</td></tr><tr class="sub"><td>' + esc(tt("k_nettoR")) + '</td><td class="num">' + chf(s.nettoR) + "</td></tr>" : "") +
-        "<tr><td>" + esc(mwLab(s.mwSatz * 100)) + '</td><td class="num">' + chf(s.mwst) + '</td></tr><tr class="sum"><td>' + esc(tt("k_brutto")) + '</td><td class="num">' + chf(s.brutto) + "</td></tr>" +
-        (out.nOffen ? '<tr class="koffen"><td>⚠ ' + esc(fill(tt("k_offen"), { n: out.nOffen })) + '</td><td class="num">' + esc(tt("k_offenV")) + "</td></tr>" : "") + "</tbody></table>" + kostNote(s);
+        "<tr><td>" + esc(mwLab(s.mwSatz * 100)) + '</td><td class="num">' + chf(s.mwst) + '</td></tr><tr class="sum"><td>' + esc(tt("k_brutto")) + '</td><td class="num">' + chf(s.brutto) + "</td></tr>" + ktRow(out) +
+        (out.nOffen ? '<tr class="koffen"><td>⚠ ' + esc(fill(tt("k_offen"), { n: out.nOffen })) + '</td><td class="num">' + esc(tt("k_offenV")) + "</td></tr>" : "") + "</tbody></table>" + kostNote(s) + ktHtml(out);
   }
   /* Genauigkeit des Kostenvoranschlags (Bandbreite auf Netto ohne Reserve; Vorgabe ±10 %) und Preisstand des LV – reine Anzeige */
   /* UX-Runde P9: Genauigkeit nach SIA-Phase – Grobschätzung ±25 %, Kostenschätzung ±15 %, Kostenvoranschlag ±10 % (Vorgabe). Nur Anzeige; Wert in S.genau (Projekt) */
@@ -1913,6 +1952,16 @@
         hdr(["#", tt("pz_c_nr"), tt("pz_c_gem"), "EGRID", tt("pz_c_len"), tt("pz_c_art"), tt("pz_c_bz"), tt("pz_c_nu"), tt("pz_c_zust"), tt("pz_c_datum"), tt("pz_c_bem"), tt("pz_c_eig"), tt("pz_c_pae"), tt("pz_c_bre"), tt("pz_c_dfl"), tt("pz_c_tfl"), tt("pz_c_ent")])];
       S.parz.items.forEach(function (it, i) { PZ.push([{ v: i + 1, s: XL.num0 || XL.num }, { v: it.nr + (it.man ? " (" + tt("pz_man") + ")" : "") }, { v: it.gem }, { v: it.egrid }, { v: it.len === "" ? "" : num(it.len, 0), s: XL.num }, { v: it.art ? tt("pz_art_" + it.art) : "" }, { v: PARZ.bzLab(it, S.lang, tt) }, { v: PARZ.nuLab(it, S.lang) }, { v: tt("pz_z_" + (it.zust || "offen")) }, { v: it.datum }, { v: it.bem, s: XL.wrap }, { v: it.eig || "" }, { v: it.pae || "" }, { v: PARZ.brOf(it, S.parz) || "", s: XL.num }, { v: PARZ.brOf(it, S.parz) ? PARZ.dfl(it, S.parz) : "", s: XL.num }, { v: PARZ.pn(it.tmp) || "", s: XL.num }, { v: PARZ.pn(it.ent) || "", s: XL.num }]); });
       PZ.push([], [{ v: tt("pz_disc"), s: XL.wrap }]); }
+    var KTX = null, RKT = (S.recs.graben || []).some(function (g) { return KT.active(S, g); }) ? KT.calc(S, KVE.calc(S, LV)) : null;
+    if (RKT && RKT.on) {
+      var sw = RKT.swisscom;
+      KTX = [[{ v: tt(RKT.rolle === "mit" ? "kt_h_mit" : "kt_h"), s: XL.title }, {}, {}, {}, {}], [{ v: tt("kt_note"), s: XL.wrap }], [], hdr([tt("kt_swh"), "CHF"]),
+        [{ v: tt("kt_total") }, { v: RKT.total, s: XL.num }], [{ v: tt("kt_shared") }, { v: RKT.shared, s: XL.num }], [{ v: tt("kt_swpct") }, { v: RKT.swPct, s: XL.pct }],
+        [{ v: tt("k_zw") }, { v: sw.zwischen, s: XL.num }], [{ v: fill(tt("k_rabatt"), { s: sw.stufe, p: sw.pct }) }, { v: -sw.rabatt, s: XL.num }], [{ v: tt("k_inst") }, { v: sw.inst, s: XL.num }], [{ v: tt("k_netto") }, { v: sw.netto, s: XL.num }],
+        [{ v: mwLab(sw.mwSatz * 100) }, { v: sw.mwst, s: XL.num }], [{ v: tt("kt_sum"), s: XL.sumLbl }, { v: sw.brutto, s: XL.sumFill }], [],
+        hdr([tt("kt_c_pp"), tt("kt_c_sh") + " %", tt("kt_c_net"), tt("kt_c_mw"), tt("kt_c_tot")])];
+      RKT.partners.forEach(function (p) { KTX.push([{ v: p.name || tt("kt_partner") }, { v: p.pct, s: XL.num }, { v: p.netto, s: XL.num }, { v: p.mwst, s: XL.num }, { v: p.brutto, s: XL.num }]); });
+    }
     var DLX = null; if ((S.parz.items || []).length && PARZ.entUsed(S.parz, S)) {
       var RD = DLV.calc(S, S.lang);
       DLX = [[{ v: tt("dl_h"), s: XL.title }, {}, {}, {}, {}, {}, {}], [{ v: fill(tt("dl_stand"), { d: RD.stand }), s: XL.grey }], [], hdr([tt("pz_c_nr"), tt("pz_c_gb"), tt("dl_c_z"), tt("dl_c_txt"), tt("dl_c_q"), tt("dl_c_u"), tt("dl_c_ep"), tt("dl_c_amt")])];
@@ -1929,6 +1978,7 @@
       { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
     if (H.length > 1) sheets.push({ name: sheetName(tt("tab_hon"), used), rows: H, cols: [30, 14, 8, 10, 10, 14, 12, 14] });
     if (PZ) sheets.push({ name: sheetName(tt("pz_sheet"), used), rows: PZ, cols: [5, 14, 22, 18, 12, 18, 14, 12, 40] });
+    if (KTX) sheets.push({ name: sheetName(tt("kt_xlsx"), used), rows: KTX, cols: [44, 16, 14, 14, 14] });
     if (DLX) sheets.push({ name: sheetName(tt("dl_xlsx"), used), rows: DLX, cols: [18, 26, 10, 60, 10, 8, 12, 14] });
     sheets.push({ name: nm.w, rows: W, cols: [36, 12, 110] }, { name: nm.g, rows: G, cols: [150] });
     /* Ausdruck aus Excel: Fusszeile mit Urheber und Seitenzahl auf allen Blättern, Spaltenköpfe auf jeder Seite wiederholen */
@@ -1975,6 +2025,13 @@
     rows.push({ sum: [tt("k_zw"), chf(s.zwischen)] });
     D.heading(tt("rp_c_pos"));
     D.table([{ w: 0.12 }, { w: 0.37 }, { w: 0.1, a: "r" }, { w: 0.1 }, { w: 0.13, a: "r" }, { w: 0.18, a: "r" }], [tt("c_pos"), tt("c_text"), tt("c_qty"), tt("c_unit"), tt("c_ep"), tt("c_tot")], rows, { size: 7.5 });
+    var RK = KT.calc(S, out);
+    if (RK.on) {
+      var sk = RK.swisscom; D.heading(tt(RK.rolle === "mit" ? "kt_h_mit" : "kt_h"));
+      D.table([{ w: 0.72 }, { w: 0.28, a: "r" }], null, [[tt("kt_total"), chf(RK.total)], [tt("kt_shared"), chf(RK.shared)], [tt("kt_swpct"), RK.swPct + " %"], [tt("k_zw") + " " + tt("kt_swh"), chf(sk.zwischen)]].concat(sk.rabatt ? [[fill(tt("k_rabatt"), { s: sk.stufe, p: sk.pct }), "- " + chf(sk.rabatt)]] : []).concat(sk.inst ? [[tt("k_inst"), "+ " + chf(sk.inst)]] : []).concat([[tt("k_netto"), chf(sk.netto)], [mwLab(sk.mwSatz * 100), chf(sk.mwst)], { sum: [tt("kt_sum"), chf(sk.brutto)] }]).map(function (r) { return r.sum ? r : [r[0], { t: r[1], a: "r" }]; }), { size: 9, after: 4 });
+      D.table([{ w: 0.34 }, { w: 0.18, a: "r" }, { w: 0.16, a: "r" }, { w: 0.16, a: "r" }, { w: 0.16, a: "r" }], [tt("kt_c_pp"), tt("kt_c_sh"), tt("kt_c_net"), tt("kt_c_mw"), tt("kt_c_tot")], RK.partners.map(function (p) { return [p.name || tt("kt_partner"), p.pct + " %", chf(p.netto), chf(p.mwst), chf(p.brutto)]; }), { size: 8 });
+      D.para(tt("kt_note"), { size: 7.5, color: [81, 100, 112] });
+    }
     if ((S.parz.items || []).length) {
       D.heading(tt("pz_title"));
       D.para((S.parz.stand ? fill(tt("pz_stand"), { d: S.parz.stand }) + " · " : "") + "swisstopo CadastralWebMap", { size: 8, color: [81, 100, 112] });
@@ -2220,6 +2277,8 @@
     $("#bPrintFull").onclick = function () { document.body.classList.add("print-detail"); window.print(); };
     $("#bPrintSum").onclick = function () { document.body.classList.add("summary-print"); window.print(); };
     $("#bReport").onclick = reportOpen;
+    document.addEventListener("change", function (e) { var r = e.target.closest && e.target.closest("[data-ktrolle]"); if (!r) return; S.kt = S.kt || {}; S.kt.rolle = r.value; save(); renderResult(); });
+    document.addEventListener("input", function (e) { var f = e.target.closest && e.target.closest("[data-ktfuehr]"); if (!f) return; S.kt = S.kt || {}; S.kt.fuehrung = f.value; save(); });
     $("#bPdf").onclick = savePdf; $("#bXlsx").onclick = function () { download(fname("xlsx"), xlsxBytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); };
     $("#bSave").onclick = saveJson; $("#bSaveAs").onclick = function () { saveJson(true); };
     $("#bLoad").onclick = function () { $("#fileIn").click(); };

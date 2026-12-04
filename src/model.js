@@ -36,7 +36,7 @@ var LVM = (function () {
         dn2: "100", n2: "1", abzweiger: [], bloecke: [{ dn: "55", n: "1", lagen: "1", len: "10" }], block: { breite: "0.50", hoehe: "0.30" },
         umhType: "kies", umhMat: "betonkies", umhMode: "auto", bett: "5", umh: "5", umhArea: "0.035", verf: "aushub", einfHand: false, Lb: "", belag: mkBelag(null, belagLief),
         mods: { ersch: false, fremd: false, boesch: false }, ersch: ERSCH0(), kreuz: { on: true, n: "1", len: "1.00", richtung: "quer" }, zores: { on: false, len: "0", zustand: "abrechen" },
-        boeschung: { on: true, flaeche: "", geneigt: false }, zubV: {}, uF: "", uP: "", uL: "", aB: "", aW: "", aS: "", aR: "" }; break;
+        boeschung: { on: true, flaeche: "", geneigt: false }, zubV: {}, uF: "", uP: "", uL: "", aB: "", aW: "", aS: "", aR: "", kt: { on: false, p: [] } }; break;
       case "schacht": r = { name: nm("Schacht"), bau: "proj", modus: "neu", einbauort: "SS", typ: "KES150", n: "0", arbeit: "0.50", hand: "normal", direkt: true, beton: "0", platten: "0", anschl: "0", anDN: "80",
         rahmen: "", deckel: "", verf: "kies045", einfHand: true, belag: mkBelag(null, belagLief), mods: { ersch: false }, ersch: ERSCH0(), deckelRichtung: "hoeher", deckelFormat: "rund", deckelN: "0", grube: true, dkL: "1.00", dkB: "1.00", dkT: "0.60", anL: "1.50", anB: "1.00", anT: "", roh: false,
         shape: "eckig", sys: "nivo", deckelFormat2: "90", deckelSockel: "ohne", spare: "0", alt: "guss", opts: {}, deviate: false, reason: "", approver: "", journal: false }; break;
@@ -58,7 +58,7 @@ var LVM = (function () {
       recs: recs, idx: idx, sond: { m3: "", einfHand: false }, wasser: { h: "", sumpf: "" }, be: { pct: "1", regie: "3" }, dichte: "2.4", bau: "allein", v3d: null, mwst: "8.1", reserve: "0", genau: "10",
       par: { ns: "0.10", deckG: "0.03", deckS: "0.035", deckK: "0.04", gehMin: "0.06", gehMax: "0.12", strMin: "0.09", strMax: "0.20", kanMin: "0.12", kanMax: "0.30" },
       D: { wl: { ts: [1.50, 1.00, 1.00], bo: [1.50, 1.00, 1.00], sg: [2.00, 1.20, 1.20], zs: [1.00, 0.80, 1.00] }, fund: { "CAB 1-3 L": [1.00, 0.60, 0.80], "C 50": [1.20, 0.70, 0.80] } },
-      parz: { v: 1, stand: "", sig: "", tot: 0, bre: "", own: {}, items: [] }, ui: { closed: {}, xo: {}, printDraw: true } };
+      parz: { v: 1, stand: "", sig: "", tot: 0, bre: "", own: {}, items: [] }, kt: { rolle: "fuehrend", fuehrung: "" }, ui: { closed: {}, xo: {}, printDraw: true } };
   }
   function phaseList(cfg) { /* feste q-Werte aus PHDEF; Auswahl aus dem Datensatz */
     return PHDEF.map(function (d) { var x = (cfg.ph || []).filter(function (p) { return p.k === d[0]; })[0]; return { k: d[0], q: d[2], on: x ? !!x.on : d[3], lab: d[1] }; });
