@@ -219,6 +219,7 @@ svg text.warnTx{fill:var(--signal)!important}
 .kmnote{padding:6px 10px;font-size:13px;color:var(--ink-soft)}.kmnote.err{color:var(--signal)}
 .kmbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kmbar .sp{flex:1}
 .kmbar [aria-pressed=true]:not(.ghost),.kmbar .ghost[aria-pressed=true]{background:var(--navy);color:#fff}
+#kmMap.kmmidpan,#kmMap.kmmidpan *{cursor:grabbing!important}
 .kmmap{height:min(52vh,480px);min-height:260px;border:1px solid var(--rule-strong);border-radius:8px}
 .kmhelp{margin:0}
 .kmfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}

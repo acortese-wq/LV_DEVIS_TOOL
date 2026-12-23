@@ -136,6 +136,19 @@
 
   function answer(q) {
     var ql = deQ(q), cmd = command(q); if (cmd) return { t: cmd };
+    var ktStrong = /anteil swisscom|swisscom.?anteil|gemeinsame[rn]? graben|mitbenutz|federf[üu]hr|cost split|swisscom share|quota swisscom|part swisscom/i.test(q + " " + ql);
+    if ((ktStrong || /kostenteil|kostenteilung|r[ée]partition|ripartizione/i.test(q + " " + ql)) && window.KT) {   /* Kostenteiler (gemeinsamer Graben); ohne Kostenteiler im Projekt bleibt «Kostenteiler» die Handbuch-Antwort (Strassen/Werke) */
+      var Sk = D.S(), tk = window.__LVD.tt, fk = window.__LVD.fill, ok0 = calc(), Rk = ok0 ? KT.calc(Sk, ok0) : null, fc = function (v) { return (Math.round(v * 100) / 100).toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+      if ((!Rk || !Rk.on) && ktStrong) return { t: tk("kt_chatNone") + "\n" + tk("kt_hint"), s: "Kostenteiler", fl: "kosten" };
+    }
+    if (Rk && Rk.on) {
+      var sw = Rk.swisscom, tx = [fk(tk("kt_chatHead"), { t: fc(Rk.total), s: fc(Rk.shared), p: Rk.swPct, b: fc(sw.brutto), n: fc(sw.netto), st: sw.stufe, r: sw.pct })];
+      tx.push(tk("kt_rolle") + ": " + tk(Rk.rolle === "mit" ? "kt_r_m" : "kt_r_f") + (Rk.rolle === "mit" && Rk.fuehrung ? " – " + fk(tk("kt_payto"), { n: Rk.fuehrung }) : ""));
+      Rk.partners.forEach(function (p) { tx.push("• " + (p.name || tk("kt_partner")) + ": " + tk("kt_c_sh") + " " + p.pct + " % · CHF " + fc(p.netto) + " + " + tk("kt_c_mw") + " " + fc(p.mwst) + " = CHF " + fc(p.brutto)); });
+      Rk.warn.forEach(function (w) { tx.push("⚠ " + fk(tk(w.id === "mehr" ? "kt_mehrw" : "kt_pctw2"), { n: w.name, v: fc(w.v) })); });
+      tx.push("ℹ " + tk("kt_note"));
+      return { t: tx.join("\n"), s: "Kostenteiler", fl: "kosten" };   /* Knopf: geführte Beratung «wer zahlt» (Strassen/Werke) */
+    }
     if (/dlv|entsch[äa]dig|indemnit|indennit|compensation|vertragspauschale|trassebreite|\bz[0-9]{3}\b/i.test(q + " " + ql) && window.DLV) {   /* DLV-Entschädigung je Parzelle */
       var Sd = D.S(), tt0 = window.__LVD.tt, fl0 = window.__LVD.fill, how = /wie|berechn|ansatz|grundlage|erkl|how|comment|come|taux|tasso/i.test(q + " " + ql), hw = tt0("dl_chatHow");
       if (!(Sd.parz && (Sd.parz.items || []).length)) return { t: tt0("dl_chatNone") + "\n" + hw, s: "DLV" };

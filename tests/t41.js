@@ -9,14 +9,14 @@ const none=async()=>{ if(await pg.locator('#kmAsk button',{hasText:'Ohne Schacht
 await pg.click('[data-k=mline]'); await clk(100,250); await none(); await clk(500,250); await pg.click('[data-k=end]'); await none();
 await pg.click('#kmTabE'); await pg.waitForTimeout(300);
 await pg.click('[data-hz=load]'); await pg.waitForTimeout(1200);
-const t=await pg.textContent('#kmHz'); console.log(t.slice(0,420));
+const t=await pg.textContent('#kmHz'); console.log(t.slice(0,420)); const sq=(/schräg ([\d'’]+[.,]\d) m/.exec(t)||[])[1]||'?'; const sqRe=new RegExp(sq.replace(/[.,]/,'[.,]')+' m schräg'); console.log('Schräglänge laut Profil',sq);
 ok(/Lage .* m · schräg .* m · Ø 25 %, max\. 25 %/.test(t),'Schräglänge und Gefälle angezeigt'); ok(/\+3[.,]\d %/.test(t),'Mehrlänge ≈ +3.1 % bei 25 % Gefälle');
 ok(/Gefälle bis 25 %/.test(await pg.textContent('#kmChk')),'Warnung bei steilem Gelände');
 const L0=(await getS(pg)).recs.graben[0].L;
 await pg.click('[data-k=apply]'); await pg.waitForTimeout(600); let S=await getS(pg); const Lh=parseFloat(S.recs.graben[0].L); console.log('Lage-Länge',Lh);
 await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.waitForTimeout(1400); await pg.click('#kmTabE');   /* aus dem Datensatz geöffnet: Objekt wird nach ca. 0.7 s gewählt */
 ok((await pg.textContent('#kmHz')).includes('schräg'),'Profil bleibt nach erneutem Öffnen erhalten');
-await pg.check('[data-hz=mode]'); await pg.waitForTimeout(500); const lbl=await pg.locator('.kmlbl').allTextContents(); console.log(lbl.join('|')); ok(lbl.some(x=>/337[.,]7 m schräg/.test(x)),'Linienbeschriftung zeigt Schräglänge'); ok(/337[.,]7 m schräg/.test(await pg.locator('#kmObj').textContent()),'Objektliste zeigt Schräglänge'); await pg.click('[data-k=apply]'); await pg.waitForTimeout(600); S=await getS(pg); const Ls=parseFloat(S.recs.graben[0].L); console.log('Schräglänge',Ls);
+await pg.check('[data-hz=mode]'); await pg.waitForTimeout(500); const lbl=await pg.locator('.kmlbl').allTextContents(); console.log(lbl.join('|')); ok(lbl.some(x=>sqRe.test(x)),'Linienbeschriftung zeigt Schräglänge'); ok(sqRe.test(await pg.locator('#kmObj').textContent()),'Objektliste zeigt Schräglänge'); await pg.click('[data-k=apply]'); await pg.waitForTimeout(600); S=await getS(pg); const Ls=parseFloat(S.recs.graben[0].L); console.log('Schräglänge',Ls);
 ok(Ls>Lh*1.02&&Ls<Lh*1.04,'Graben-Länge mit Schalter = Schräglänge ('+Ls+' vs '+Lh+')');
 await pg.addScriptTag({path:require('./lib/k.js').AXE}); await pg.click('#kmOpen'); await pg.waitForSelector('dialog[open]'); await pg.click('#kmTabE'); const ax=await pg.evaluate(()=>axe.run(document.querySelector('dialog[open]')).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target))); ok(ax.length===0,'axe: '+JSON.stringify(ax).slice(0,200));
 ok(pg.errs.length===0,'keine JS-Fehler '+pg.errs.join('|')); await b.close();})();

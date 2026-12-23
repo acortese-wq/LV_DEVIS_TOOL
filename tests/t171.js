@@ -8,6 +8,9 @@ const K = require('./lib/k.js'), { chromium, ok, mk, AXE } = K;
   await pg.evaluate(() => window.__LVD.loadDemo()); await pg.waitForTimeout(800);
   const base = await pg.evaluate(() => ({ z: window.__OUT.sum.zwischen, n: window.__OUT.sum.netto, b: window.__OUT.sum.brutto }));
   ok(await pg.evaluate(() => KT.calc(window.__LVD.S(), window.__OUT).on === false) && !(await pg.locator('#result .kttab').count()), 'ohne Kostenteiler: keine Aufstellung, Kosten wie bisher (' + base.b + ')');
+  await pg.click('#chFab'); await pg.waitForTimeout(300); await pg.fill('#chPan textarea', 'Kostenteiler'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(400);
+  ok(/Strassenneubau/.test(await pg.locator('.chm.bot').last().textContent()), 'Assistent ohne Kostenteiler im Projekt: «Kostenteiler» bleibt die Handbuch-Antwort (Strassen/Werke)');
+  await pg.click('#chFab'); await pg.waitForTimeout(200);
   /* Eingabe im Datensatz */
   await pg.evaluate(() => { const S = window.__LVD.S(); S.tab = 'graben'; S.idx.graben = 0; window.__LVD.commit(); }); await pg.waitForTimeout(500);
   ok(await pg.locator('.ktbox #ktOn').count() === 1, 'Datensatz Graben: Block «Kostenteiler» mit Kontrollkästchen');
@@ -27,6 +30,20 @@ const K = require('./lib/k.js'), { chromium, ok, mk, AXE } = K;
   ok(/Anteil Swisscom gemäss Kooperation/.test(await pg.textContent('#result tr.kt')), 'Zeile «Anteil Swisscom gemäss Kooperation» unter dem Total');
   await pg.selectOption('#result [data-ktrolle]', 'mit'); await pg.waitForTimeout(400);
   ok(/Mitbenutzer|Beitrag Swisscom/.test(await pg.textContent('#result h3:has-text("Kostenteiler")')) && await pg.evaluate(() => window.__LVD.S().kt.rolle) === 'mit', 'Rolle «Mitbenutzer»: Überschrift «Beitrag Swisscom»');
+  await pg.fill('#result [data-ktfuehr]', 'Gemeinde Chur'); await pg.evaluate(() => window.__LVD.renderResult()); await pg.waitForTimeout(300);
+  const rol = (await pg.textContent('#result .ktrol')) || ''; ok(/Rolle von Swisscom: Mitbenutzer/.test(rol) && /Beitrag an: Gemeinde Chur/.test(rol), 'Rolle als Textzeile mit Empfänger (auch für Bericht/Druck): ' + rol);
+  /* Assistent */
+  await pg.click('#chFab'); await pg.waitForTimeout(300); await pg.fill('#chPan textarea', 'Wie hoch ist der Anteil Swisscom?'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(500);
+  const ca = (await pg.locator('.chm.bot').last().textContent()) || '';
+  ok(/Kostenteiler: Gesamtkosten CHF/.test(ca) && /Strom AG: Anteil geteilte Kosten [\d.]+ % · CHF [\d'.]+/.test(ca) && /Wasser: Anteil geteilte Kosten [\d.]+ %/.test(ca) && /Gemeinde Chur/.test(ca), 'Assistent nennt Anteil Swisscom, Partner und Rolle: ' + ca.slice(0, 600).replace(/\s+/g, ' '));
+  ok(await pg.locator('#chPan .chopts button', { hasText: 'Strasse' }).count() >= 1, 'Assistent: Knopf zur geführten Beratung «wer zahlt»');
+  await pg.click('#chFab'); await pg.waitForTimeout(200);
+  /* Bericht: Rolle als Text, ohne Bedienelemente */
+  await pg.evaluate(() => { window.print = () => {}; document.querySelector('#bReport').click(); }); await pg.waitForTimeout(900);
+  await pg.evaluate(() => { const x = document.querySelector('#reportDlg button[value=print]'); if (x) x.click(); }); await pg.waitForTimeout(1500);
+  const rp = await pg.evaluate(() => { const d = document.querySelector('#reportDoc'); return d ? { tab: d.querySelectorAll('.kttab').length, ctl: d.querySelectorAll('.ktctl, [data-ktrolle], [data-ktfuehr]').length, rol: (d.querySelector('.ktrol') || {}).textContent || '' } : null; });
+  ok(rp && rp.tab === 1 && rp.ctl === 0 && /Gemeinde Chur/.test(rp.rol), 'Bericht: Kostenteiler mit Rolle, ohne Auswahlfelder ' + JSON.stringify(rp));
+  await pg.evaluate(() => { document.body.classList.remove('report-print'); const d = document.querySelector('#reportDoc'); if (d) d.remove(); }); await pg.waitForTimeout(200);
   await pg.selectOption('#result [data-ktrolle]', 'fuehrend');
   /* Kooperation: Bauherr baut den Graben */
   const k = await pg.evaluate(() => { const S = window.__LVD.S(); S.recs.graben[0].bau = 'koop'; window.__LVD.renderResult(); const r = KT.calc(S, window.__OUT); S.recs.graben[0].bau = 'proj'; window.__LVD.renderResult(); return r.on; });

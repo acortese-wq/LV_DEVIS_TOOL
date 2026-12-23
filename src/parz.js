@@ -188,7 +188,7 @@ var PARZ = (function () {
           zc = ed ? sel(zOpts, r.z, 'data-pzk="zb.' + r.li + '" data-i="' + pc.i + '" aria-label="' + esc(tt("dl_pick") + " " + pc.nr) + '"') : z;
           txt = r.zAs ? esc(DLV.nm(r.z, lang)) + " <small>(" + esc(tt("dl_assumed")) + ")</small>" : r.w > 0 && r.auto ? esc(tt("dl_wid").replace("{w}", fm(r.w))) : (r.z ? esc(DLV.nm(r.z, lang)) : '<span class="pzmiss">' + esc(tt("dl_pick")) + "</span>");
         } else if (r.kind === "shaft") {
-          txt = esc((r.name || r.typ || "") + " · " + fm(r.fl) + " m²") + (ed ? " " + sel(DLV.UE.map(function (u) { return [u, tt("dl_ue_" + u)]; }), r.ue, 'data-pzk="sx.' + r.sid + '.ue" data-i="' + pc.i + '" aria-label="' + esc(tt("dl_ue_s")) + '"') : " · " + esc(tt("dl_ue_" + r.ue)));
+          txt = esc((r.name || r.typ || "") + " · " + fm(r.fl) + " m²") + (ed ? " " + sel(DLV.UE.map(function (u) { return [u, tt("dl_ue_" + u)]; }), r.ue, 'data-pzk="sx.' + r.sid + '.ue" data-i="' + pc.i + '" aria-label="' + esc(tt("dl_ue_l") + " " + (r.name || r.typ || "")) + '"') : " · " + esc(tt("dl_ue_" + r.ue)));
         }
         body += "<tr>" + lead() + "<td>" + zc + "</td><td>" + txt + '</td><td class="num">' + esc(fm2(r.q)) + "</td><td>" + esc(r.u) + '</td><td class="num">' + (r.ep == null ? '<span class="pzmiss">—</span>' : fch(r.ep)) + '</td><td class="num">' + (r.ep == null ? "—" : fch(r.amt)) + "</td></tr>";
       });

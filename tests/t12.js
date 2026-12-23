@@ -32,6 +32,9 @@ ok(Math.abs(parseFloat(i1.mpp)/parseFloat(i0.mpp)-2)<0.05,'Massstab verdoppelt: 
 if((await pg.getAttribute('[data-k=mgeo]','aria-pressed'))!=='true') await pg.click('[data-k=mgeo]'); bx=await pg.locator('#kmMap').boundingBox(); const ax2=bx.x+300, ay2=bx.y+100, bx3=bx.x+400, by2=bx.y+100; await pg.mouse.click(ax2,ay2); await pg.mouse.click(ax2,ay2); await pg.mouse.click(bx3,by2); await pg.mouse.click(ax2+100,by2-100);
 await pg.waitForTimeout(300); const i2=await info(); console.log(' ',JSON.stringify(i2)); ok(Math.abs(Math.abs(parseFloat(i2.rot))-45)<2,'Drehung ≈ ±45°: '+i2.rot);
 await pg.click('[data-ov=rl]'); const i3=await info(); ok(parseFloat(i3.rot)!==parseFloat(i2.rot),'Feinjustierung dreht');
+const vis=async()=>pg.evaluate(()=>({d:document.querySelector('.kmovimg').style.display,p:document.getElementById('kmOvVis').getAttribute('aria-pressed'),r:document.getElementById('kmOvR').value}));
+await pg.click('[data-ov=vis]'); await pg.waitForTimeout(250); const v1=await vis(); ok(v1.d==='none'&&v1.p==='true','Plan ausblenden: Bild verborgen, Knopf gedrückt '+JSON.stringify(v1));
+await pg.click('[data-ov=vis]'); await pg.waitForTimeout(250); const v2=await vis(); ok(v2.d!=='none'&&v2.p==='false'&&v2.r===i3.rot,'Plan wieder eingeblendet, Drehung unverändert '+JSON.stringify(v2));
 await pg.addScriptTag({path:require('./lib/k.js').AXE}); console.log(' axe',JSON.stringify(await pg.evaluate(()=>axe.run(document).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target)))));
 await pg.click('[data-k=apply]'); await pg.waitForTimeout(900);
 const K=await pg.evaluate(()=>{const k=JSON.parse(localStorage.getItem('lv-devis-tiefbau-v2')).karte; return {ov:!!(k.overlay&&k.overlay.img),rot:k.overlay&&k.overlay.rot,mpp:k.overlay&&k.overlay.mpp}}); ok(K.ov,'Overlay gespeichert');

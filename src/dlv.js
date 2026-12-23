@@ -54,7 +54,7 @@ var DLV = (function () {
   /* Berechnung: { parcels:[{i, nr, g, rows[], sum, miss}], owners:[{key, name, parcels[], sum, z600, teil, total}], total, miss } */
   function calc(S, lang) {
     var P = S.parz || {}, items = P.items || [], G = (typeof PARZ !== "undefined" && PARZ.geo) || null, T = typeof PARZ !== "undefined" ? PARZ.traces(S) : [];
-    var shafts = ((S.karte && S.karte.pts) || []).filter(function (p) { return p && p.pt && p.mode !== "abz"; });
+    var shafts = ((S.karte && S.karte.pts) || []).filter(function (p) { return p && p.pt && (!p.mode || p.mode === "neu"); });   /* nur neue Schächte: bestehende (Anschluss, nur Deckel) und Abzweiger lösen keine neue Entschädigung aus */
     var full = !!P.dlvFull, res = { stand: D.stand, full: full, parcels: [], owners: [], total: 0, miss: 0, assumed: { g: 0, z: 0 } }, own = {}, order = [];   /* vereinfacht (Standard, Kostenvoranschlag): Annahmen statt Eingaben */
     items.forEach(function (it, i) {
       var g0 = String(it.gb || suggest(it.nu) || ""), g = g0 || (full ? "" : "9004"), gAs = !g0 && !!g;   /* ohne Angabe/Vorschlag: Wiese intensiv */ if (gAs) res.assumed.g++; var rows = [], miss = 0, add = function (r) { if (r.ep == null) { miss++; r.amt = 0; } else r.amt = r2(r.q * r.ep); rows.push(r); };
@@ -75,7 +75,7 @@ var DLV = (function () {
       if (full) XP.forEach(function (z) { var n = pn((it.xp || {})[z]); if (!(n > 0)) return; var fl = D.flat[z]; add({ kind: "xp", key: z, z: z, q: n, u: "Stk", ep: fl != null ? fl : (gOk ? rate(z, g) : null) }); });
       if (full) ["Z601", "Z602"].forEach(function (z) { var v = pn((it.xp || {})[z]); if (v > 0) add({ kind: "xp", key: z, z: z, q: 1, u: "pausch", ep: v }); });
       if (pn(it.ent) > 0) add({ kind: "xp", key: "weitere", z: "", q: 1, u: "pausch", ep: pn(it.ent), text: true });
-      var sum = r2(rows.reduce(function (a, r) { return a + r.amt; }, 0)); res.miss += miss + (gOk || !rows.length ? 0 : 0);
+      var sum = r2(rows.reduce(function (a, r) { return a + r.amt; }, 0)); res.miss += miss;
       if (!rows.length) { if (gAs) res.assumed.g--; res.empty = (res.empty || 0) + 1; return; }   /* nichts in der Parzelle: nicht aufführen, kein Vertrag */
       res.parcels.push({ i: i, nr: it.nr, g: g, gOk: gOk, gAuto: !it.gb, gAs: gAs, rows: rows, sum: sum, miss: miss, noArea: !gOk });
       var k = ownerKey(it, i); if (!own[k]) { own[k] = { key: k, name: String(it.eig || "").trim(), parcels: [], sum: 0 }; order.push(k); } own[k].parcels.push(i); own[k].sum = r2(own[k].sum + sum);

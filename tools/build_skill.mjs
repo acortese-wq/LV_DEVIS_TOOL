@@ -7,17 +7,17 @@ const rd = f => fs.readFileSync(path.join(H, 'src', f), 'utf8');
 // 1) Daten für den Python-Rechenkern (LV, Schachtauswahl, Texte, Vorgaben) – identisch mit dem HTML-Tool
 const vm = await import('vm');
 const C = { console, Math, JSON, TextEncoder, Uint8Array }; C.window = C; vm.createContext(C);
-['data/lv.js', 'schacht_data.js', 'i18n_kv.js', 'schacht_i18n.js', 'i18n_app.js', 'kve.js', 'model.js'].forEach(f => vm.runInContext(rd(f), C, { filename: f }));
+['data/lv.js', 'data/dlv.js', 'schacht_data.js', 'i18n_kv.js', 'schacht_i18n.js', 'i18n_app.js', 'kve.js', 'model.js'].forEach(f => vm.runInContext(rd(f), C, { filename: f }));
 const daten = vm.runInContext(`(function () {
   var TABS = KVE.TABS.concat(["hon"]), rec = function (lief) { var o = {}; TABS.forEach(function (t) { var r = LVM.newRec(t, 1, lief); r.name = r.name.replace(/ 1$/, ""); o[t] = r; }); return o; };
   var T2 = {}; Object.keys(T).forEach(function (l) { T2[l] = {}; Object.keys(T[l]).forEach(function (k) { if (typeof T[l][k] === "string") T2[l][k] = T[l][k]; }); });
   return JSON.stringify({ LV: LV, LV_FR: LV_FR, LV_IT: LV_IT, SP: SP, LOCS: LOCS, SIZES: SIZES, OPTS: OPTS, T: T2, PHDEF: LVM.PHDEF, HONF: LVM.HONF,
-    REC: { std: rec(false), lief: rec(true) }, DEFAULTS: LVM.defaults(TABS, "") });
+    REC: { std: rec(false), lief: rec(true) }, DEFAULTS: LVM.defaults(TABS, ""), DLV: DLV_DATA });
 })()`, C);
 { /* in Teile < 150 KB, damit kein Werkzeug an Grössenlimits scheitert; werden nur vom Skript geladen */
   const dd = JSON.parse(daten), dir = path.join(SK, 'scripts/daten'); fs.mkdirSync(dir, { recursive: true });
   for (const f of fs.readdirSync(dir)) fs.unlinkSync(path.join(dir, f));
-  const parts = { lv_de: ['LV'], lv_fr: ['LV_FR'], lv_it: ['LV_IT'], texte: ['T'], basis: ['SP', 'LOCS', 'SIZES', 'OPTS', 'PHDEF', 'HONF', 'REC', 'DEFAULTS'] };
+  const parts = { lv_de: ['LV'], lv_fr: ['LV_FR'], lv_it: ['LV_IT'], texte: ['T'], basis: ['SP', 'LOCS', 'SIZES', 'OPTS', 'PHDEF', 'HONF', 'REC', 'DEFAULTS'], dlv: ['DLV'] };   /* dlv: Entschädigungsansätze DLV (zusatz.py) */
   for (const [n, ks] of Object.entries(parts)) { const o = {}; ks.forEach(k => { o[k] = dd[k]; }); fs.writeFileSync(path.join(dir, n + '.json'), JSON.stringify(o)); }
   try { fs.unlinkSync(path.join(SK, 'scripts/daten.json')); } catch (e) {}
 }

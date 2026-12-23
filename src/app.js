@@ -1428,8 +1428,8 @@
   function ktHtml(out) {
     var R = KT.calc(S, out); if (!R.on) return ""; var sw = R.swisscom, mit = R.rolle === "mit", it = function (a, b, c) { return "<tr" + (c ? ' class="' + c + '"' : "") + "><td>" + esc(a) + '</td><td class="num">' + b + "</td></tr>"; };
     var h = "<h3>" + esc(tt(mit ? "kt_h_mit" : "kt_h")) + '</h3><div class="ktctl no-print"><label>' + esc(tt("kt_rolle")) + ' <select data-ktrolle="1"><option value="fuehrend"' + (mit ? "" : " selected") + ">" + esc(tt("kt_r_f")) + '</option><option value="mit"' + (mit ? " selected" : "") + ">" + esc(tt("kt_r_m")) + "</option></select></label>" + (mit ? ' <label>' + esc(tt("kt_fuehrung")) + ' <input type="text" data-ktfuehr="1" class="mid" value="' + esc(R.fuehrung) + '"></label>' : "") + "</div>" +
-      (mit ? '<p class="hint">' + esc(R.fuehrung ? fill(tt("kt_r_m").replace(/ an den federführenden Bauherrn.*$/, ""), {}) + " → " + R.fuehrung : tt("kt_r_m")) + "</p>" : "") +
-      (R.warn.length ? '<p class="warns"><b>⚠ ' + esc(tt("kt_pctw")) + "</b></p>" : "") +
+      '<p class="hint ktrol">' + esc(tt("kt_rolle")) + ": " + esc(tt(mit ? "kt_r_m" : "kt_r_f")) + (mit && R.fuehrung ? " – " + esc(fill(tt("kt_payto"), { n: R.fuehrung })) : "") + "</p>" +   /* Rolle als Text: auch im Bericht und im Druck */
+      R.warn.map(function (w) { return '<p class="pzwarn">⚠ ' + esc(fill(tt(w.id === "mehr" ? "kt_mehrw" : "kt_pctw2"), { n: w.name, v: chf(w.v).replace(/\.00$/, "") })) + "</p>"; }).join("") +
       '<table class="cost"><tbody>' + it(tt("kt_total"), chf(R.total)) + it(tt("kt_shared"), chf(R.shared)) + it(tt("kt_swpct"), R.swPct + " %") +
       '<tr class="sub"><td colspan="2">' + esc(tt("kt_swh")) + "</td></tr>" + it(tt("k_zw"), chf(sw.zwischen)) +
       (sw.rabatt ? it(fill(tt("k_rabatt"), { s: sw.stufe, p: sw.pct }), "− " + chf(sw.rabatt)) + it(tt("k_nach"), chf(sw.nachRabatt)) : "") + (sw.inst ? it(tt("k_inst"), "+ " + chf(sw.inst)) : "") + it(tt("k_netto"), chf(sw.netto), "sub") +
@@ -1762,7 +1762,7 @@
         h += "</section>";
       }
     }
-    if (o.kosten) { var kb = $("#result .kostblk"); if (kb) h += '<section class="rp-sec">' + kb.innerHTML + "</section>"; }
+    if (o.kosten) { var kb = $("#result .kostblk"); if (kb) { var kc = document.createElement("div"); kc.innerHTML = kb.innerHTML; [].forEach.call(kc.querySelectorAll(".no-print"), function (n) { n.remove(); }); h += '<section class="rp-sec">' + kc.innerHTML + "</section>"; } }   /* Bedienelemente (z. B. Rolle im Kostenteiler) gehören nicht in den Bericht */
     if (o.annahmen) { var sn = $("#result table.sens"); if (sn) h += '<section class="rp-sec"><h2>' + esc(tt("h_annahmen")) + "</h2>" + sn.outerHTML + "</section>"; }
     if (o.foto !== false) h += reportFotos();
     if (o.warn) { var ws = wl(out).filter(function (w) { return w.sev !== "info"; }); if (ws.length) h += '<section class="rp-sec"><h2>' + esc(tt("h_warn")) + '</h2><ul class="rp-warn">' + ws.map(function (w) { return "<li><b>" + esc(w.el ? w.el + ": " : "") + "</b>" + esc(fill(tt("w_" + w.id), w.args)) + "</li>"; }).join("") + "</ul></section>"; }

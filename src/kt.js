@@ -29,6 +29,7 @@ var KT = (function () {
       if (on) {
         var ps = (rec.kt.p || []).filter(function (p) { return pn(p.pct) > 0 || pn(p.mehr) > 0; }), M = r2(ps.reduce(function (s, p) { return s + pn(p.mehr); }, 0)), net = Math.max(0, B - M), sp = ps.reduce(function (s, p) { return s + pn(p.pct); }, 0);
         if (sp > 100.0001) res.warn.push({ id: "pct", name: rec.name || e.name, v: sp });
+        if (M > B + 0.005) res.warn.push({ id: "mehr", name: rec.name || e.name, v: M });
         var parts = ps.map(function (p) { return { key: nameKey(p.n) || "#" + (e.idx + 1) + "." + ps.indexOf(p), name: String(p.n || "").trim(), pct: pn(p.pct), mehr: pn(p.mehr), amt: r2(net * pn(p.pct) / 100 + pn(p.mehr)) }; });
         var pSum = r2(parts.reduce(function (s, p) { return s + p.amt; }, 0));
         o.parts = parts; o.M = M; o.Sh = r2(B - pSum); o.f = B > 0 ? Math.max(0, o.Sh / B) : 1;

@@ -703,7 +703,7 @@
     if (opt.defCfg) lastCfg = JSON.parse(JSON.stringify(opt.defCfg));
     var lineLen = function (pts) { var s = 0; for (var i = 1; i < pts.length; i++) s += AD.dist(pts[i - 1], pts[i]); return s; };
     var COL = [["#0d47c8", "km_cBlau"], ["#b8332a", "km_cRot"], ["#1a1c1e", "km_cSchwarz"], ["#b25e00", "km_cOrange"], ["#1c6b3f", "km_cGruen"]];
-    var rul = [], tip = null, planCleared = false, showLbl = true, ov0 = null, ovl = plan ? null : (opt.overlay ? JSON.parse(JSON.stringify(opt.overlay)) : null), ovImg = null, gcp = [];
+    var OVHIDE = false, rul = [], tip = null, planCleared = false, showLbl = true, ov0 = null, ovl = plan ? null : (opt.overlay ? JSON.parse(JSON.stringify(opt.overlay)) : null), ovImg = null, gcp = [];
     var perim = function (pts) { var s = lineLen(pts); return pts.length > 2 ? s + AD.dist(pts[pts.length - 1], pts[0]) : s; };
     var area = function (pts) { var a = 0; for (var i = 0; i < pts.length; i++) { var p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; } a = Math.abs(a) / 2; return plan ? a * Math.pow(cal.scale || 0, 2) : a; };
     var intro = false; try { intro = !localStorage.getItem(INTRO); } catch (e) { }
@@ -778,7 +778,7 @@
       (plan ? "" : '<details class="kmcat kmdxfd" id="kmDxfD" open hidden><summary>' + esc(tt("km_dxfBg")) + '</summary><div class="kmcatb" id="kmDxfB"></div></details>') +
       (plan ? "" : '<details class="kmcat kmovd" id="kmOvD"><summary>' + esc(tt("ov_title")) + '</summary><div class="kmcatb"><p class="hint">' + esc(tt("ov_hint")) + '</p>' +
         '<label for="kmOvF">' + esc(tt("pl_file")) + '</label><input type="file" id="kmOvF" accept=".pdf,application/pdf,image/*"><p class="hint" id="kmOvMsg" role="status"></p><div class="kmovauto" id="kmOvAuto" hidden><p class="hint" id="kmOvAutoT"></p><div class="kmbar"><button type="button" class="btn small" data-oa="ok">' + esc(tt("ov_confirm")) + '</button><button type="button" class="btn ghost small" data-oa="ref">' + esc(tt("ov_refine")) + '</button><button type="button" class="btn ghost small del" data-oa="no">' + esc(tt("ov_discard")) + '</button></div></div>' +
-        '<div class="kmbar"><button type="button" class="btn small" id="kmOvPlan">' + esc(tt("ov_fromPlan")) + '</button><button type="button" class="btn small" data-k="mgeo" aria-pressed="false">' + esc(tt("ov_geo")) + '</button><button type="button" class="btn small" data-ov="tr" id="kmOvTr">' + esc(tt("ov_tr")) + '</button><button type="button" class="btn ghost small" data-ov="c">' + esc(tt("ov_center")) + '</button><button type="button" class="btn ghost small del" data-ov="x">' + esc(tt("km_catRemove")) + '</button></div><div class="kmgcp-l" id="kmGcp" role="group" aria-label="' + esc(tt("ov_geo")) + '" hidden></div>' +
+        '<div class="kmbar"><button type="button" class="btn small" id="kmOvPlan">' + esc(tt("ov_fromPlan")) + '</button><button type="button" class="btn small" data-k="mgeo" aria-pressed="false">' + esc(tt("ov_geo")) + '</button><button type="button" class="btn small" data-ov="tr" id="kmOvTr">' + esc(tt("ov_tr")) + '</button><button type="button" class="btn ghost small" data-ov="c">' + esc(tt("ov_center")) + '</button><button type="button" class="btn ghost small" id="kmOvVis" data-ov="vis" aria-pressed="false">' + esc(tt("ov_hide")) + '</button><button type="button" class="btn ghost small del" data-ov="x">' + esc(tt("km_catRemove")) + '</button></div><div class="kmgcp-l" id="kmGcp" role="group" aria-label="' + esc(tt("ov_geo")) + '" hidden></div>' +
         '<div class="kmbar kmovc"><label class="kmbl" for="kmOvO">' + esc(tt("km_opacity")) + '</label><input type="range" id="kmOvO" min="10" max="100" step="10" value="60"><label class="kmbl" for="kmOvR">' + esc(tt("ov_rot")) + '</label><input type="text" inputmode="decimal" id="kmOvR" class="kmn"><label class="kmbl" for="kmOvS">' + esc(tt("ov_mpp")) + '</label><input type="text" inputmode="decimal" id="kmOvS" class="kmn">' +
         '<span class="kmnudge" role="group" aria-label="' + esc(tt("ov_adj")) + '">' + [["l", "←", "km_nl"], ["u", "↑", "km_nu"], ["d", "↓", "km_nd"], ["r", "→", "km_nr"], ["rl", "⟲", "ov_rl"], ["rr", "⟳", "ov_rr"], ["sm", "−", "ov_sm"], ["sp", "+", "ov_sp"]].map(function (a) { return '<button type="button" class="btn ghost small" data-ov="' + a[0] + '" aria-label="' + esc(tt(a[2])) + '">' + a[1] + "</button>"; }).join("") + '</span></div></div></details>') +
       '</div></div>' +
@@ -998,7 +998,7 @@
                die Leiste zeigt nur, was die Spalte nicht hat: Analyse, Ausgabe, Ansicht */
             ["an", [["rb_pEval", [D("prof"), D("aus"), D("kost"), D("pos"), D("offen"), D("warn")]], ["rb_pProf", ["[data-pfb]"]]]],
             ["out", [["rb_pPrint", ["#bPrint"]], ["rb_pExp", ["#bPdf", "#bXlsx", "#bReport", "#bPrintFull", "#bPrintSum"]], ["rb_pFile", ["#bSave", "#bSaveAs", "[data-k=ldjson]", "[data-k=newproj]"]]]],   /* UX-Runde P8: gleiche Gruppierung wie die klassische Seite */
-            ["view", [["rb_pMap", [".lybtn", ".lysbtn"]], ["rb_pShow", ["[data-k=lbl]", "[data-k=band]", "[data-k=pit]", "[data-k=bend]", "[data-k=v3d]"]], ["rb_pWin", [".nc-theme", ".lycmdk-b", "[data-hpk]"]]]]
+            ["view", [["rb_pMap", [".lybtn", ".lysbtn"]], ["rb_pShow", ["[data-k=lbl]", "[data-k=band]", "[data-k=pit]", "[data-k=bend]", "[data-ov=vis]", "[data-k=v3d]"]], ["rb_pWin", [".nc-theme", ".lycmdk-b", "[data-hpk]"]]]]
           ];
           var rb = E("section", "lyrb"); rb.setAttribute("aria-label", tt("rb_label"));
           var cur = "an", min = window.__LVD_RIBBON_DEFAULT === "min" || (window.__LVD_RIBBON_DEFAULT !== "max" && window.innerHeight < 1000), minE = dlg.classList.contains("nc-m-e");   /* UX-Runde P3: im Modus «Einfach» minimiert; UX-Runde 2 P2: Bildschirm unter 1000 px Höhe → minimiert, eigene Wahl geht vor */ try { var sv = JSON.parse(localStorage.getItem("lvd-ribbon") || "null"); if (sv && typeof sv === "object") { if (TABS.some(function (t) { return t[0] === sv.t; })) cur = sv.t; min = !!sv.m; } } catch (e) { } if (minE) min = true;
@@ -1009,7 +1009,7 @@
               '<button type="button" class="lyrb-min" data-rbmin aria-expanded="' + (min ? "false" : "true") + '" aria-label="' + esc(tt("rb_min")) + '" title="' + esc(tt("rb_min")) + ' (Strg+F1)">' + (min ? "▾" : "▴") + "</button></div>";
             TABS.forEach(function (t) {
               h += '<div class="lyrb-p" role="tabpanel" id="lyRP_' + t[0] + '" aria-labelledby="lyRT_' + t[0] + '"' + (t[0] === cur && !min ? "" : " hidden") + ">" + t[1].map(function (g) {
-                var bs = g[1].map(function (s) { var b = tgt(s); if (!b) return ""; var k = b.getAttribute("data-k") || "", ic = G[k] || ({ bPrint: "⎙", bPdf: "⇩", bXlsx: "▤", bReport: "▧", bPrintFull: "⎘", bPrintSum: "▭", bSave: "💾", bSaveAs: "🗂", lyT_prof: "⌒", lyT_aus: "⊞", lyT_kost: "Σ", lyT_pos: "☰", lyT_offen: "⚠", lyT_warn: "⚑" })[b.id] || (b.hasAttribute("data-pfb") ? "⟋" : ""); return '<button type="button" class="lyrb-b" data-rb="' + esc(s) + '"><span class="lyrb-i" aria-hidden="true">' + (ic || "•") + '</span><span class="lyrb-l">' + esc(labOf(b)) + "</span></button>"; }).join("");
+                var bs = g[1].map(function (s) { var b = tgt(s); if (!b) return ""; var k = b.getAttribute("data-k") || "", ic = G[k] || ({ bPrint: "⎙", bPdf: "⇩", kmOvVis: "◐", bXlsx: "▤", bReport: "▧", bPrintFull: "⎘", bPrintSum: "▭", bSave: "💾", bSaveAs: "🗂", lyT_prof: "⌒", lyT_aus: "⊞", lyT_kost: "Σ", lyT_pos: "☰", lyT_offen: "⚠", lyT_warn: "⚑" })[b.id] || (b.hasAttribute("data-pfb") ? "⟋" : ""); return '<button type="button" class="lyrb-b" data-rb="' + esc(s) + '"><span class="lyrb-i" aria-hidden="true">' + (ic || "•") + '</span><span class="lyrb-l">' + esc(labOf(b)) + "</span></button>"; }).join("");
                 return bs ? '<div class="lyrb-g" role="group" aria-label="' + esc(tt(g[0])) + '"><div class="lyrb-gb">' + bs + '</div><div class="lyrb-gt" aria-hidden="true">' + esc(tt(g[0])) + "</div></div>" : ""; }).join("") + "</div>";
             });
             rb.innerHTML = h; sync();
@@ -1543,7 +1543,7 @@
       var pane = map.getPane("kmov"); if (!ovImg) { ovImg = document.createElement("img"); ovImg.alt = ""; ovImg.className = "kmovimg"; pane.appendChild(ovImg); }
       if (ovImg.getAttribute("data-k") !== ovl.img.slice(-40) + ovl.w) { ovImg.src = ovl.img; ovImg.setAttribute("data-k", ovl.img.slice(-40) + ovl.w); }
       var c = ovCorners(ovl).map(function (q) { return map.latLngToLayerPoint(toWGS(q[0], q[1])); }), w = ovl.w, h = ovl.h;
-      ovImg.style.width = w + "px"; ovImg.style.height = h + "px"; ovImg.style.opacity = ovOpNow();
+      ovImg.style.width = w + "px"; ovImg.style.height = h + "px"; ovImg.style.opacity = ovOpNow(); ovImg.style.display = OVHIDE ? "none" : "";   /* «Plan ausblenden»: Bild weg, Lage/Drehung/Massstab bleiben */
       ovImg.style.transform = "matrix(" + [(c[1].x - c[0].x) / w, (c[1].y - c[0].y) / w, (c[3].x - c[0].x) / h, (c[3].y - c[0].y) / h, c[0].x, c[0].y].join(",") + ")";
       if (!viewOnly) gcpDraw(); var R = $("#kmOvR"), S2 = $("#kmOvS"), O = $("#kmOvO"); if (document.activeElement !== R) R.value = Math.round(ovl.rot * 100) / 100; if (document.activeElement !== S2) S2.value = Math.round(ovl.mpp * 10000) / 10000; O.value = Math.round((ovl.op || 0.6) * 100);
     }
@@ -2317,6 +2317,27 @@
     (function () {
       var mp = $("#kmMap"), tm = null, p0 = null;
       mp.addEventListener("contextmenu", function (e) { e.preventDefault(); if (e.target.closest && e.target.closest(".kmv")) return; if (Date.now() - ctxT < 300) return;   /* Griff: eigenes Menü (vertexMenu) */ ctxT = Date.now(); ctxOpenAt(map.mouseEventToContainerPoint(e)); });
+      /* Mittlere Maustaste wie im CAD (23.12.2026): gedrückt ziehen = Karte verschieben – in jedem Werkzeug, ohne Punkt zu setzen und ohne Objekte mitzuziehen; Doppelklick = «Auf Bestand zoomen».
+         Leaflet würde die mittlere Taste sonst wie die linke behandeln (Karte, Linien und Griffe ziehen): darum mousedown der mittleren Taste hier abfangen. */
+      var mid = null, midUp = 0;
+      mp.addEventListener("mousedown", function (e) { if (e.button !== 1) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);   /* auch: kein Autoscroll (Windows) */
+      mp.addEventListener("auxclick", function (e) { if (e.button === 1) e.preventDefault(); });
+      mp.addEventListener("pointerdown", function (e) {
+        if (e.pointerType !== "mouse" || e.button !== 1) return;
+        mid = { x: e.clientX, y: e.clientY, mv: false, id: e.pointerId }; try { mp.setPointerCapture(e.pointerId); } catch (x) { }
+      });
+      mp.addEventListener("pointermove", function (e) {
+        if (!mid || e.pointerId !== mid.id) return; var dx = e.clientX - mid.x, dy = e.clientY - mid.y;
+        if (!mid.mv && Math.abs(dx) + Math.abs(dy) < 4) return;
+        if (!mid.mv) { mid.mv = true; mp.classList.add("kmmidpan"); ctxHide(); }
+        mid.x = e.clientX; mid.y = e.clientY; map.panBy([-dx, -dy], { animate: false });
+      });
+      var midEnd = function (e) {
+        if (!mid || e.pointerId !== mid.id) return; var mv = mid.mv; mid = null; mp.classList.remove("kmmidpan"); try { mp.releasePointerCapture(e.pointerId); } catch (x) { }
+        if (e.type !== "pointerup" || mv) { midUp = 0; return; }
+        var now = Date.now(); if (now - midUp < 450) { midUp = 0; fitAll(); } else midUp = now;
+      };
+      mp.addEventListener("pointerup", midEnd); mp.addEventListener("pointercancel", midEnd);
       mp.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; p0 = { x: e.clientX, y: e.clientY }; clearTimeout(tm); tm = setTimeout(function () { ctxT = Date.now(); ctxOpenAt(map.mouseEventToContainerPoint(e)); }, 650); });
       ["pointermove", "pointerup", "pointercancel"].forEach(function (n) { mp.addEventListener(n, function (e) { if (n === "pointermove" && p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) < 10) return; clearTimeout(tm); }); });
       dlg.addEventListener("pointerdown", function (e) { var m = $("#kmCtx"); if (m && !m.hidden && !m.contains(e.target)) ctxHide(); });
@@ -3873,6 +3894,7 @@
       if (ob && ovl !== undefined) {
         var k2 = ob.dataset.ov, st = parseFloat(String($("#kmStep").value).replace(",", ".")) || 1;
         if (k2 === "tr") { transfer(); return; }
+        if (k2 === "vis") { if (!ovl || !ovl.img) { toast(dlg, tt("ov_none")); return; } OVHIDE = !OVHIDE; dlg.querySelectorAll("[data-ov=vis]").forEach(function (b) { b.setAttribute("aria-pressed", OVHIDE ? "true" : "false"); });   /* Umschalter: Text bleibt, Zustand über aria-pressed (auch in der Multifunktionsleiste) */ ovDraw(true); return; }
         if (k2 === "x") { ov0 = JSON.stringify(ovl); ovl = null; ovDraw(); refresh(); return; }
         if (!ovl) return; ov0 = JSON.stringify(ovl);
         if (k2 === "c") { var cc = map.getCenter(), ee = toLV95(cc.lat, cc.lng); ovl.E = ee[0]; ovl.N = ee[1]; }

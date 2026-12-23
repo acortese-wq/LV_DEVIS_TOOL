@@ -12,6 +12,7 @@ from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kve  # noqa: E402
+import zusatz  # noqa: E402  DLV-Entschädigung und Kostenteiler (wie src/dlv.js, src/kt.js)
 
 # ---------- Argumente ----------
 opt, files, a = {}, [], sys.argv[1:]
@@ -58,21 +59,29 @@ def deep_fill(dst, src):
             deep_fill(dst[k], v)
 
 
-for k in ("lang", "dichte", "mwst", "reserve"):
+for k in ("lang", "dichte", "mwst", "reserve", "bau", "genau"):   # bau: Bauart des Projekts (Alleinbau/Kooperation) – wirkt auf die Kosten
     if inp.get(k) is not None:
         S[k] = norm(inp[k])
+if isinstance(inp.get("karte"), dict):   # gezeichnete Linien/Schächte (LV95) für DLV-Entschädigung – Koordinaten bleiben Zahlen
+    S["karte"] = json.loads(json.dumps(inp["karte"]))
+if isinstance(inp.get("kt"), dict):   # Kostenteiler: Rolle von Swisscom (federführend / Mitbenutzer)
+    S["kt"] = {"rolle": inp["kt"].get("rolle") or "fuehrend", "fuehrung": inp["kt"].get("fuehrung") or ""}
 for k in ("kopf", "sond", "wasser", "be", "par", "D"):
     if isinstance(inp.get(k), dict):
         S[k].update(norm(inp[k]))
 # Betroffene Parzellen: aus der Sicherung des HTML-Tools (Abfrage swisstopo, dort) oder von Hand in der Eingabe (parz.items)
 if isinstance(inp.get("parz"), dict):
-    pz = norm(inp["parz"]); items = []
-    for it in (pz.get("items") or []):
+    pz = norm({k: v for k, v in inp["parz"].items() if k != "items"}); items = []
+    for it in (inp["parz"].get("items") or []):
         if not isinstance(it, dict):
             continue
         e = {"nr": "", "gem": "", "egrid": "", "len": "", "art": "", "zust": "offen", "datum": "", "bem": "", "man": not it.get("poly")}
-        e.update(it); items.append(e)
-    S["parz"] = {"v": 1, "stand": pz.get("stand") or "", "sig": pz.get("sig") or "", "tot": pz.get("tot") or 0, "items": items}
+        e.update(norm({k: v for k, v in it.items() if k != "poly"}))
+        if it.get("poly"):   # Parzellenfläche (LV95): Koordinaten bleiben Zahlen
+            e["poly"] = json.loads(json.dumps(it["poly"]))
+        items.append(e)
+    S["parz"] = {"v": 1, "stand": pz.get("stand") or "", "sig": pz.get("sig") or "", "tot": pz.get("tot") or 0, "items": items,
+                 "bre": pz.get("bre") or "", "own": pz.get("own") if isinstance(pz.get("own"), dict) else {}, "dlvFull": bool(pz.get("dlvFull"))}
 lief = kve.jt(S["kopf"].get("belagLief"))
 for t in TABS:
     L = (inp.get("recs") or {}).get(t)
@@ -147,6 +156,11 @@ def qs(v):
 
 # ---------- Rechnen ----------
 out = kve.calc(S)
+DL = zusatz.dlv_calc(S) if (S.get("parz") or {}).get("items") else None
+KT = zusatz.kt_calc(S, out)
+if opt.get("zusatz-json"):   # Prüfhilfe: Ergebnisse von DLV und Kostenteiler als JSON (Vergleich mit dem HTML-Tool)
+    print(json.dumps({"sum": out["sum"], "dlv": DL, "kt": KT}, ensure_ascii=False, default=str))
+    sys.exit(0)
 sm = out["sum"]
 hon = [(r, kve.honCalc(r, sm["netto"])) for r in S["recs"]["hon"]]
 hon_ok = [(r, h) for r, h in hon if h["ok"]]
@@ -199,6 +213,54 @@ if PZ:
         md.append("| %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (i, (p.get("nr") or "?") + (" (" + tt("pz_man") + ")" if p.get("man") else ""), p.get("gem") or "", p.get("egrid") or "",
                   pzlen(p.get("len")) + (" (" + tt("pz_touchS") + ")" if p.get("rand") else ""), tt("pz_art_" + p["art"]) if p.get("art") else "—", pz_bz(p), pz_nu(p), tt("pz_z_" + (p.get("zust") or "offen")), p.get("datum") or "", (p.get("bem") or "").replace("|", "/")))
     md.append("\n" + tt("pz_disc"))
+
+
+def dl_text(r):
+    if r.get("text"):
+        return tt("dl_weitere")
+    if r["kind"] == "line":
+        if r.get("zAs"):
+            return zusatz.nm(r["z"], lang) + " (" + tt("dl_assumed") + ")"
+        return zusatz.nm(r["z"], lang) + ((" – " + fill(tt("dl_wid"), {"w": qs(r["w"])})) if r.get("w") and r.get("auto") else "") if r["z"] else tt("dl_pick")
+    if r["kind"] == "shaft":
+        return (r.get("name") or r.get("typ") or "") + " · " + qs(r["fl"]) + " m² · " + tt("dl_ue_" + r["ue"])
+    return zusatz.nm(r["z"], lang)
+
+
+if DL and DL["parcels"]:
+    md += ["\n## " + tt("dl_h"), fill(tt("dl_stand"), {"d": DL["stand"]})]
+    if not DL["full"]:
+        md += ["", "**" + tt("dl_check") + "**", tt("dl_simp")] + ([fill(tt("dl_asG"), {"n": DL["assumed"]["g"]})] if DL["assumed"]["g"] else []) + ([fill(tt("dl_asZ"), {"n": DL["assumed"]["z"]})] if DL["assumed"]["z"] else [])
+    if DL["miss"]:
+        md.append("\n⚠ " + tt("dl_miss"))
+    md += ["", "| " + " | ".join([tt("pz_c_nr"), tt("pz_c_gb"), tt("dl_c_z"), tt("dl_c_txt"), tt("dl_c_q"), tt("dl_c_u"), tt("dl_c_ep"), tt("dl_c_amt")]) + " |", "|---|---|---|---|---:|---|---:|---:|"]
+    for pc in DL["parcels"]:
+        for j, r in enumerate(pc["rows"]):
+            md.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (pc["nr"] if j == 0 else "", (zusatz.area_name(pc["g"], lang) + (" (" + tt("dl_assumed") + ")" if pc["gAs"] else "")) if j == 0 and pc["gOk"] else ("" if j else tt("dl_gbPick")),
+                      r["z"] or "", dl_text(r).replace("|", "/"), qs(r["q"]), r["u"], "—" if r["ep"] is None else chf(r["ep"]), "—" if r["ep"] is None else chf(r["amt"])))
+        md.append("| | | | **" + tt("dl_sub") + " " + str(pc["nr"]) + "** | | | | **" + chf(pc["sum"]) + "** |")
+    md += ["\n### " + tt("dl_own_h"), "| " + " | ".join([tt("dl_c_own"), tt("dl_c_par"), tt("dl_c_pos"), tt("dl_c_z600")] + ([tt("dl_c_teil")] if DL["full"] else []) + [tt("dl_c_tot")]) + " |",
+           "|---|---|---:|---:|" + ("---:|" if DL["full"] else "") + "---:|"]
+    for o in DL["owners"]:
+        nrs = ", ".join(str(S["parz"]["items"][i].get("nr") or "") for i in o["parcels"])
+        md.append("| " + (o["name"] or tt("dl_noown")) + " | " + nrs + " | " + chf(o["sum"]) + " | " + chf(o["z600"]) + " | " + ((chf(o["tn"]) if o["teil"] else "—") + " | " if DL["full"] else "") + chf(o["total"]) + " |")
+    md.append("| **" + tt("dl_total") + "** | | | | " + ("| " if DL["full"] else "") + "**" + chf(DL["total"]) + "** |")
+if KT["on"]:
+    sw = KT["swisscom"]
+    md += ["\n## " + tt("kt_h_mit" if KT["rolle"] == "mit" else "kt_h"),
+           tt("kt_rolle") + ": " + tt("kt_r_m" if KT["rolle"] == "mit" else "kt_r_f") + ((" – " + fill(tt("kt_payto"), {"n": KT["fuehrung"]})) if KT["rolle"] == "mit" and KT["fuehrung"] else ""), "",
+           "| | CHF |", "|---|---:|", "| " + tt("kt_total") + " | " + chf(KT["total"]) + " |", "| " + tt("kt_shared") + " | " + chf(KT["shared"]) + " |", "| " + tt("kt_swpct") + " | " + qs(KT["swPct"]) + " % |",
+           "| " + tt("k_zw") + " (" + tt("kt_swh") + ") | " + chf(sw["zwischen"]) + " |"] + \
+          (["| " + fill(tt("k_rabatt"), {"s": sw["stufe"], "p": sw["pct"]}) + " | −" + chf(sw["rabatt"]) + " |"] if sw["rabatt"] else []) + \
+          (["| " + tt("k_inst") + " | " + chf(sw["inst"]) + " |"] if sw["inst"] else []) + \
+          ["| " + tt("k_netto") + " | " + chf(sw["netto"]) + " |"] + (["| " + fill(tt("k_reserve"), {"p": qs(sw["reservePct"])}) + " | " + chf(sw["reserve"]) + " |"] if sw["reserve"] else []) + \
+          ["| " + WL[8] + " " + "%.1f" % (sw["mwSatz"] * 100) + " % | " + chf(sw["mwst"]) + " |", "| **" + tt("kt_sum") + "** | **" + chf(sw["brutto"]) + "** |", "",
+           "| " + " | ".join([tt("kt_c_pp"), tt("kt_c_sh"), tt("kt_c_net"), tt("kt_c_mw"), tt("kt_c_tot")]) + " |", "|---|---:|---:|---:|---:|"]
+    for p in KT["partners"]:
+        md.append("| " + (p["name"] or tt("kt_partner")) + " | " + qs(p["pct"]) + " % | " + chf(p["netto"]) + " | " + chf(p["mwst"]) + " | " + chf(p["brutto"]) + " |")
+    for w in KT["warn"]:
+        md.append("\n⚠ " + fill(tt("kt_mehrw" if w["id"] == "mehr" else "kt_pctw2"), {"n": w["name"], "v": qs(w["v"])}))
+    md.append("\n" + tt("kt_note"))
 md += ["\n## " + WL[11], "| " + " | ".join(WL[17:]) + " |", "|---|---|---:|---|---:|---:|"]
 for l in out["summary"]:
     o = l["flag"] == "offen"
@@ -290,7 +352,7 @@ if not opt.get("md-only"):
             K.append([(tt(key), 6), (val or "", 4)])
         K += [[], [(WL[3], 2), ("CHF", 2)]]
         for j, (lab, v) in enumerate([(WL[4], sm["zwischen"]), (WL[5] + " " + str(sm["stufe"]) + " (" + qs(sm["pct"]) + " %)", -sm["rabatt"]), (WL[6], sm["inst"]),
-                                      (WL[7], sm["netto"])] + ([("Reserve (" + qs(sm["reservePct"]) + " %)", sm["reserve"])] if sm.get("reserve") else []) +
+                                      (WL[7], sm["netto"])] + ([(fill(tt("k_reserve"), {"p": qs(sm["reservePct"])}), sm["reserve"])] if sm.get("reserve") else []) +
                                      [(WL[8] + " " + "%.1f" % (sm["mwSatz"] * 100) + " %", sm["mwst"]), (WL[9], sm["brutto"])]):
             fett = lab in (WL[7], WL[9])
             K.append([(lab, 4 if fett else 0), (v, 5 if fett else 3)])
@@ -325,6 +387,27 @@ if not opt.get("md-only"):
                            tt("pz_art_" + p["art"]) if p.get("art") else "", pz_bz(p), pz_nu(p), tt("pz_z_" + (p.get("zust") or "offen")), p.get("datum") or "", (p.get("bem") or "", 7)])
             Pz += [[], [(tt("pz_disc"), 7)]]
             sheets.append((tt("pz_sheet"), Pz, [5, 14, 22, 18, 12, 18, 14, 12, 40]))
+        if DL and DL["parcels"]:
+            Dl = [[(tt("dl_h"), 1)], [(fill(tt("dl_stand"), {"d": DL["stand"]}), 7)]] + ([[(tt("dl_check"), 4)], [(tt("dl_simp"), 7)]] if not DL["full"] else []) + \
+                 [[], [(tt("pz_c_nr"), 2), (tt("pz_c_gb"), 2), (tt("dl_c_z"), 2), (tt("dl_c_txt"), 2), (tt("dl_c_q"), 2), (tt("dl_c_u"), 2), (tt("dl_c_ep"), 2), (tt("dl_c_amt"), 2)]]
+            for pc in DL["parcels"]:
+                for r in pc["rows"]:
+                    Dl.append([pc["nr"], zusatz.area_name(pc["g"], lang) if pc["gOk"] else "", r["z"] or "", (dl_text(r), 7), (r["q"], 3), r["u"], (r["ep"], 3) if r["ep"] is not None else "", (r["amt"], 3) if r["ep"] is not None else ""])
+                Dl.append([(tt("dl_sub") + " " + str(pc["nr"]), 4), "", "", "", "", "", "", (pc["sum"], 5)])
+            Dl += [[], [(tt("dl_c_own"), 2), (tt("dl_c_par"), 2), (tt("dl_c_pos"), 2), (tt("dl_c_z600"), 2), (tt("dl_c_teil"), 2), (tt("dl_c_tot"), 2)]]
+            for o in DL["owners"]:
+                Dl.append([o["name"] or tt("dl_noown"), ", ".join(str(S["parz"]["items"][i].get("nr") or "") for i in o["parcels"]), (o["sum"], 3), (o["z600"], 3), (o["tn"], 3), (o["total"], 5)])
+            Dl.append([(tt("dl_total"), 4), "", "", "", "", (DL["total"], 5)])
+            sheets.append((tt("dl_xlsx"), Dl, [16, 24, 9, 60, 10, 8, 12, 14]))
+        if KT["on"]:
+            sw = KT["swisscom"]
+            Kt = [[(tt("kt_h_mit" if KT["rolle"] == "mit" else "kt_h"), 1)], [(tt("kt_note"), 7)], [], [(tt("kt_swh"), 2), ("CHF", 2)],
+                  [tt("kt_total"), (KT["total"], 3)], [tt("kt_shared"), (KT["shared"], 3)], [tt("kt_swpct"), (KT["swPct"], 3)], [tt("k_zw"), (sw["zwischen"], 3)],
+                  [fill(tt("k_rabatt"), {"s": sw["stufe"], "p": sw["pct"]}), (-sw["rabatt"], 3)], [tt("k_inst"), (sw["inst"], 3)], [tt("k_netto"), (sw["netto"], 3)],
+                  [WL[8], (sw["mwst"], 3)], [(tt("kt_sum"), 4), (sw["brutto"], 5)], [], [(tt("kt_c_pp"), 2), (tt("kt_c_sh") + " %", 2), (tt("kt_c_net"), 2), (tt("kt_c_mw"), 2), (tt("kt_c_tot"), 2)]]
+            for p in KT["partners"]:
+                Kt.append([p["name"] or tt("kt_partner"), (p["pct"], 3), (p["netto"], 3), (p["mwst"], 3), (p["brutto"], 5)])
+            sheets.append((tt("kt_xlsx"), Kt, [44, 16, 14, 14, 14]))
         sheets.append(("Warnungen", Wn, [36, 10, 110]))
         xlsx(os.path.join(d, base + ".xlsx"), sheets)
     md.append("\n_" + WL[16] + ": " + os.path.join(d, base + ".json") + ("" if opt.get("json-only") else " · " + os.path.join(d, base + ".xlsx")) + "_")

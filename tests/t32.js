@@ -4,7 +4,7 @@ await pg.fill('#f_graben_L','1'); await pg.waitForTimeout(500); await pg.click('
 await pg.evaluate(()=>window.__KM.map().setZoom(16,{animate:false})); await pg.waitForTimeout(400);
 const bx=await pg.locator('#kmMap').boundingBox(); const rc=async(dx,dy)=>{await pg.mouse.click(bx.x+dx,bx.y+dy,{button:'right'}); await pg.waitForTimeout(250);};
 const item=async(t)=>{await pg.locator('#kmCtx button',{hasText:t}).first().click(); await pg.waitForTimeout(250);};
-await pg.addScriptTag({path:require('./lib/k.js').AXE}); await rc(120,100); const ax=await pg.evaluate(()=>axe.run(document).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target))); ok(ax.length===0,'axe mit Kontextmenü: '+JSON.stringify(ax)); ok(await pg.isVisible('#kmCtx'),'Rechtsklick öffnet Kontextmenü'); const m=await pg.textContent('#kmCtx'); ok(['Schacht setzen','Werkloch setzen','Gebäudeeinführung','Sondage','Linie hier starten','Fläche hier beginnen','LV95'].every(x=>m.includes(x)),'Menü am leeren Punkt: alle Aktionen');
+await pg.addScriptTag({path:require('./lib/k.js').AXE}); await rc(120,150); const ax=await pg.evaluate(()=>axe.run(document).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target))); ok(ax.length===0,'axe mit Kontextmenü: '+JSON.stringify(ax)); ok(await pg.isVisible('#kmCtx'),'Rechtsklick öffnet Kontextmenü'); const m=await pg.textContent('#kmCtx'); ok(['Schacht setzen','Werkloch setzen','Gebäudeeinführung','Sondage','Linie hier starten','Fläche hier beginnen','LV95'].every(x=>m.includes(x)),'Menü am leeren Punkt: alle Aktionen');
 await pg.locator('#kmCtx select').first().selectOption('KES175'); await item('Schacht setzen');
 // Linie starten und zeichnen
 await rc(300,300); await item('Linie hier starten'); await pg.locator('#kmAsk button',{hasText:'Ohne Schacht'}).click(); await pg.waitForTimeout(150);
@@ -14,10 +14,10 @@ await rc(490,300); ok((await pg.textContent('#kmCtx')).includes('Oberfläche ab 
 await pg.locator('#kmCtx button',{hasText:'Oberfläche ab hier: Wiese'}).click(); await pg.waitForTimeout(300);
 let S1=await pg.evaluate(()=>0);
 // Rechtsklick auf Schacht: Eigenschaften
-await rc(120,100); await item('Eigenschaften'); ok(await pg.isVisible('#kmProps'),'Eigenschaften-Fenster am Objekt'); ok(await pg.locator('#kmProps select').count()>=2,'Felder im Fenster (Typ, Oberfläche …)');
+await rc(120,150); await item('Eigenschaften'); ok(await pg.isVisible('#kmProps'),'Eigenschaften-Fenster am Objekt'); ok(await pg.locator('#kmProps select').count()>=2,'Felder im Fenster (Typ, Oberfläche …)');
 await pg.locator('#kmProps button',{hasText:'×'}).click();
 // Leitung ab Schacht (Anschluss)
-await rc(120,100); await item('Leitung ab hier'); await clk(150,200); await pg.click('[data-k=end]'); await pg.locator('#kmAsk button',{hasText:'Ohne Schacht'}).click();
+await rc(120,150); await item('Leitung ab hier'); await clk(150,200); await pg.click('[data-k=end]'); await pg.locator('#kmAsk button',{hasText:'Ohne Schacht'}).click();
 await pg.click('[data-k=apply]'); await pg.waitForTimeout(600);
 const S=await getS(pg); const K=S.karte; console.log('Linien',JSON.stringify(K.lines.map(l=>[l.cfg&&l.cfg.fl,l.pts.length,l.s||null])),'Pts',JSON.stringify(K.pts.map(p=>[p.typ,p.mode])));
 ok(K.pts.some(p=>p.typ==='KES175'),'Schacht mit gewähltem Typ aus dem Menü');

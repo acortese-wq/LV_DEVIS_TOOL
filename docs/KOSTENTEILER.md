@@ -13,3 +13,10 @@ Wird ein Graben mit anderen Werken gemeinsam gebaut, teilt das Tool die gemeinsa
 **Bauart «Kooperation»** (Bauherr baut den Graben, Grabenkosten ohnehin nicht gerechnet): nichts zu teilen, Hinweis im Block.
 
 **Ausgabe:** Ergebnis und Reiter Kosten (Aufstellung, Zeile «Anteil Swisscom gemäss Kooperation» unter dem Total), Bericht, PDF, Excel-Blatt «Kostenteiler», Kennzahl «Anteil Swisscom» im Planungsfokus. Noch nicht: Assistent, Skill. Test `t171`.
+
+## Ergänzungen 23.12.2026
+
+- **Rolle als Textzeile:** Unter der Überschrift steht die Rolle von Swisscom als Text (federführend / Mitbenutzer, bei Mitbenutzer mit «Beitrag an: …»). Die Auswahlfelder sind Bedienelemente und erscheinen weder im Bericht noch im Druck.
+- **Warnungen je Graben:** Summe der Prozente über 100 % und neu Mehrkosten höher als die teilbaren Grabenkosten («Mehrkosten … übersteigen die Grabenkosten») – beides mit Namen des Datensatzes.
+- **Assistent:** Fragen wie «Wie hoch ist der Anteil Swisscom?», «gemeinsamer Graben», «Mitbenutzer» beantwortet der Assistent mit Gesamtkosten, geteiltem Anteil, Swisscom-Anteil (netto/brutto, Rabattstufe), Rolle und Partnern; dazu ein Knopf zur geführten Beratung «wer zahlt» (Strassen/Werke). Ohne Kostenteiler im Projekt bleibt die Frage «Kostenteiler» bei der Handbuch-Antwort (Kostenteiler Strassen/Werke, Handbuch 2.5).
+- **Skill:** `rechne.py` übernimmt `kt` (Rolle) und die `kt`-Angaben der Graben-Datensätze und gibt den Kostenteiler im Bericht und im Excel-Blatt «Kostenteiler» aus (`scripts/zusatz.py`). Vergleich mit dem HTML-Tool: Test `t173`. Dabei behoben: Der Skill übernahm die Projekt-Bauart (`bau`, Alleinbau/Kooperation) bisher nicht.
