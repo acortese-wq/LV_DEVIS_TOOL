@@ -161,6 +161,16 @@
       if (how) tx.push("\n" + hw);
       return { t: tx.join("\n"), s: "DLV" };
     }
+    if (/fremdleit|leitungen (anderer|dritter)|andere[nr]? (werk|leitung)|kreuzung|konflikt|third.?party|conduites? tierces?|condott[ae] di terzi|crossing|croisement|incroci|clash/i.test(q + " " + ql) && window.FL && window.__LVD && window.__LVD.flCalc) {   /* (window.FL: das lokale «FL» ist die laufende Beratung) Fremdleitungen: Kreuzungen und Annäherungen aus der Karte */
+      var FM = window.FL, tf = window.__LVD.tt, ff = window.__LVD.fill, FC = window.__LVD.flCalc();
+      if (!FM.list(FC.M).length) return { t: tf("fl_chatNone"), s: tf("fl_rep_h") };
+      var Rf = FC.R, tf2 = [FM.sumTxt(Rf, tf), FM.parTxt(Rf, tf)];
+      FM.tabX(Rf, tf).filter(function (r) { return r[7] !== "ok"; }).slice(0, 12).forEach(function (r) { tf2.push((r[7] === "r" ? "⛔ " : "⚠ ") + ff(tf("fl_chatLine"), { k: r[0], art: r[1], l: r[2], f: r[3], g: r[4], a: r[5], r: r[6] })); });
+      if (!Rf.n.r && !Rf.n.y) tf2.push("✓ " + tf(Rf.items.length ? "fl_chatOk" : "fl_none"));
+      var axf = FM.ausN(Rf); if (axf) tf2.push("ℹ " + ff(tf("fl_rep_aus"), { n: axf }));
+      tf2.push("ℹ " + tf("fl_disc"));
+      return { t: tf2.join("\n"), s: tf("fl_rep_h") };
+    }
     if (/parzell|grundst[üu]ck|grundeigent|egrid|zustimm|dienstbarkeit|durchleit|parcel|particell|propri[eé]t|consent|consenso|consentement/i.test(q + " " + ql)) {   /* Parzellen aus dem Projekt (Bericht) */
       var Sp = D.S(), tl = window.PARZ && PARZ.lines(Sp, window.__LVD.tt, window.__LVD.fill);
       return { t: tl ? window.__LVD.fill(window.__LVD.tt("pz_chatHead"), { n: tl.length }) + "\n" + tl.join("\n") : window.__LVD.tt("pz_chatNone"), s: "Projektstand" };
@@ -341,7 +351,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden && !document.querySelector("dialog[open]")) toggle(false); });
     pan.appendChild(hd); pan.appendChild(note); pan.appendChild(msgs); pan.appendChild(f); document.body.appendChild(pan); document.body.appendChild(fab);
     fab.onclick = function () { toggle(pan.hidden); };
-    window.__LVCHAT = { flows: function () { return Object.keys(FLOWS); }, start: function (k) { startFlow(k); }, relang: function () {   /* Sprache gewechselt: Bedienelemente neu beschriften; Beratungsinhalte werden beim Anzeigen übersetzt */
+    window.__LVCHAT = { answer: function (q) { return answer(q); }, flows: function () { return Object.keys(FLOWS); }, start: function (k) { startFlow(k); }, relang: function () {   /* Sprache gewechselt: Bedienelemente neu beschriften; Beratungsinhalte werden beim Anzeigen übersetzt */
       fab.textContent = tt("ch_fab"); pan.setAttribute("aria-label", tt("ch_title")); ti.textContent = tt("ch_title"); nw.textContent = tt("ch_new"); cl.setAttribute("aria-label", tt("ch_close"));
       note.textContent = tt("ch_info"); msgs.setAttribute("aria-label", tt("ch_title"));
       qs.querySelectorAll("[data-chk]").forEach(function (b) { b.textContent = tt(b.getAttribute("data-chk")); }); var qh = qs.querySelector(".chqh"); if (qh) qh.textContent = tt("ch_guided");

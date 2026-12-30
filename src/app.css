@@ -515,7 +515,7 @@ dialog .chfab{z-index:2000}dialog .chpan{z-index:2001}
 .kmpft{width:100%;border-collapse:collapse;margin-top:6px}.kmpft td{padding:4px 4px;border-bottom:1px solid var(--rule);vertical-align:top}.kmpft select{max-width:100%;font-size:12.5px}.kmpfh{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}.kmpfh label{font-size:12px}
 @media (max-width:860px){.kmprof{flex-direction:column;height:auto;max-height:70vh;overflow:auto}.kmpfin{flex:0 0 auto;border-left:0;border-top:1px solid var(--rule)}}
 .kmpft tr{display:block;padding:4px 0;border-bottom:1px solid var(--rule)}.kmpft td{display:block;border:0;padding:1px 0}.kmpft select{width:100%}
-.pfgl{fill:none;stroke:#7a5c3a;stroke-width:1.8;stroke-linejoin:round}.pflg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-soft)}.pflg1:before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:5px;vertical-align:middle}.pflg1.g:before{border-color:#7a5c3a}.pflg1.r:before{border-color:var(--navy)}.pflg1.a:before{border-top-style:dotted;border-color:var(--navy)}.kmpfck{display:flex;align-items:center;gap:4px}.kmpfck input{width:auto}
+.pfgl{fill:none;stroke:#7a5c3a;stroke-width:1.8;stroke-linejoin:round}.pflg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-soft)}.pflg1:before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:5px;vertical-align:middle}.pflg1.g:before{border-color:#7a5c3a}.pflg1.r:before{border-color:var(--navy)}.pflg1.a:before{border-top-style:dotted;border-color:var(--navy)}.pflg1.fl:before{width:10px;height:10px;border:2px solid #b8332a;border-radius:50%;background:rgba(21,101,192,.35)}.kmpfck{display:flex;align-items:center;gap:4px}.kmpfck input{width:auto}
 .kmpfh input[type=text]{width:6.5em;min-height:0;padding:3px 6px;font-size:12.5px}.kmpfh label{display:flex;align-items:center;gap:4px}
 
 /* Anleitung */
@@ -672,7 +672,7 @@ button.lyc{font:inherit;color:inherit;text-align:left;background:none;border:0;b
 .kmlya .kmtools [data-k]::before{display:inline-block;width:1.4em;flex:none;text-align:center;font-weight:400;color:currentColor;content:"" / ""}
 .kmlya .kmtools [data-k=medit]::before{content:"✥" / ""}.kmlya .kmtools [data-k=mpaint]::before{content:"🖌" / ""}.kmlya .kmtools [data-k=mline]::before{content:"╱" / ""}.kmlya .kmtools [data-k=mpt]::before{content:"▣" / ""}.kmlya .kmtools [data-k=mabz]::before{content:"Y" / "";font-weight:700}.kmlya .kmtools [data-k=avfl]::before{content:"▦" / ""}
 .kmlya .kmtools [data-k=mwl]::before{content:"◫" / ""}.kmlya .kmtools [data-k=mgeb]::before{content:"⌂" / ""}.kmlya .kmtools [data-k=route]::before{content:"↝" / ""}
-.kmlya .kmtools [data-k=msond]::before{content:"◎" / ""}.kmlya .kmtools [data-k=marea]::before{content:"▱" / ""}.kmlya .kmtools [data-k=mtext]::before{content:"T" / ""}
+.kmlya .kmtools [data-k=msond]::before{content:"◎" / ""}.kmlya .kmtools [data-k=marea]::before{content:"▱" / ""}.kmlya .kmtools [data-k=mfl]::before{content:"≈" / ""}.kmlya .kmtools [data-k=mtext]::before{content:"T" / ""}
 .kmlya .kmtools [data-k=marrow]::before{content:"→" / ""}.kmlya .kmtools [data-k=msline]::before{content:"─" / ""}.kmlya .kmtools [data-k=mrect]::before{content:"▭" / ""}
 .kmlya .kmtools [data-k=mruler]::before{content:"⟷" / ""}.kmlya .kmtools [data-k=undo]::before{content:"↶" / ""}.kmlya .kmtools [data-k=redo]::before{content:"↷" / ""}
 .kmlya .kmtools [data-k=end]::before{content:"✓" / ""}.kmlya .kmtools [data-k=clear]::before{content:"✕" / ""}
@@ -922,3 +922,17 @@ html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 }
 
 @media print{body.report-print,body.report-print #reportDoc{background:#fff!important}}
+/* Fremdleitungen (30.12.2026): Prüfwerte, Import aus Vektor-PDF */
+.kmflpar{margin-top:8px;font-size:13px}.kmflpar summary{cursor:pointer;font-weight:600}
+.kmflx .kmmissl{margin:4px 0}.kmflx .hint{margin:4px 0}
+.kmflpdf{max-width:780px}.kmflpw{max-height:55vh;overflow:auto;border:1px solid var(--rule);border-radius:8px;margin:6px 0}
+.kmflpt{width:100%;border-collapse:collapse;font-size:13px}.kmflpt th,.kmflpt td{padding:4px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+.kmflpt th.r,.kmflpt td.r{text-align:right;white-space:nowrap}.kmflpt thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+.kmflpt code{font-size:12px}.kmflsw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);vertical-align:-2px}
+.kmflth{display:block;border:1px solid var(--rule);border-radius:4px}
+.kmflpdf .kmbar{display:flex;gap:8px;justify-content:flex-start;margin-top:10px}
+.fltab{width:100%;border-collapse:collapse;font-size:12.5px}.fltab th,.fltab td{padding:5px 7px;border-bottom:1px solid var(--rule,#e4e6e9);text-align:left;vertical-align:top}
+.fltab th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft)}.fltab td.num,.fltab th.num{text-align:right;white-space:nowrap}
+.fltab.flx td:last-child{min-width:12em}.fltab tr.fl-r td:first-child,.fltab tr.fl-r td:last-child{color:#a0281e}.fltab tr.fl-y td:first-child,.fltab tr.fl-y td:last-child{color:#8a4b00}
+@media screen{.nc-dark .fltab tr.fl-r td:first-child,.nc-dark .fltab tr.fl-r td:last-child{color:#ff9b91}.nc-dark .fltab tr.fl-y td:first-child,.nc-dark .fltab tr.fl-y td:last-child{color:#ffc46b}}
+.flsec .flls{margin:6px 0}.flsec .flls summary{cursor:pointer;font-weight:600}

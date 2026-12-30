@@ -39,6 +39,10 @@ Testbrowser ohne Grafikkarte (Software-Rendering): absolute Bildraten sind tiefe
 | GWR-Abfrage beim Klick | – | 0.23–0.47 s | Gebäudedaten erscheinen sofort, EGID/Adresse danach |
 | Schatten im Leerlauf | – | 0 Bilder/s (nach Abschluss des Nachladens) | – |
 
+## Untergrund (30.12.2026)
+
+Schalter «Untergrund (Leitungen in Tiefe)»: Gelände durchsichtig, Swisscom-Rohre und Fremdleitungen in ihrer Tiefe, Konflikte mit K-Nummer wie im Bericht. Überhöhung bezogen auf die Geländehöhe des Projekts (`verticalExaggerationRelativeHeight`), damit die Kamera bei 3× über dem Boden bleibt. Details und Regeln in `docs/WERKLEITUNGEN.md`, Test `t175`. Echttest 30.12.2026 in Chur mit cesium 1.120.0 und swisstopo-Gelände.
+
 ## Abklärung 3D-Stadtplan Chur (nicht umgesetzt)
 
 - Technik: PlexMap-Viewer 9.0 (Geoplex GIS GmbH) auf CesiumJS. Ebenen u. a. 3D-Mesh 2026/2023/2020, DGM (quantized-mesh), 3D-Gebäude, Baumkataster, Schrägluftbilder 2023, Orthofotos bis 4 cm, Zonenplan. Keine Werkleitungen.

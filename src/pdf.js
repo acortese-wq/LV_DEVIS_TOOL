@@ -134,7 +134,9 @@ var PDFX = (function () {
     (m.polys || []).forEach(function (p, k) {
       var d = p.rings.map(function (r) { return r.map(function (q, j) { return (j ? " " + N(X(q[0])) + " " + N(H - Y(q[1])) + " l" : N(X(q[0])) + " " + N(H - Y(q[1])) + " m"); }).join("") + " h"; }).join(" ");
       this.pg.c.push(rgb(p.fill || [236, 241, 243]) + " rg " + rgb([107, 122, 128]) + " RG 0.6 w " + d + " B*"); }, this);
+    (m.ext || []).forEach(function (e) { var pts = e.p.map(function (q) { return [X(q[0]), Y(q[1])]; }); this.path(pts, false, null, [255, 255, 255], 3.6, true); if (e.d) this.pg.c.push("[" + e.d.map(function (v) { return N(v * 0.8); }).join(" ") + "] 0 d"); this.path(pts, false, null, e.c || [84, 110, 122], 1.6, false); if (e.d) this.pg.c.push("[] 0 d"); }, this);   /* Fremdleitungen unter den eigenen Linien */
     (m.lines || []).forEach(function (l) { var pts = l.map(function (q) { return [X(q[0]), Y(q[1])]; }); this.path(pts, false, null, [255, 255, 255], 5.5, true); this.path(pts, false, null, [11, 107, 114], 2.4, true); }, this);
+    (m.marks || []).forEach(function (t) { var lw = tw(enc(t.t), 7, true) + 6; this.rect(X(t.x) - lw / 2, Y(t.y) - 5.5, lw, 11, t.c || [184, 51, 42], [255, 255, 255], 0.8); this.text(t.t, X(t.x), Y(t.y) - 4, { size: 7, bold: true, align: "c", color: [255, 255, 255] }); }, this);   /* Konflikte (K-Nummern) */
     (m.labels || []).forEach(function (t) { var lw = tw(enc(t.t), 8.5, true) + 4; this.rect(X(t.x) - lw / 2, Y(t.y) - 6.5, lw, 11, [255, 255, 255]); this.text(t.t, X(t.x), Y(t.y) - 5, { size: 8.5, bold: true, align: "c", color: [16, 41, 44] }); }, this);
     this.clipEnd();
     var step = [5, 10, 20, 50, 100, 200, 500, 1000, 2000].filter(function (v) { return v * s <= w * 0.3; }).pop() || 5, by = top + h - 8;

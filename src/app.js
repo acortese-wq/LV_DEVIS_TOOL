@@ -941,10 +941,10 @@
               setTimeout(function () { lyOpen(); setTimeout(function () { var d = document.querySelector("dialog.kmlya[open]"); KARTE.toast(d || document.body, tt(sv ? "np_doneS" : "newDone"), tt("km_undoBtn"), function () { var d2 = document.querySelector("dialog.kmdlg[open]"); if (d2) { d2.close(); d2.remove(); } S = JSON.parse(full); heal(); save(); applyKopf(); applyLang(); renderForm(); renderResult(); setTimeout(function () { lyOpen(); }, 50); }); }, 900); }, 50); },
             setRec: function (tab, i, k, v) { var r = (S.recs[tab] || [])[i]; if (!r) return; r[k] = String(v).trim(); save(); }, after: function (t) { if (t === "stay") setTimeout(function () { lyOpen(); }, 0); else lyGo(t); }, setPref: lySetPref,
             lang: S.lang, setLang: function (l, keep) { S.lang = l; save(); applyLang(); setTimeout(function () { lyOpen(0, keep); }, 0); } } : null, autoPlan: !!ex.autoPlan, focusId: ex.focusId || "", planObjs: JSON.parse(JSON.stringify({ lines: S.plan.lines, pts: S.plan.pts, sond: S.plan.sond, wl: S.plan.wl, geb: S.plan.geb, areas: S.plan.areas, notes: S.plan.notes })), planScale: (S.plan.cal && S.plan.cal.scale) || 0,
-          onSave: function (M, cal, fns) { var bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg; S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; save(); },
+          onSave: function (M, cal, fns) { var bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg; S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, flc: M.flc && Object.keys(M.flc).length ? M.flc : undefined, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; save(); },
           onApply: function (M, cal, lenFn, fns) { var sn = snapState(), n0 = KVE.calc(S, LV).sum.netto, st = karteApply(M, cfg, Object.assign({ src: "karte" }, fns) && lenFn, Object.assign({ src: "karte" }, fns)), bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg;
             if (fns.planCleared) { ["lines", "pts", "sond", "wl", "geb", "areas", "notes"].forEach(function (k) { S.plan[k] = []; }); }
-            S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; syncDerived(cfg, st); save(); renderForm(); scheduleResult(); applyToast(n0, fns.chg, fill(tt("km_done"), st) + (st.z ? " ⚠ " + fill(tt("km_zero"), st) : "") + (st.x ? " ⚠ " + fill(tt("km_conflict"), st) : "") + (st.air ? " ⚠ " + fill(tt("km_air"), { m: KARTE.fmt(st.air) }) : "") + delMsg(st), sn, ex.layoutA); cacheSitu(); }
+            S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, flc: M.flc && Object.keys(M.flc).length ? M.flc : undefined, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; syncDerived(cfg, st); save(); renderForm(); scheduleResult(); applyToast(n0, fns.chg, fill(tt("km_done"), st) + (st.z ? " ⚠ " + fill(tt("km_zero"), st) : "") + (st.x ? " ⚠ " + fill(tt("km_conflict"), st) : "") + (st.air ? " ⚠ " + fill(tt("km_air"), { m: KARTE.fmt(st.air) }) : "") + delMsg(st), sn, ex.layoutA); cacheSitu(); }
         });
       }).catch(function (err) { if (window.console && err && err.message !== "leaflet") console.error(err); b.disabled = false; m.className = "hint kmmsg reqmsg"; m.textContent = tt("km_offline"); });
   }
@@ -1059,10 +1059,10 @@
         msg.className = "hint kmmsg"; msg.textContent = tt("km_loading");
         KARTE.load().then(function () {
           msg.textContent = "";
-          KARTE.open({ kind: "plan", zT: zT, tt: tt, lang: S.lang, cat: karteCat(), labels: mkLabels, xsec: xsecHtml, plan: { img: P.img, w: P.w, h: P.h, cal: P.cal }, model: { lines: JSON.parse(JSON.stringify(P.lines)), pts: JSON.parse(JSON.stringify(P.pts)), sond: JSON.parse(JSON.stringify(P.sond)), notes: JSON.parse(JSON.stringify(P.notes || [])), areas: JSON.parse(JSON.stringify(P.areas || [])), wl: JSON.parse(JSON.stringify(P.wl || [])), geb: JSON.parse(JSON.stringify(P.geb || [])) },
+          KARTE.open({ kind: "plan", zT: zT, tt: tt, lang: S.lang, cat: karteCat(), labels: mkLabels, xsec: xsecHtml, plan: { img: P.img, w: P.w, h: P.h, cal: P.cal }, model: { lines: JSON.parse(JSON.stringify(P.lines)), pts: JSON.parse(JSON.stringify(P.pts)), sond: JSON.parse(JSON.stringify(P.sond)), notes: JSON.parse(JSON.stringify(P.notes || [])), areas: JSON.parse(JSON.stringify(P.areas || [])), wl: JSON.parse(JSON.stringify(P.wl || [])), geb: JSON.parse(JSON.stringify(P.geb || [])), flc: P.flc ? JSON.parse(JSON.stringify(P.flc)) : undefined },
             defRohr: { sys: "k55", dn: "55", len: "10", n: "1" }, defTyp: "KES150", defGeb: { cm: "", abd: "hauff" }, defBelag: { bk: "gehweg", d: "0.08", wi: "B" }, recName: function (id) { return recName("graben")(id) || recName("schacht")(id) || recName("belag")(id) || recName("werkloch")(id) || recName("geb")(id); },
             onClose: function () { var o = $("#plOpen"); if (o) o.focus(); },
-            onSave: function (M, cal) { S.plan.areas = M.areas || []; S.plan.wl = M.wl || []; S.plan.geb = M.geb || []; S.plan.cal = cal; S.plan.lines = M.lines; S.plan.pts = M.pts; S.plan.sond = M.sond; S.plan.notes = M.notes || []; save(); },
+            onSave: function (M, cal) { S.plan.areas = M.areas || []; S.plan.wl = M.wl || []; S.plan.geb = M.geb || []; S.plan.cal = cal; S.plan.lines = M.lines; S.plan.pts = M.pts; S.plan.sond = M.sond; S.plan.notes = M.notes || []; S.plan.flc = M.flc && Object.keys(M.flc).length ? M.flc : undefined; save(); },
             onApply: function (M, cal, lenFn, fns) { var sn = snapState(), n0 = KVE.calc(S, LV).sum.netto, st2 = karteApply(M, null, lenFn, Object.assign({ src: "plan" }, fns)); S.plan.areas = M.areas || []; S.plan.wl = M.wl || []; S.plan.geb = M.geb || []; S.plan.cal = cal; S.plan.lines = M.lines; S.plan.pts = M.pts; S.plan.sond = M.sond; S.plan.notes = M.notes || []; syncDerived(null, st2); save(); renderForm(); renderResult(); applyToast(n0, fns.chg, fill(tt("km_done"), st2) + (st2.x ? " ⚠ " + fill(tt("km_conflict"), st2) : "") + delMsg(st2), sn, false); }
           });
         }).catch(function () { msg.className = "hint kmmsg reqmsg"; msg.textContent = tt("km_offline"); });
@@ -1286,7 +1286,16 @@
     head.querySelector("#situTog").addEventListener("click", function () { S.ui.situOpen = !S.ui.situOpen; save(); situRender(); });
     var st = $("#result .status"); if (st) st.insertAdjacentElement("afterend", sec); else $("#result").insertBefore(sec, $("#result").firstChild);
   }
-  function situGeo() { var K = S.karte; return { bd: KARTE.bendGeo(K), pm: K.pts.map(function (p) { return p.mode || ""; }), lfl: K.lines.map(function (l) { return (l.cfg || {}).fl || ""; }), lines: K.lines.map(function (l) { return l.pts; }), pts: K.pts.map(function (p) { return p.pt; }), areas: (K.areas || []).map(function (a) { return a.pts; }), sond: K.sond.map(function (p) { return p.pt; }), wl: (K.wl || []).map(function (p) { return p.pt; }), geb: (K.geb || []).map(function (p) { return p.pt; }), notes: K.notes, extra: KARTE.ovCorners(ovResolve(K.overlay)) }; }
+  /* Fremdleitungen (src/fl.js): Prüfung aus dem gespeicherten Kartenmodell – dieselbe Rechnung wie in der Karte; Plan nur, wenn die Karte keine hat */
+  function flCalc() { var K = S.karte, P = S.plan || {}, o = { cfgOf: KARTE.cfgOf, pipeList: KARTE.pipeList, kve: KVE, sc: 1 };
+    if (FL.list(K).length || !FL.list(P).length) return { M: K, R: FL.calc(K, o), map: true };
+    return { M: P, R: FL.calc(P, Object.assign(o, { sc: P.cal && P.cal.scale ? P.cal.scale : 1 })), map: false }; }
+  function flHas() { return FL.list(S.karte).length > 0 || FL.list(S.plan || {}).length > 0; }
+  function flFocus(FC) { var pts = FL.marks(FC.R).map(function (m) { return m.pt; }); if (!pts.length) FL.list(FC.M).forEach(function (n) { n.pts.forEach(function (p) { pts.push(p); }); }); return pts; }   /* Ausschnitt: Konflikte, sonst alle Fremdleitungen */
+  function flFig(FC) {   /* Kartenbild zum Abschnitt Fremdleitungen (Bericht): Ausschnitt um die Konflikte, K-Nummern wie in der Tabelle */
+    if (!FC.map) return ""; var f = flFocus(FC); if (!f.length) return "";
+    var fig = KARTE.mapFigure(situGeo(), tt, { W: 760, H: 380, base: KARTE.ovBase(S.karte.base), focus: f, cls: "situfig flfig", cap: tt("fl_figCap") }); return fig ? fig.outerHTML : ""; }
+  function situGeo() { var K = S.karte, FX = FL.list(K).length ? FL.marks(flCalc().R) : []; return { flx: FX, bd: KARTE.bendGeo(K), pm: K.pts.map(function (p) { return p.mode || ""; }), lfl: K.lines.map(function (l) { return (l.cfg || {}).fl || ""; }), lines: K.lines.map(function (l) { return l.pts; }), pts: K.pts.map(function (p) { return p.pt; }), areas: (K.areas || []).map(function (a) { return a.pts; }), sond: K.sond.map(function (p) { return p.pt; }), wl: (K.wl || []).map(function (p) { return p.pt; }), geb: (K.geb || []).map(function (p) { return p.pt; }), notes: K.notes, extra: KARTE.ovCorners(ovResolve(K.overlay)) }; }
   /* Beschriftungen: Linie = Name · Länge · Rohranlage; Schacht = Name · Typ; Sondage, Werkloch, Gebäudeeinführung, Fläche */
   function mkLabels(M, fns) {
     var rn = function (id) { return recName("graben")(id) || recName("schacht")(id) || recName("belag")(id) || recName("werkloch")(id) || recName("geb")(id); };
@@ -1515,6 +1524,7 @@
     var ws = wl(out).slice().sort(function (a, b) { var r = { stop: 0, amber: 1, info: 2 }; return r[a.sev] - r[b.sev]; });
     if (ws.length) html += '<div class="no-summary"><h3 id="warns" tabindex="-1">' + esc(tt("h_warn")) + '</h3><ul class="warns">' + ws.map(function (w) { return '<li class="' + w.sev + '"><b>' + (w.tab ? '<a href="#" data-go="' + w.tab + ":" + w.idx + '" title="' + esc(tt("ux_go")) + '">' + esc(tt("tab_" + w.tab) + " · " + w.el) + "</a>" : esc(w.el || "")) + "</b> · " + esc(fill(tt("w_" + w.id), w.args)) + "</li>"; }).join("") + "</ul></div>";
     html += PARZ.html(S, tt, fill, "sum");   /* Betroffene Parzellen (Abfrage swisstopo, Zustimmungsliste, Kartenbild) */
+    if (flHas()) { var FC = flCalc(); html += FL.html(FC.R, FC.M, tt, { cls: "flsec no-summary", h: "h3", compact: 1 }); }   /* Fremdleitungen: Kreuzungen und Annäherungen (Planungshilfe, ohne Kostenwirkung) */
     html += '<details class="ref no-summary"><summary>' + esc(tt("h_grund")) + "</summary><ul class='doclist' style='padding:6px 14px'>" + (T[S.lang] || T.de).g_list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "<li>" + esc(tt("g_lvOnlyDE")) + "</li></ul></details>";
     html += '<div class="sigline print-only"><div>' + esc(tt("sigA")) + "</div><div>" + esc(tt("sigB")) + "</div></div>";
     $("#result").innerHTML = html; wrapTables($("#result")); pruefInit(); applyFilter(); situRender();
@@ -1727,6 +1737,7 @@
     h += '<section class="rp-sec rp-mb"><h2>' + esc(tt("mb_h_urt")) + '</h2><p class="rp-mb-u rp-mb-' + (u || "offen") + '"><b>' + esc(tt("mb_u_" + (u || "offen"))) + "</b></p>" + (mb.text ? '<p class="rp-mb-t">' + esc(mb.text).replace(/\n/g, "<br>") + "</p>" : "") + "</section>";
     if (o.situ) h += reportMap();
     if (o.parz !== false) h += PARZ.report(S, tt, fill);   /* Betroffene Parzellen (nur wenn erfasst) */
+    if (o.fl !== false && flHas()) { var FC = flCalc(); h += FL.html(FC.R, FC.M, tt, { fig: flFig(FC) }); }   /* Fremdleitungen (K-Nummern wie in der Situationskarte) */
     var pk = mbPunkte(out); h += '<section class="rp-sec rp-mbp"><h2>' + esc(tt("mb_h_pk")) + "</h2>" + (pk.length ? '<ul class="rp-warn">' + pk.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "<p>" + esc(tt("mb_pk_none")) + "</p>") + "</section>";
     if (o.foto !== false) h += reportFotos();
     var rr = [[tt("mb_k_zw"), sm.zwischen], [tt("mb_k_net"), sm.nettoR != null ? sm.nettoR : sm.netto], [tt("mb_k_mw").replace("{p}", sm.mwSatz != null ? String(Math.round(sm.mwSatz * 1000) / 10) : ""), sm.mwst], [tt("mb_k_br"), sm.brutto]];
@@ -1744,6 +1755,7 @@
     if (o.dia !== false) h += reportDia(out);
     if (o.situ) h += reportMap();
     if (o.parz !== false) h += PARZ.report(S, tt, fill);   /* Betroffene Parzellen (nur wenn erfasst) */
+    if (o.fl !== false && flHas()) { var FC = flCalc(); h += FL.html(FC.R, FC.M, tt, { fig: flFig(FC) }); }   /* Fremdleitungen (K-Nummern wie in der Situationskarte) */
     if (o.v3d !== false && S.v3d && S.v3d.img) h += '<section class="rp-sec rp-3d"><h2>' + esc(tt("v3_title")) + '</h2><figure><img src="' + S.v3d.img + '" alt="' + esc(tt("v3_title")) + '"><figcaption>' + esc(fill(tt("rp_3dCap"), { x: S.v3d.ex || 1 })) + "</figcaption></figure></section>";
     if (o.mengen) {
       if (o.mode === "total") {
@@ -1771,7 +1783,7 @@
   }
   function reportOpen() {
     var d = document.getElementById("reportDlg"); if (d) d.remove();
-    var R = S.ui.report = Object.assign({ art: "pb", mode: "abschnitte", kopf: true, dia: true, situ: true, v3d: true, foto: true, mengen: true, pos: true, kosten: true, annahmen: true, warn: true, parz: true }, S.ui.report || {});
+    var R = S.ui.report = Object.assign({ art: "pb", mode: "abschnitte", kopf: true, dia: true, situ: true, v3d: true, foto: true, mengen: true, pos: true, kosten: true, annahmen: true, warn: true, parz: true, fl: true }, S.ui.report || {});
     var mb = S.mb, out0 = KVE.calc(S, LV), sug = mbSug(out0);
     d = document.createElement("dialog"); d.id = "reportDlg"; d.className = "rpdlg"; d.setAttribute("aria-labelledby", "rpT");
     var cb = function (k, lab, x) { return '<label class="rp-cb"' + (x ? ' data-rpx="' + x + '"' : "") + '><input type="checkbox" data-rp="' + k + '"' + (R[k] ? " checked" : "") + "> " + esc(tt(lab)) + "</label>"; };
@@ -1784,7 +1796,7 @@
         '<label class="rp-ta">' + esc(tt("mb_text")) + '<textarea id="rpMbT" rows="3" maxlength="2000"></textarea></label></fieldset>' +
       '<fieldset class="rp-fs" data-rpx="mb"><legend>' + esc(tt("mb_h_pk")) + "</legend>" + (sug.length ? '<p class="hint">' + esc(tt("mb_pk_hint")) + "</p>" + sug.map(function (t, i) { return '<label class="rp-cb rp-pk"><input type="checkbox" data-mbp="' + i + '"' + ((mb.aus || []).indexOf(t) < 0 ? " checked" : "") + "> " + esc(t) + "</label>"; }).join("") : '<p class="hint">' + esc(tt("mb_pk_none")) + "</p>") +
         '<label class="rp-ta">' + esc(tt("mb_eigene")) + '<textarea id="rpMbE" rows="3" maxlength="2000"></textarea></label></fieldset>' +
-      '<fieldset class="rp-fs"><legend>' + esc(tt("rp_inh")) + "</legend>" + cb("kopf", "rp_i_kopf") + cb("dia", "rp_i_dia") + cb("situ", "rp_i_situ") + ((S.parz && S.parz.items || []).length ? cb("parz", "rp_i_parz") : "") + ((S.fotos || []).length ? cb("foto", "rp_i_foto") : "") + (S.v3d && S.v3d.img ? cb("v3d", "rp_i_3d", "pb") : "") + cb("mengen", "rp_i_mengen", "pb") + cb("pos", "rp_i_pos", "pb") + cb("kosten", "rp_i_kosten", "pb") + cb("annahmen", "rp_i_ann", "pb") + cb("warn", "rp_i_warn", "pb") + "</fieldset>" +
+      '<fieldset class="rp-fs"><legend>' + esc(tt("rp_inh")) + "</legend>" + cb("kopf", "rp_i_kopf") + cb("dia", "rp_i_dia") + cb("situ", "rp_i_situ") + ((S.parz && S.parz.items || []).length ? cb("parz", "rp_i_parz") : "") + (flHas() ? cb("fl", "rp_i_fl") : "") + ((S.fotos || []).length ? cb("foto", "rp_i_foto") : "") + (S.v3d && S.v3d.img ? cb("v3d", "rp_i_3d", "pb") : "") + cb("mengen", "rp_i_mengen", "pb") + cb("pos", "rp_i_pos", "pb") + cb("kosten", "rp_i_kosten", "pb") + cb("annahmen", "rp_i_ann", "pb") + cb("warn", "rp_i_warn", "pb") + "</fieldset>" +
       '<p class="hint">' + esc(tt("rp_hint")) + '</p><div class="kmbar"><button type="submit" class="btn" value="print" id="rpGo">' + esc(tt("rp_go")) + '</button> <button type="submit" class="btn ghost" value="x">' + esc(tt("rp_close")) + "</button></div></form>";
     document.body.appendChild(d); d.querySelector("#rpMbT").value = mb.text || ""; d.querySelector("#rpMbE").value = mb.eigene || "";
     var art = function () { var a = d.querySelector("input[name=rpa]:checked"); return a ? a.value : "pb"; };
@@ -1974,12 +1986,23 @@
       RD.owners.forEach(function (o) { DLX.push([{ v: o.name || tt("dl_noown") }, { v: o.parcels.map(function (i) { return S.parz.items[i].nr; }).join(", ") }, { v: o.sum, s: XL.num }, { v: o.z600, s: XL.num }, { v: o.tn, s: XL.num }, { v: o.total, s: XL.sum }]); });
       DLX.push([{ v: tt("dl_total"), s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: RD.total, s: XL.sumFill }]);
     }
+    var FLX = null; if (flHas()) {   /* Fremdleitungen: Liste und Prüfung (Planungshilfe) */
+      var FC = flCalc(), FR = FC.R, ax = FL.ausN(FR);
+      FLX = [[{ v: tt("fl_rep_h"), s: XL.title }, {}, {}, {}, {}, {}, {}, {}], [{ v: FL.sumTxt(FR, tt), s: XL.bold }], [{ v: FL.parTxt(FR, tt), s: XL.grey }], [],
+        hdr([tt("fl_t_nr"), tt("fl_c_med"), tt("fl_c_name"), tt("fl_t_len"), tt("fl_c_t"), tt("fl_c_dn"), tt("fl_t_src"), tt("fl_t_chk")])];
+      FL.tabFl(FR, FC.M, tt).forEach(function (r) { FLX.push(r.map(function (c, i) { return i === 3 ? { v: +c, s: XL.num } : { v: c }; })); });
+      FLX.push([]); if (FR.items.length) { FLX.push(hdr(["K", tt("fl_t_art"), tt("fl_t_line"), tt("fl_t_fl"), tt("fl_t_gap"), tt("fl_t_req"), tt("fl_t_res")]));
+        FL.tabX(FR, tt).forEach(function (r) { FLX.push(r.slice(0, 7).map(function (c, i) { return i === 4 || i === 5 ? { v: +c, s: r[7] === "r" && i === 4 ? XL.numRed : r[7] === "y" && i === 4 ? XL.numAmber : XL.num } : i === 6 ? { v: c, s: r[7] === "r" ? XL.stop : r[7] === "y" ? XL.warnA : XL.wrap } : { v: c }; })); }); }
+      else FLX.push([{ v: tt("fl_none") }]);
+      FLX.push([]); if (ax) FLX.push([{ v: fill(tt("fl_rep_aus"), { n: ax }), s: XL.warnA }]); FLX.push([{ v: tt("fl_rules"), s: XL.wrap }], [{ v: tt("fl_disc"), s: XL.info }]);
+    }
     var sheets = [{ name: nm.k, rows: K, cols: [46, 20, 18] }, offerSheet(out, false, used, txt), offerSheet(out, true, used, txt), { name: nm.a, rows: A, cols: [14, 88, 11, 7, 11, 13], freeze: 1 }, { name: nm.z, rows: Z, cols: [14, 88, 11, 7, 11, 13], freeze: 1 },
       { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
     if (H.length > 1) sheets.push({ name: sheetName(tt("tab_hon"), used), rows: H, cols: [30, 14, 8, 10, 10, 14, 12, 14] });
     if (PZ) sheets.push({ name: sheetName(tt("pz_sheet"), used), rows: PZ, cols: [5, 14, 22, 18, 12, 18, 14, 12, 40] });
     if (KTX) sheets.push({ name: sheetName(tt("kt_xlsx"), used), rows: KTX, cols: [44, 16, 14, 14, 14] });
     if (DLX) sheets.push({ name: sheetName(tt("dl_xlsx"), used), rows: DLX, cols: [18, 26, 10, 60, 10, 8, 12, 14] });
+    if (FLX) sheets.push({ name: sheetName(tt("fl_xlsx"), used), rows: FLX, cols: [7, 30, 28, 22, 18, 12, 12, 70] });
     sheets.push({ name: nm.w, rows: W, cols: [36, 12, 110] }, { name: nm.g, rows: G, cols: [150] });
     /* Ausdruck aus Excel: Fusszeile mit Urheber und Seitenzahl auf allen Blättern, Spaltenköpfe auf jeder Seite wiederholen */
     var foot = "&L&8" + tt("title") + " · App-Konzept und Urheber: Alessandro Cortese&R&8" + tt("ox_page") + " &P / &N";
@@ -2058,6 +2081,17 @@
       D.heading(tt("dl_own_h"), { size: 10, before: 4 });
       D.table([{ w: 0.32 }, { w: 0.18 }, { w: 0.13, a: "r" }, { w: 0.13, a: "r" }, { w: 0.12, a: "r" }, { w: 0.12, a: "r" }], [tt("dl_c_own"), tt("dl_c_par"), tt("dl_c_pos"), tt("dl_c_z600"), tt("dl_c_teil"), tt("dl_c_tot")],
         RD.owners.map(function (o) { return [o.name || tt("dl_noown"), o.parcels.map(function (i) { return S.parz.items[i].nr; }).join(", "), { t: chf(o.sum), a: "r" }, { t: chf(o.z600), a: "r" }, { t: o.teil ? chf(o.tn) : "—", a: "r" }, { t: chf(o.total), a: "r" }]; }).concat([{ sum: [tt("dl_total"), "CHF " + chf(RD.total)] }]), { size: 8 });
+    }
+    if (flHas()) {   /* Fremdleitungen: Kartenbild mit K-Nummern, Liste, Kreuzungen und Annäherungen */
+      var FC = flCalc(), FR = FC.R, ax = FL.ausN(FR), hx = function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; };
+      D.heading(tt("fl_rep_h")); D.para(FL.sumTxt(FR, tt), { size: 8.5, bold: true, after: 2 }); D.para(FL.parTxt(FR, tt), { size: 7.5, color: [81, 100, 112] });
+      var fv = flFocus(FC), fb = fv.reduce(function (b, p) { return [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }, [1e12, 1e12, -1e12, -1e12]), fp = Math.max(fb[2] - fb[0], fb[3] - fb[1]) * 0.2 + 12;
+      if (FC.map && FC.M.lines.length && fv.length) D.map({ view: [fb[0] - fp, fb[1] - fp, fb[2] + fp, fb[3] + fp], lines: FC.M.lines.map(function (l) { return l.pts; }), ext: FL.list(FC.M).map(function (n) { var d = FL.dash(n.med); return { p: n.pts, c: hx(FL.col(n.med)), d: d ? d.split(" ").map(Number) : null }; }), marks: FL.marks(FR).map(function (m) { return { x: m.pt[0], y: m.pt[1], t: m.t, c: m.lvl === "r" ? [184, 51, 42] : [178, 94, 0] }; }) }, { maxH: 300 });
+      D.table([{ w: 0.05 }, { w: 0.14 }, { w: 0.2 }, { w: 0.09, a: "r" }, { w: 0.14, a: "r" }, { w: 0.12, a: "r" }, { w: 0.09 }, { w: 0.17 }], [tt("fl_t_nr"), tt("fl_c_med"), tt("fl_c_name"), tt("fl_t_len"), tt("fl_c_t"), tt("fl_c_dn"), tt("fl_t_src"), tt("fl_t_chk")], FL.tabFl(FR, FC.M, tt), { size: 7.5 });
+      if (FR.items.length) D.table([{ w: 0.06 }, { w: 0.2 }, { w: 0.15 }, { w: 0.15 }, { w: 0.09, a: "r" }, { w: 0.09, a: "r" }, { w: 0.26 }], ["K", tt("fl_t_art"), tt("fl_t_line"), tt("fl_t_fl"), tt("fl_t_gap"), tt("fl_t_req"), tt("fl_t_res")],
+        FL.tabX(FR, tt).map(function (r) { var cl = r[7] === "r" ? [160, 40, 30] : r[7] === "y" ? [150, 90, 0] : null; return r.slice(0, 7).map(function (c, i) { return i === 6 || i === 0 ? { t: c, b: !!cl, c: cl } : c; }); }), { size: 7.5 });
+      if (ax) D.para(fill(tt("fl_rep_aus"), { n: ax }), { size: 8, bold: true, color: [150, 90, 0] });
+      D.para(tt("fl_rules"), { size: 7.5, color: [81, 100, 112], after: 2 }); D.para(tt("fl_disc"), { size: 7.5, color: [81, 100, 112] });
     }
     D.para(tt("x_stand"), { size: 7.5, color: [100, 116, 128] });
     return D.finish({ title: (k.projekt || tt("title")) + (k.sap ? " · " + k.sap : ""), subject: tt("pdf_title"), author: "Alessandro Cortese" });
@@ -2319,7 +2353,7 @@
     [["l1", "Dorfstrasse West"], ["l3", "Dorfstrasse Ost"], ["l4", "Hausanschluss EFH"]].forEach(function (n) { var ln = M.lines.filter(function (x) { return x.id === n[0]; })[0], r = ln && recByUid("graben", ln.rid); if (r) r.name = n[1]; });
     heal(); save(); svrReset(); applyKopf(); applyLang(); renderForm(); renderResult(); undoToast(tt("hp_demo_done"), sn); return true;
   }
-  window.__LVD = { pdfBytes: pdfBytes, loadDemo: loadDemo, S: function () { return S; }, xlsxBytes: xlsxBytes, renderResult: renderResult, F: F, optLabel: optLabel, tt: tt, fill: fill, snap: snapState, commit: function (sn, msg) { save(); renderForm(); renderResult(); undoToast(msg, sn); } };
+  window.__LVD = { flCalc: flCalc, pdfBytes: pdfBytes, loadDemo: loadDemo, S: function () { return S; }, xlsxBytes: xlsxBytes, renderResult: renderResult, F: F, optLabel: optLabel, tt: tt, fill: fill, snap: snapState, commit: function (sn, msg) { save(); renderForm(); renderResult(); undoToast(msg, sn); } };
     var lyb = $("#bLyMap"); if (lyb) lyb.onclick = function () { lySetPref("a"); lyOpen(1); };
     var thb = $("#bTheme"); if (thb) { thb.setAttribute("aria-label", tt("ly_themeD")); thb.title = tt("ly_themeD"); thb.onclick = function () { KARTE.theme(!document.documentElement.classList.contains("nc-dark")); }; }   /* UX-Runde P5: globales Thema */
     KARTE.themeApply();

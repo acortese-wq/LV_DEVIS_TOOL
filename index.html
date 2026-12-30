@@ -1174,7 +1174,7 @@ dialog .chfab{z-index:2000}dialog .chpan{z-index:2001}
 .kmpft{width:100%;border-collapse:collapse;margin-top:6px}.kmpft td{padding:4px 4px;border-bottom:1px solid var(--rule);vertical-align:top}.kmpft select{max-width:100%;font-size:12.5px}.kmpfh{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}.kmpfh label{font-size:12px}
 @media (max-width:860px){.kmprof{flex-direction:column;height:auto;max-height:70vh;overflow:auto}.kmpfin{flex:0 0 auto;border-left:0;border-top:1px solid var(--rule)}}
 .kmpft tr{display:block;padding:4px 0;border-bottom:1px solid var(--rule)}.kmpft td{display:block;border:0;padding:1px 0}.kmpft select{width:100%}
-.pfgl{fill:none;stroke:#7a5c3a;stroke-width:1.8;stroke-linejoin:round}.pflg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-soft)}.pflg1:before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:5px;vertical-align:middle}.pflg1.g:before{border-color:#7a5c3a}.pflg1.r:before{border-color:var(--navy)}.pflg1.a:before{border-top-style:dotted;border-color:var(--navy)}.kmpfck{display:flex;align-items:center;gap:4px}.kmpfck input{width:auto}
+.pfgl{fill:none;stroke:#7a5c3a;stroke-width:1.8;stroke-linejoin:round}.pflg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-soft)}.pflg1:before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:5px;vertical-align:middle}.pflg1.g:before{border-color:#7a5c3a}.pflg1.r:before{border-color:var(--navy)}.pflg1.a:before{border-top-style:dotted;border-color:var(--navy)}.pflg1.fl:before{width:10px;height:10px;border:2px solid #b8332a;border-radius:50%;background:rgba(21,101,192,.35)}.kmpfck{display:flex;align-items:center;gap:4px}.kmpfck input{width:auto}
 .kmpfh input[type=text]{width:6.5em;min-height:0;padding:3px 6px;font-size:12.5px}.kmpfh label{display:flex;align-items:center;gap:4px}
 
 /* Anleitung */
@@ -1331,7 +1331,7 @@ button.lyc{font:inherit;color:inherit;text-align:left;background:none;border:0;b
 .kmlya .kmtools [data-k]::before{display:inline-block;width:1.4em;flex:none;text-align:center;font-weight:400;color:currentColor;content:"" / ""}
 .kmlya .kmtools [data-k=medit]::before{content:"✥" / ""}.kmlya .kmtools [data-k=mpaint]::before{content:"🖌" / ""}.kmlya .kmtools [data-k=mline]::before{content:"╱" / ""}.kmlya .kmtools [data-k=mpt]::before{content:"▣" / ""}.kmlya .kmtools [data-k=mabz]::before{content:"Y" / "";font-weight:700}.kmlya .kmtools [data-k=avfl]::before{content:"▦" / ""}
 .kmlya .kmtools [data-k=mwl]::before{content:"◫" / ""}.kmlya .kmtools [data-k=mgeb]::before{content:"⌂" / ""}.kmlya .kmtools [data-k=route]::before{content:"↝" / ""}
-.kmlya .kmtools [data-k=msond]::before{content:"◎" / ""}.kmlya .kmtools [data-k=marea]::before{content:"▱" / ""}.kmlya .kmtools [data-k=mtext]::before{content:"T" / ""}
+.kmlya .kmtools [data-k=msond]::before{content:"◎" / ""}.kmlya .kmtools [data-k=marea]::before{content:"▱" / ""}.kmlya .kmtools [data-k=mfl]::before{content:"≈" / ""}.kmlya .kmtools [data-k=mtext]::before{content:"T" / ""}
 .kmlya .kmtools [data-k=marrow]::before{content:"→" / ""}.kmlya .kmtools [data-k=msline]::before{content:"─" / ""}.kmlya .kmtools [data-k=mrect]::before{content:"▭" / ""}
 .kmlya .kmtools [data-k=mruler]::before{content:"⟷" / ""}.kmlya .kmtools [data-k=undo]::before{content:"↶" / ""}.kmlya .kmtools [data-k=redo]::before{content:"↷" / ""}
 .kmlya .kmtools [data-k=end]::before{content:"✓" / ""}.kmlya .kmtools [data-k=clear]::before{content:"✕" / ""}
@@ -1581,6 +1581,20 @@ html.nc-dark .linkbtn{color:var(--nc-accent-text)}
 }
 
 @media print{body.report-print,body.report-print #reportDoc{background:#fff!important}}
+/* Fremdleitungen (30.12.2026): Prüfwerte, Import aus Vektor-PDF */
+.kmflpar{margin-top:8px;font-size:13px}.kmflpar summary{cursor:pointer;font-weight:600}
+.kmflx .kmmissl{margin:4px 0}.kmflx .hint{margin:4px 0}
+.kmflpdf{max-width:780px}.kmflpw{max-height:55vh;overflow:auto;border:1px solid var(--rule);border-radius:8px;margin:6px 0}
+.kmflpt{width:100%;border-collapse:collapse;font-size:13px}.kmflpt th,.kmflpt td{padding:4px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+.kmflpt th.r,.kmflpt td.r{text-align:right;white-space:nowrap}.kmflpt thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+.kmflpt code{font-size:12px}.kmflsw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);vertical-align:-2px}
+.kmflth{display:block;border:1px solid var(--rule);border-radius:4px}
+.kmflpdf .kmbar{display:flex;gap:8px;justify-content:flex-start;margin-top:10px}
+.fltab{width:100%;border-collapse:collapse;font-size:12.5px}.fltab th,.fltab td{padding:5px 7px;border-bottom:1px solid var(--rule,#e4e6e9);text-align:left;vertical-align:top}
+.fltab th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft)}.fltab td.num,.fltab th.num{text-align:right;white-space:nowrap}
+.fltab.flx td:last-child{min-width:12em}.fltab tr.fl-r td:first-child,.fltab tr.fl-r td:last-child{color:#a0281e}.fltab tr.fl-y td:first-child,.fltab tr.fl-y td:last-child{color:#8a4b00}
+@media screen{.nc-dark .fltab tr.fl-r td:first-child,.nc-dark .fltab tr.fl-r td:last-child{color:#ff9b91}.nc-dark .fltab tr.fl-y td:first-child,.nc-dark .fltab tr.fl-y td:last-child{color:#ffc46b}}
+.flsec .flls{margin:6px 0}.flsec .flls summary{cursor:pointer;font-weight:600}
 
 /* ===== Engineering-Arbeitsplatz (Layout A) – Thema «dunkel», Struktur Phase E. Gilt nur im Arbeitsplatz; Druck/Bericht/Excel bleiben hell. ===== */
 .kmdlg.nc-dark{
@@ -2966,7 +2980,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Zeichnung"><button type="button" class="lbclose" id="lbClose">×</button><img alt=""></div>
 <div id="expiry" role="alertdialog" aria-modal="true" aria-labelledby="expT" hidden><div class="expbox"><h2 id="expT"></h2><p id="expP"></p><p class="sub" id="expS"></p><p class="meta">LV-Devis Tiefbau · App-Konzept und Urheber: Alessandro Cortese</p></div></div>
-<script>var BUILD = "2026-12-23", EXPIRES = "", RECIPIENT = "";
+<script>var BUILD = "2026-12-30", EXPIRES = "", RECIPIENT = "";
 /* Ablaufdatum (nur gesetzt bei Weitergabe-Version): nach Ablauf öffnet sich das Tool nicht mehr. Die Prüfung merkt sich das späteste gesehene Datum, damit Zurückstellen der Uhr nicht hilft. */
 (function () {
   if (!EXPIRES) return;
@@ -4421,6 +4435,98 @@ TS.en = {
 (function () {
   var L = ["de", "fr", "it", "en"];
   function A(o) { Object.keys(o).forEach(function (k) { L.forEach(function (l, i) { T[l][k] = o[k][i] != null ? o[k][i] : o[k][0]; }); }); }
+  A({   /* Fremdleitungen und Konfliktprüfung (30.12.2026, src/fl.js) */
+    fl_tool: ["Fremdleitung", "Conduite tierce", "Condotta di terzi", "Third-party line"],
+    fl_toolT: ["Werkleitung eines anderen Werks einzeichnen (Klick = Punkt, Doppelklick = Ende); Medium in der Auswahl daneben", "Dessiner la conduite d'un autre exploitant (clic = point, double-clic = fin); fluide dans la liste à côté", "Disegnare la condotta di un'altra azienda (clic = punto, doppio clic = fine); fluido nella lista accanto", "Draw another utility's line (click = point, double-click = end); medium in the list next to it"],
+    fl_m_wasser: ["Wasser", "Eau", "Acqua", "Water"],
+    fl_m_abwasser: ["Abwasser", "Eaux usées", "Acque reflue", "Sewage"],
+    fl_m_gas: ["Gas", "Gaz", "Gas", "Gas"],
+    fl_m_strom: ["Elektrizität", "Électricité", "Elettricità", "Electricity"],
+    fl_m_fw: ["Fernwärme", "Chauffage à distance", "Teleriscaldamento", "District heating"],
+    fl_m_tel: ["Kommunikation", "Télécommunication", "Telecomunicazioni", "Telecommunications"],
+    fl_m_andere: ["Andere", "Autre", "Altro", "Other"],
+    fl_n: ["Fremdleitung {n}", "Conduite tierce {n}", "Condotta di terzi {n}", "Third-party line {n}"],
+    fl_c_med: ["Medium", "Fluide", "Fluido", "Medium"],
+    fl_c_t: ["Überdeckung (m)", "Couverture (m)", "Copertura (m)", "Cover (m)"],
+    fl_c_dn: ["Ø (mm)", "Ø (mm)", "Ø (mm)", "Ø (mm)"],
+    fl_c_name: ["Werk / Bezeichnung", "Exploitant / désignation", "Azienda / designazione", "Utility / name"],
+    fl_tUnkH: ["Überdeckung unbekannt: die Prüfung rechnet mit {t} m (gelb, prüfen).", "Couverture inconnue : le contrôle utilise {t} m (jaune, à vérifier).", "Copertura sconosciuta: il controllo usa {t} m (giallo, da verificare).", "Cover unknown: the check uses {t} m (yellow, to be verified)."],
+    fl_dUnkH: ["Ø unbekannt: {d} mm angenommen.", "Ø inconnu : {d} mm admis.", "Ø sconosciuto: ipotesi {d} mm.", "Ø unknown: {d} mm assumed."],
+    fl_srcPdf: ["Aus PDF übernommen – Lage am Plan prüfen.", "Repris du PDF – vérifier la position sur le plan.", "Ripreso dal PDF – verificare la posizione sul piano.", "Taken from the PDF – check the position on the plan."],
+    fl_none: ["Keine Kreuzung und keine Annäherung mit Swisscom-Leitungen.", "Aucun croisement ni rapprochement avec les conduites Swisscom.", "Nessun incrocio né avvicinamento con condotte Swisscom.", "No crossing or close proximity with Swisscom lines."],
+    fl_noLines: ["Noch keine Swisscom-Leitung gezeichnet – die Prüfung folgt, sobald eine Leitung da ist.", "Pas encore de conduite Swisscom dessinée – le contrôle suivra dès qu'une conduite existe.", "Nessuna condotta Swisscom ancora disegnata – il controllo seguirà appena c'è una condotta.", "No Swisscom line drawn yet – the check follows as soon as there is one."],
+    fl_lbl_t: ["Ü {t} m", "couv. {t} m", "cop. {t} m", "cover {t} m"],
+    fl_lbl_tu: ["Ü ? m", "couv. ? m", "cop. ? m", "cover ? m"],
+    fl_x_r: ["Kreuzung Linie {l} (bei {s} m) mit Fremdleitung {f} ({m}): Abstand {g} m, verlangt {a} m", "Croisement ligne {l} (à {s} m) avec conduite tierce {f} ({m}) : distance {g} m, requis {a} m", "Incrocio linea {l} (a {s} m) con condotta di terzi {f} ({m}): distanza {g} m, richiesti {a} m", "Crossing of line {l} (at {s} m) with third-party line {f} ({m}): clearance {g} m, required {a} m"],
+    fl_x_y: ["Kreuzung Linie {l} (bei {s} m) mit Fremdleitung {f} ({m}): Tiefe unbekannt, bei Überdeckung {t} m Abstand {g} m", "Croisement ligne {l} (à {s} m) avec conduite tierce {f} ({m}) : profondeur inconnue, avec couverture de {t} m distance {g} m", "Incrocio linea {l} (a {s} m) con condotta di terzi {f} ({m}): profondità sconosciuta, con copertura di {t} m distanza {g} m", "Crossing of line {l} (at {s} m) with third-party line {f} ({m}): depth unknown, with {t} m cover clearance {g} m"],
+    fl_x_ok: ["Kreuzung Linie {l} (bei {s} m) mit Fremdleitung {f} ({m}): Abstand {g} m eingehalten", "Croisement ligne {l} (à {s} m) avec conduite tierce {f} ({m}) : distance {g} m respectée", "Incrocio linea {l} (a {s} m) con condotta di terzi {f} ({m}): distanza {g} m rispettata", "Crossing of line {l} (at {s} m) with third-party line {f} ({m}): clearance {g} m met"],
+    fl_p_r: ["Annäherung Linie {l} an Fremdleitung {f} ({m}) auf {len} m: Abstand zum Grabenrand {g} m, verlangt {a} m", "Rapprochement ligne {l} et conduite tierce {f} ({m}) sur {len} m : distance au bord de fouille {g} m, requis {a} m", "Avvicinamento linea {l} e condotta di terzi {f} ({m}) su {len} m: distanza dal bordo dello scavo {g} m, richiesti {a} m", "Line {l} runs close to third-party line {f} ({m}) over {len} m: clearance to trench edge {g} m, required {a} m"],
+    fl_p_y: ["Annäherung Linie {l} an Fremdleitung {f} ({m}) auf {len} m: Abstand zum Grabenrand {g} m, Tiefe unbekannt – Lage und Tiefe abklären", "Rapprochement ligne {l} et conduite tierce {f} ({m}) sur {len} m : distance au bord de fouille {g} m, profondeur inconnue – clarifier position et profondeur", "Avvicinamento linea {l} e condotta di terzi {f} ({m}) su {len} m: distanza dal bordo dello scavo {g} m, profondità sconosciuta – chiarire posizione e profondità", "Line {l} runs close to third-party line {f} ({m}) over {len} m: clearance to trench edge {g} m, depth unknown – clarify position and depth"],
+    fl_y_short: ["bei dieser Annahme zu knapp, Lage und Tiefe abklären (Sondage)", "trop juste avec cette hypothèse, clarifier position et profondeur (sondage)", "troppo vicino con questa ipotesi, chiarire posizione e profondità (sondaggio)", "too close with this assumption, clarify position and depth (trial hole)"],
+    fl_y_ok: ["Tiefe abklären", "clarifier la profondeur", "chiarire la profondità", "clarify the depth"],
+    fl_aus: ["liegt im Aushub: freilegen und sichern", "se trouve dans la fouille : dégager et protéger", "si trova nello scavo: scoprire e proteggere", "lies within the excavation: expose and protect"],
+    fl_par_h: ["Prüfwerte Fremdleitungen", "Valeurs de contrôle des conduites tierces", "Valori di controllo delle condotte di terzi", "Check values for third-party lines"],
+    fl_par_sum: ["Abstand {a} m · Überdeckung unbekannt {t} m · Ø unbekannt {d} mm", "distance {a} m · couverture inconnue {t} m · Ø inconnu {d} mm", "distanza {a} m · copertura sconosciuta {t} m · Ø sconosciuto {d} mm", "clearance {a} m · unknown cover {t} m · unknown Ø {d} mm"],
+    fl_par_a: ["Mindestabstand (m)", "Distance minimale (m)", "Distanza minima (m)", "Minimum clearance (m)"],
+    fl_par_t: ["Überdeckung, wenn unbekannt (m)", "Couverture si inconnue (m)", "Copertura se sconosciuta (m)", "Cover if unknown (m)"],
+    fl_par_d: ["Ø, wenn unbekannt (mm)", "Ø si inconnu (mm)", "Ø se sconosciuto (mm)", "Ø if unknown (mm)"],
+    fl_rules: ["Kreuzung: lichter Abstand senkrecht zwischen den Swisscom-Rohren (Rohrscheitel bis Grabensohle) und der Fremdleitung. Annäherung: lichter Abstand waagrecht zwischen Grabenrand und Fremdleitung, ausser sie liegt mindestens um den Mindestabstand tiefer als die Grabensohle. Rot = zu knapp, gelb = Tiefe unbekannt.", "Croisement : distance libre verticale entre les tubes Swisscom (génératrice supérieure jusqu'au fond de fouille) et la conduite tierce. Rapprochement : distance libre horizontale entre le bord de fouille et la conduite tierce, sauf si elle se trouve au moins à la distance minimale sous le fond de fouille. Rouge = trop juste, jaune = profondeur inconnue.", "Incrocio: distanza libera verticale tra i tubi Swisscom (generatrice superiore fino al fondo dello scavo) e la condotta di terzi. Avvicinamento: distanza libera orizzontale tra il bordo dello scavo e la condotta di terzi, salvo se si trova almeno alla distanza minima sotto il fondo dello scavo. Rosso = troppo vicino, giallo = profondità sconosciuta.", "Crossing: vertical clearance between the Swisscom ducts (crown to trench bottom) and the third-party line. Close proximity: horizontal clearance between trench edge and third-party line, unless it lies at least the minimum clearance below the trench bottom. Red = too close, yellow = depth unknown."],
+    fl_disc: ["Planungshilfe ohne Kostenwirkung: ersetzt weder die Werkleitungsauskunft noch Sondagen; die Lage im Kataster ist oft ungenau.", "Aide à la planification sans effet sur les coûts : ne remplace ni la demande de renseignements sur les conduites ni les sondages ; la position au cadastre est souvent imprécise.", "Ausilio alla pianificazione senza effetto sui costi: non sostituisce né la richiesta di informazioni sulle condotte né i sondaggi; la posizione nel catasto è spesso imprecisa.", "Planning aid without cost effect: replaces neither the utility information request nor trial holes; the position in the register is often inaccurate."],
+    fl_eGrp: ["Fremdleitungen", "Conduites tierces", "Condotte di terzi", "Third-party lines"],
+    fl_lg: ["Fremdleitung {m}", "Conduite tierce {m}", "Condotta di terzi {m}", "Third-party line {m}"],
+    fl_pdf_btn: ["Leitungen aus PDF übernehmen …", "Reprendre les conduites du PDF …", "Riprendi le condotte dal PDF …", "Take lines from the PDF …"],
+    fl_pdf_none: ["Im PDF wurden keine farbigen Linien gefunden (gescannter Plan oder nur schwarze Linien). Fremdleitungen von Hand mit «Fremdleitung» einzeichnen.", "Aucune ligne colorée trouvée dans le PDF (plan scanné ou seulement des lignes noires). Dessiner les conduites tierces à la main avec «Conduite tierce».", "Nel PDF non sono state trovate linee colorate (piano scansionato o solo linee nere). Disegnare a mano le condotte di terzi con «Condotta di terzi».", "No coloured lines found in the PDF (scanned plan or black lines only). Draw third-party lines by hand with «Third-party line»."],
+    fl_pdf_h: ["Leitungen aus dem PDF übernehmen", "Reprendre les conduites du PDF", "Riprendere le condotte dal PDF", "Take lines from the PDF"],
+    fl_pdf_hint: ["Die farbigen Linien des Plans sind nach Farbe gruppiert. Medium je Farbe wählen oder «nicht übernehmen». Die Lage folgt der Einpassung des Plans.", "Les lignes colorées du plan sont groupées par couleur. Choisir le fluide par couleur ou «ne pas reprendre». La position suit le calage du plan.", "Le linee colorate del piano sono raggruppate per colore. Scegliere il fluido per colore o «non riprendere». La posizione segue la georeferenziazione del piano.", "The plan's coloured lines are grouped by colour. Choose the medium per colour or «do not take». The position follows the plan's fit."],
+    fl_pdf_unconf: ["Achtung: Der Plan ist noch nicht bestätigt eingepasst – Lage zuerst prüfen.", "Attention : le calage du plan n'est pas encore confirmé – vérifier d'abord la position.", "Attenzione: la georeferenziazione del piano non è ancora confermata – verificare prima la posizione.", "Note: the plan's fit is not confirmed yet – check the position first."],
+    fl_pdf_col: ["Farbe", "Couleur", "Colore", "Colour"],
+    fl_pdf_where: ["Lage", "Position", "Posizione", "Position"],
+    fl_pdf_n: ["Linien", "Lignes", "Linee", "Lines"],
+    fl_pdf_len: ["Länge", "Longueur", "Lunghezza", "Length"],
+    fl_pdf_selL: ["Medium für Farbe {c}", "Fluide pour la couleur {c}", "Fluido per il colore {c}", "Medium for colour {c}"],
+    fl_pdf_skip: ["nicht übernehmen", "ne pas reprendre", "non riprendere", "do not take"],
+    fl_pdf_after: ["Danach Überdeckung und Ø je Leitung ergänzen (Eigenschaften). Ohne Angabe rechnet die Prüfung mit {t} m Überdeckung und meldet gelb.", "Compléter ensuite la couverture et le Ø de chaque conduite (propriétés). Sans indication, le contrôle utilise {t} m de couverture et signale en jaune.", "Completare poi copertura e Ø di ogni condotta (proprietà). Senza indicazione il controllo usa {t} m di copertura e segnala in giallo.", "Then add cover and Ø per line (properties). Without them the check uses {t} m cover and reports yellow."],
+    fl_pdf_go: ["Übernehmen", "Reprendre", "Riprendi", "Take over"],
+    fl_pdf_nothing: ["Keine Farbe gewählt – nichts übernommen.", "Aucune couleur choisie – rien n'a été repris.", "Nessun colore scelto – nulla è stato ripreso.", "No colour chosen – nothing taken over."],
+    fl_pdf_done: ["{n} Fremdleitung(en) aus dem PDF übernommen.", "{n} conduite(s) tierce(s) reprise(s) du PDF.", "{n} condotta/e di terzi ripresa/e dal PDF.", "{n} third-party line(s) taken from the PDF."],
+    fl_pdf_cut: ["Nur die {n} längsten Linien übernommen.", "Seules les {n} lignes les plus longues ont été reprises.", "Riprese solo le {n} linee più lunghe.", "Only the {n} longest lines were taken."],
+    fl_art_xo: ["Kreuzung, Fremdleitung oberhalb", "Croisement, conduite tierce au-dessus", "Incrocio, condotta di terzi sopra", "Crossing, third-party line above"],
+    fl_art_xu: ["Kreuzung, Fremdleitung unterhalb", "Croisement, conduite tierce en dessous", "Incrocio, condotta di terzi sotto", "Crossing, third-party line below"],
+    fl_art_xq: ["Kreuzung, Höhenlage unbekannt", "Croisement, niveau inconnu", "Incrocio, quota sconosciuta", "Crossing, level unknown"],
+    fl_art_p: ["Annäherung auf {len} m", "Rapprochement sur {len} m", "Avvicinamento su {len} m", "Close proximity over {len} m"],
+    fl_res_r: ["zu knapp", "trop juste", "troppo vicino", "too close"],
+    fl_res_y: ["Tiefe unbekannt", "profondeur inconnue", "profondità sconosciuta", "depth unknown"],
+    fl_res_ok: ["eingehalten", "respecté", "rispettato", "met"],
+    fl_res_none: ["keine Konflikte", "aucun conflit", "nessun conflitto", "no conflicts"],
+    fl_t_nr: ["Nr.", "N°", "N.", "No."],
+    fl_t_len: ["Länge (m)", "Longueur (m)", "Lunghezza (m)", "Length (m)"],
+    fl_t_src: ["Herkunft", "Origine", "Origine", "Source"],
+    fl_t_chk: ["Prüfung", "Contrôle", "Controllo", "Check"],
+    fl_t_unk: ["? (angenommen {v})", "? (admis {v})", "? (ipotesi {v})", "? (assumed {v})"],
+    fl_t_art: ["Art", "Type", "Tipo", "Type"],
+    fl_t_line: ["Swisscom-Linie", "Ligne Swisscom", "Linea Swisscom", "Swisscom line"],
+    fl_t_lineAt: ["Linie {l} bei {s} m", "Ligne {l} à {s} m", "Linea {l} a {s} m", "Line {l} at {s} m"],
+    fl_t_fl: ["Fremdleitung", "Conduite tierce", "Condotta di terzi", "Third-party line"],
+    fl_t_gap: ["Abstand (m)", "Distance (m)", "Distanza (m)", "Clearance (m)"],
+    fl_t_req: ["verlangt (m)", "requis (m)", "richiesto (m)", "required (m)"],
+    fl_t_res: ["Ergebnis", "Résultat", "Risultato", "Result"],
+    fl_src_pdf: ["PDF", "PDF", "PDF", "PDF"],
+    fl_src_hand: ["von Hand", "à la main", "a mano", "by hand"],
+    fl_sum: ["{f} Fremdleitung(en) · {x} Kreuzung(en), {p} Annäherung(en) · {r} zu knapp, {y} Tiefe unbekannt, {ok} eingehalten", "{f} conduite(s) tierce(s) · {x} croisement(s), {p} rapprochement(s) · {r} trop juste(s), {y} profondeur inconnue, {ok} respecté(s)", "{f} condotta/e di terzi · {x} incrocio/i, {p} avvicinamento/i · {r} troppo vicino/i, {y} profondità sconosciuta, {ok} rispettato/i", "{f} third-party line(s) · {x} crossing(s), {p} close proximity · {r} too close, {y} depth unknown, {ok} met"],
+    fl_rep_h: ["Fremdleitungen – Kreuzungen und Annäherungen", "Conduites tierces – croisements et rapprochements", "Condotte di terzi – incroci e avvicinamenti", "Third-party lines – crossings and close proximity"],
+    fl_rep_hx: ["Kreuzungen und Annäherungen (K-Nummer wie im Plan)", "Croisements et rapprochements (numéro K comme sur le plan)", "Incroci e avvicinamenti (numero K come nel piano)", "Crossings and close proximity (K number as on the plan)"],
+    fl_rep_aus: ["{n} Kreuzung(en) im Aushub: freilegen und sichern. Im Kostenvoranschlag beim Graben unter «Kreuzung Fremdleitung sichern/schützen» (NPK 151) erfassen, falls noch nicht geschehen.", "{n} croisement(s) dans la fouille : dégager et protéger. Dans le devis, saisir sous la fouille «Croisement de conduite tierce à sécuriser/protéger» (CAN 151) si ce n'est pas encore fait.", "{n} incrocio/i nello scavo: scoprire e proteggere. Nel preventivo registrare nello scavo «Attraversamento condotta di terzi da proteggere» (CPN 151), se non ancora fatto.", "{n} crossing(s) within the excavation: expose and protect. In the estimate, enter under the trench «Crossing of third-party line – secure/protect» (NPK 151) if not done yet."],
+    fl_figCap: ["Ausschnitt Fremdleitungen: K-Nummern wie in der Tabelle (rot = zu knapp, orange = Tiefe unbekannt)", "Extrait conduites tierces : numéros K comme dans le tableau (rouge = trop juste, orange = profondeur inconnue)", "Estratto condotte di terzi: numeri K come nella tabella (rosso = troppo vicino, arancione = profondità sconosciuta)", "Third-party lines detail: K numbers as in the table (red = too close, orange = depth unknown)"],
+    fl_chatNone: ["Im Projekt sind noch keine Fremdleitungen erfasst. In der Karte mit «Fremdleitung» einzeichnen oder den Werkleitungsplan als PDF laden und «Leitungen aus PDF übernehmen» wählen. Die Prüfung zeigt dann Kreuzungen und Annäherungen (Mindestabstand 0.20 m, unbekannte Tiefe mit 0.80 m Überdeckung).", "Aucune conduite tierce n'est encore saisie dans le projet. La dessiner sur la carte avec «Conduite tierce» ou charger le plan des conduites en PDF et choisir «Reprendre les conduites du PDF». Le contrôle affiche alors croisements et rapprochements (distance minimale 0.20 m, profondeur inconnue avec 0.80 m de couverture).", "Nel progetto non sono ancora registrate condotte di terzi. Disegnarle sulla carta con «Condotta di terzi» o caricare il piano delle condotte in PDF e scegliere «Riprendi le condotte dal PDF». Il controllo mostra poi incroci e avvicinamenti (distanza minima 0.20 m, profondità sconosciuta con copertura 0.80 m).", "No third-party lines have been entered yet. Draw them on the map with «Third-party line» or load the utility plan as a PDF and choose «Take lines from the PDF». The check then shows crossings and close proximity (minimum clearance 0.20 m, unknown depth with 0.80 m cover)."],
+    fl_chatLine: ["{k} · {art} · {l} · Fremdleitung {f} · Abstand {g} m (verlangt {a} m) → {r}", "{k} · {art} · {l} · conduite tierce {f} · distance {g} m (requis {a} m) → {r}", "{k} · {art} · {l} · condotta di terzi {f} · distanza {g} m (richiesti {a} m) → {r}", "{k} · {art} · {l} · third-party line {f} · clearance {g} m (required {a} m) → {r}"],
+    fl_chatOk: ["Alle Kreuzungen halten den Mindestabstand ein.", "Tous les croisements respectent la distance minimale.", "Tutti gli incroci rispettano la distanza minima.", "All crossings meet the minimum clearance."],
+    fl_xlsx: ["Fremdleitungen", "Conduites tierces", "Condotte di terzi", "Third-party lines"],
+    rp_i_fl: ["Fremdleitungen: Kreuzungen und Annäherungen", "Conduites tierces : croisements et rapprochements", "Condotte di terzi: incroci e avvicinamenti", "Third-party lines: crossings and close proximity"],
+    v3_ug: ["Untergrund (Leitungen in Tiefe)", "Sous-sol (conduites en profondeur)", "Sottosuolo (condotte in profondità)", "Underground (lines at depth)"],
+    v3_ugLoad: ["Tiefen werden aus dem Gelände berechnet …", "Calcul des profondeurs à partir du terrain …", "Calcolo delle profondità dal terreno …", "Computing depths from the terrain …"],
+    v3_ugHint: ["Untergrund: Gelände durchsichtig. Swisscom-Rohre petrol (Graben als Fläche bis zur Sohle), Fremdleitungen in ihrer Farbe (gestrichelt = Tiefe unbekannt), K-Nummern = Konflikte. Ctrl + ziehen = neigen; die Kamera darf unter die Oberfläche.", "Sous-sol : terrain transparent. Tubes Swisscom en pétrole (fouille comme surface jusqu'au fond), conduites tierces dans leur couleur (tirets = profondeur inconnue), numéros K = conflits. Ctrl + glisser = incliner ; la caméra peut passer sous la surface.", "Sottosuolo: terreno trasparente. Tubi Swisscom in petrolio (scavo come superficie fino al fondo), condotte di terzi nel loro colore (tratteggio = profondità sconosciuta), numeri K = conflitti. Ctrl + trascinare = inclinare; la telecamera può scendere sotto la superficie.", "Underground: terrain transparent. Swisscom ducts in petrol (trench as a surface down to the bottom), third-party lines in their colour (dashed = depth unknown), K numbers = conflicts. Ctrl + drag = tilt; the camera may go below the surface."],
+    pf_lg_fl: ["Fremdleitung (Kreuzung, roter Rand = zu knapp, gelb = Tiefe unbekannt)", "Conduite tierce (croisement, bord rouge = trop juste, jaune = profondeur inconnue)", "Condotta di terzi (incrocio, bordo rosso = troppo vicino, giallo = profondità sconosciuta)", "Third-party line (crossing, red rim = too close, yellow = depth unknown)"]
+  });
   A({
     btnPdf: ["PDF-Datei (Kostenvoranschlag) …", "Fichier PDF (devis estimatif) …", "File PDF (preventivo) …", "PDF file (cost estimate) …"],
     pdf_title: ["Kostenvoranschlag Tiefbau", "Devis estimatif génie civil", "Preventivo genio civile", "Civil works cost estimate"],
@@ -8252,7 +8358,8 @@ var FOTO = (function () {
      geo: { lines:[pts], pts:[pt], areas:[pts], sond:[pt], notes:[...] } in LV95 */
   function geoPoints(g) {
     var a = []; (g.lines || []).concat(g.areas || []).forEach(function (l) { l.forEach(function (p) { a.push(p); }); });
-    (g.pts || []).concat(g.sond || [], g.wl || [], g.geb || [], g.extra || []).forEach(function (p) { a.push(p); }); (g.notes || []).forEach(function (n) { n.pts.forEach(function (p) { a.push(p); }); });
+    (g.pts || []).concat(g.sond || [], g.wl || [], g.geb || [], g.extra || []).forEach(function (p) { a.push(p); }); var core = a.length; (g.notes || []).forEach(function (n) { if (n.type !== "fl" || !core) n.pts.forEach(function (p) { a.push(p); }); });   /* Fremdleitungen bestimmen den Ausschnitt nur ohne eigene Objekte (lange Leitungen aus dem PDF) */
+    (g.flx || []).forEach(function (m) { a.push(m.pt); });
     return a;
   }
   function geoBox(g, W, H) {
@@ -8287,6 +8394,10 @@ var FOTO = (function () {
       if (a.length > 2) { o2 += '<polygon points="' + pl(a) + '" fill="#f28c00" fill-opacity=".3" stroke="#8a5b00" stroke-width="' + 2 * k + '"/>';
         var cx = 0, cy = 0; a.forEach(function (p) { var q = px(p); cx += q[0]; cy += q[1]; }); o2 += txt(cx / a.length, cy / a.length + 3 * k, lab.areas && lab.areas[i], 'text-anchor="middle"'); }
     });
+    (g.notes || []).forEach(function (n) {   /* Fremdleitungen unter den Swisscom-Linien: Farbe und Strichart je Medium */
+      if (n.type !== "fl" || !n.pts || n.pts.length < 2) return; var d = FL.dash(n.med);
+      o2 += '<polyline points="' + pl(n.pts) + '" fill="none" stroke="#fff" stroke-width="' + 4.5 * k + '" stroke-linejoin="round" stroke-opacity=".9"/><polyline points="' + pl(n.pts) + '" fill="none" stroke="' + FL.col(n.med) + '" stroke-width="' + 2 * k + '" stroke-linejoin="round"' + (d ? ' stroke-dasharray="' + d.split(" ").map(function (v) { return f1(v * k); }).join(" ") + '"' : "") + "/>";
+    });
     (g.lines || []).forEach(function (l, i) {
       if (l.length < 2) return;
       o2 += '<polyline points="' + pl(l) + '" fill="none" stroke="#fff" stroke-width="' + 6 * k + '" stroke-linejoin="round"/><polyline points="' + pl(l) + '" fill="none" stroke="' + (LSTY[(g.lfl || [])[i] || ""] || LSTY[""])[0] + '" stroke-width="' + 3 * k + '"' + dashOf((g.lfl || [])[i], k) + ' stroke-linejoin="round"/>';
@@ -8297,7 +8408,7 @@ var FOTO = (function () {
       }
     });
     (g.notes || []).forEach(function (n) {
-      var c = n.color || "#0b6b72", q = n.pts.map(px);
+      if (n.type === "fl") return; var c = n.color || "#0b6b72", q = n.pts.map(px);
       if (n.type === "text") o2 += '<text x="' + f1(q[0][0]) + '" y="' + f1(q[0][1]) + '" font-size="' + ({ s: 10, m: 13, l: 19 }[n.size || "m"] * k) + '" font-weight="700" fill="' + c + '" stroke="#fff" stroke-width="' + 0.8 * k + '" paint-order="stroke">' + esc(n.text || "") + "</text>";
       else if (n.type === "rect") o2 += '<rect x="' + f1(Math.min(q[0][0], q[1][0])) + '" y="' + f1(Math.min(q[0][1], q[1][1])) + '" width="' + f1(Math.abs(q[0][0] - q[1][0])) + '" height="' + f1(Math.abs(q[0][1] - q[1][1])) + '" fill="' + c + '" fill-opacity=".08" stroke="' + c + '" stroke-width="' + 2 * k + '"/>';
       else { o2 += '<polyline points="' + q.map(function (p) { return f1(p[0]) + "," + f1(p[1]); }).join(" ") + '" fill="none" stroke="' + c + '" stroke-width="' + 2.5 * k * (n.type === "arrow" ? ({ s: 0.65, m: 1, l: 1.7 }[n.size || "m"] || 1) : 1) + '"/>';
@@ -8311,6 +8422,10 @@ var FOTO = (function () {
     sym(g.sond, function (q, r, i) { return '<circle cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="' + r + '" fill="#8a5b00" stroke="#fff" stroke-width="' + 1.5 * k + '"/><text x="' + f1(q[0]) + '" y="' + f1(q[1] + 4 * k) + '" text-anchor="middle" font-size="' + 10 * k + '" font-weight="700" fill="#fff">S' + (i + 1) + "</text>"; }, "sond", "", 9);
     sym(g.wl, function (q, r, i) { return '<rect x="' + f1(q[0] - r) + '" y="' + f1(q[1] - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" fill="#b25e00" stroke="#fff" stroke-width="' + 1.5 * k + '" transform="rotate(45 ' + f1(q[0]) + " " + f1(q[1]) + ')"/><text x="' + f1(q[0]) + '" y="' + f1(q[1] + 4 * k) + '" text-anchor="middle" font-size="' + 10 * k + '" font-weight="700" fill="#fff">W' + (i + 1) + "</text>"; }, "wl", "", 8);
     sym(g.geb, function (q, r, i) { return '<polygon points="' + f1(q[0] - r) + "," + f1(q[1] + r) + " " + f1(q[0] - r) + "," + f1(q[1] - r / 3) + " " + f1(q[0]) + "," + f1(q[1] - r) + " " + f1(q[0] + r) + "," + f1(q[1] - r / 3) + " " + f1(q[0] + r) + "," + f1(q[1] + r) + '" fill="#1c6b3f" stroke="#fff" stroke-width="' + 1.5 * k + '"/><text x="' + f1(q[0]) + '" y="' + f1(q[1] + 5 * k) + '" text-anchor="middle" font-size="' + 9 * k + '" font-weight="700" fill="#fff">G' + (i + 1) + "</text>"; }, "geb", "", 8);
+    (g.flx || []).forEach(function (m) {   /* Konflikte mit Fremdleitungen: K-Nummer wie in der Tabelle (rot = zu knapp, orange = Tiefe unbekannt) */
+      var q = px(m.pt), w = (String(m.t).length * 6 + 6) * k, c = m.lvl === "r" ? "#b8332a" : "#b25e00";
+      o2 += '<rect x="' + f1(q[0] - w / 2) + '" y="' + f1(q[1] - 7 * k) + '" width="' + f1(w) + '" height="' + f1(14 * k) + '" rx="' + f1(7 * k) + '" fill="' + c + '" stroke="#fff" stroke-width="' + f1(1.2 * k) + '"/><text x="' + f1(q[0]) + '" y="' + f1(q[1] + 3.3 * k) + '" text-anchor="middle" font-size="' + f1(9 * k) + '" font-weight="700" fill="#fff">' + esc(m.t) + "</text>";
+    });
     (g.bd || []).forEach(function (b) { var q = px(b[0]), w = (String(b[1]).length * 5.6 + 6) * k; o2 += '<rect x="' + f1(q[0] + 4 * k) + '" y="' + f1(q[1] - 15 * k) + '" width="' + f1(w) + '" height="' + f1(12 * k) + '" rx="' + f1(2 * k) + '" fill="#fff" fill-opacity=".92" stroke="#0b6b72" stroke-width="' + f1(0.8 * k) + '"/><text x="' + f1(q[0] + 7 * k) + '" y="' + f1(q[1] - 6 * k) + '" font-size="' + 9 * k + '" font-weight="700" fill="#0a4f55">' + b[1] + "</text>"; });
     return o2;
   }
@@ -8319,7 +8434,7 @@ var FOTO = (function () {
     return '<image href="' + ov.img + '" width="' + ow + '" height="' + oh + '" opacity="' + (ov.op || 0.6) + '" transform="matrix(' + [(oc[1][0] - oc[0][0]) / ow, (oc[1][1] - oc[0][1]) / ow, (oc[3][0] - oc[0][0]) / oh, (oc[3][1] - oc[0][1]) / oh, oc[0][0], oc[0][1]].map(function (v) { return Math.round(v * 1e6) / 1e6; }).join(" ") + ')"/>';
   }
   function mapFigure(g, tt, o) {
-    var W = o.W, H = o.H, box = geoBox(g, W, H); if (!box) return null;
+    var W = o.W, H = o.H, box = o.focus && o.focus.length ? geoBox({ extra: o.focus }, W, H) : geoBox(g, W, H); if (!box) return null;   /* focus: Ausschnitt nur um diese Punkte (z. B. Konflikte mit Fremdleitungen) */
     var bb = box.bb, sc = box.sc, k = o.k || W / 360, px = function (p) { return [((p[0] - bb[0]) / sc), ((bb[3] - p[1]) / sc)]; };
     var fig = document.createElement("figure"); fig.className = o.cls || "kmprev";
     fig.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(tt("km_prevAlt")) + '"><rect width="' + W + '" height="' + H + '" fill="#eef1f3"/><rect width="' + W + '" height="' + H + '" fill="#fff"/>' + ((o.base === "leer" || (o.base === "av" && !avCfg().u)) ? "" : '<image href="' + esc(o.bg || bgUrl(box, o.base)) + '" width="' + W + '" height="' + H + '"/>' + (o.pale ? '<rect width="' + W + '" height="' + H + '" fill="#fff" fill-opacity="' + o.pale + '"/>' : "")) + overlaySvg(o.overlay, px) + dxfSvg(o.dxf, px, sc, W, H) + geoSvg(g, px, k, { labels: o.labels }) + '</svg><figcaption>' + esc(o.cap || "") + (o.dxf && o.dxf.it ? " · DXF: " + esc(o.dxf.name || "") : "") + (o.base === "kataster" ? " · © geo.admin.ch / Kantone (Amtliche Vermessung)" : " · © swisstopo") + "</figcaption>";
@@ -8422,7 +8537,7 @@ var FOTO = (function () {
     return (x1 - x0) > 0.5 * w && (y1 - y0) > 0.5 * h ? [x0, y0, x1, y1] : null;
   }
   /* file -> Promise<{pages, render(n)->Promise<{img,w,h,ratio,mpp}>}> */
-  function planSource(file) {
+  function planSource(file, po) {
     if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
       return loadPdfJs().then(function () { return file.arrayBuffer(); }).then(function (buf) { return window.pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise; }).then(function (doc) {
         return { pages: doc.numPages, render: function (n) {
@@ -8436,7 +8551,10 @@ var FOTO = (function () {
                 try { r.grid = gridFromItems(tc.items, vp, sc, r.mpp || 0); r.words = planWords(txt.replace(/ {2,}/g, " ")); } catch (e) { r.grid = null; r.words = []; }
                 try { var zc = planCenter(txt); if (zc && r.mpp) { var fr = frameBox(c); r.center = { E: zc[0], N: zc[1], fx: fr ? (fr[0] + fr[2]) / 2 : c.width / 2, fy: fr ? (fr[1] + fr[3]) / 2 : c.height / 2, fr: !!fr, gp: /Geo-?Portal|Netzauskunft|Auskunftnummer/i.test(txt) }; } } catch (e) { }
                 return r;
-              }, function () { return r; });
+              }, function () { return r; }).then(function (r) {   /* farbige Linien (Vektoren) für «Leitungen aus PDF übernehmen» – nur während der Sitzung */
+                if (!(po && po.vec) || typeof FL === "undefined") return r;
+                return pg.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }).then(function (ol) { try { r.vec = FL.pdfPaths(ol.fnArray, ol.argsArray, window.pdfjsLib.OPS, vp.transform); } catch (e) { r.vec = null; } return r; }, function () { return r; });
+              });
             });
           });
         } };
@@ -8718,7 +8836,7 @@ var FOTO = (function () {
     if (opt.defCfg) lastCfg = JSON.parse(JSON.stringify(opt.defCfg));
     var lineLen = function (pts) { var s = 0; for (var i = 1; i < pts.length; i++) s += AD.dist(pts[i - 1], pts[i]); return s; };
     var COL = [["#0d47c8", "km_cBlau"], ["#b8332a", "km_cRot"], ["#1a1c1e", "km_cSchwarz"], ["#b25e00", "km_cOrange"], ["#1c6b3f", "km_cGruen"]];
-    var OVHIDE = false, rul = [], tip = null, planCleared = false, showLbl = true, ov0 = null, ovl = plan ? null : (opt.overlay ? JSON.parse(JSON.stringify(opt.overlay)) : null), ovImg = null, gcp = [];
+    var OVHIDE = false, rul = [], tip = null, planCleared = false, showLbl = true, ov0 = null, ovl = plan ? null : (opt.overlay ? JSON.parse(JSON.stringify(opt.overlay)) : null), ovImg = null, gcp = [], ovVec = null;
     var perim = function (pts) { var s = lineLen(pts); return pts.length > 2 ? s + AD.dist(pts[pts.length - 1], pts[0]) : s; };
     var area = function (pts) { var a = 0; for (var i = 0; i < pts.length; i++) { var p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; } a = Math.abs(a) / 2; return plan ? a * Math.pow(cal.scale || 0, 2) : a; };
     var intro = false; try { intro = !localStorage.getItem(INTRO); } catch (e) { }
@@ -8741,6 +8859,7 @@ var FOTO = (function () {
       '<button type="button" class="btn small" data-k="marea" aria-pressed="false">' + esc(tt("km_area")) + "</button>" +
       '<button type="button" class="btn small" data-k="mwl" aria-pressed="false">' + esc(tt("km_wl")) + '</button><select id="kmWlT" class="kmwlt" aria-label="' + esc(tt("km_wlType")) + '">' + ["ts", "bo", "sg", "zs"].map(function (k) { return '<option value="' + k + '"' + (k === "sg" ? " selected" : "") + ">" + esc(tt("km_wl" + k)) + "</option>"; }).join("") + "</select>" +
       '<button type="button" class="btn small" data-k="mgeb" aria-pressed="false">' + esc(tt("km_geb")) + "</button>" +
+      '<button type="button" class="btn small" data-k="mfl" aria-pressed="false" title="' + esc(tt("fl_toolT")) + '">' + esc(tt("fl_tool")) + '</button><select id="kmFlMed" class="kmwlt" aria-label="' + esc(tt("fl_c_med")) + '">' + FL.ORDER.map(function (k) { return '<option value="' + k + '">' + esc(tt("fl_m_" + k)) + "</option>"; }).join("") + "</select>" +
       (plan ? "" : '<button type="button" class="btn small" data-k="route" aria-pressed="false" aria-haspopup="dialog">' + esc(tt("km_rt_btn")) + "</button>" +
         '<button type="button" class="btn small" data-k="dxfin" aria-haspopup="dialog">' + esc(tt("km_dxfIn")) + '</button><input type="file" id="kmDxfF" accept=".dxf,application/dxf,image/vnd.dxf,.pdf,application/pdf" hidden>') +
       "</div>" +
@@ -8793,7 +8912,7 @@ var FOTO = (function () {
       (plan ? "" : '<details class="kmcat kmdxfd" id="kmDxfD" open hidden><summary>' + esc(tt("km_dxfBg")) + '</summary><div class="kmcatb" id="kmDxfB"></div></details>') +
       (plan ? "" : '<details class="kmcat kmovd" id="kmOvD"><summary>' + esc(tt("ov_title")) + '</summary><div class="kmcatb"><p class="hint">' + esc(tt("ov_hint")) + '</p>' +
         '<label for="kmOvF">' + esc(tt("pl_file")) + '</label><input type="file" id="kmOvF" accept=".pdf,application/pdf,image/*"><p class="hint" id="kmOvMsg" role="status"></p><div class="kmovauto" id="kmOvAuto" hidden><p class="hint" id="kmOvAutoT"></p><div class="kmbar"><button type="button" class="btn small" data-oa="ok">' + esc(tt("ov_confirm")) + '</button><button type="button" class="btn ghost small" data-oa="ref">' + esc(tt("ov_refine")) + '</button><button type="button" class="btn ghost small del" data-oa="no">' + esc(tt("ov_discard")) + '</button></div></div>' +
-        '<div class="kmbar"><button type="button" class="btn small" id="kmOvPlan">' + esc(tt("ov_fromPlan")) + '</button><button type="button" class="btn small" data-k="mgeo" aria-pressed="false">' + esc(tt("ov_geo")) + '</button><button type="button" class="btn small" data-ov="tr" id="kmOvTr">' + esc(tt("ov_tr")) + '</button><button type="button" class="btn ghost small" data-ov="c">' + esc(tt("ov_center")) + '</button><button type="button" class="btn ghost small" id="kmOvVis" data-ov="vis" aria-pressed="false">' + esc(tt("ov_hide")) + '</button><button type="button" class="btn ghost small del" data-ov="x">' + esc(tt("km_catRemove")) + '</button></div><div class="kmgcp-l" id="kmGcp" role="group" aria-label="' + esc(tt("ov_geo")) + '" hidden></div>' +
+        '<div class="kmbar"><button type="button" class="btn small" id="kmOvPlan">' + esc(tt("ov_fromPlan")) + '</button><button type="button" class="btn small" data-k="mgeo" aria-pressed="false">' + esc(tt("ov_geo")) + '</button><button type="button" class="btn small" data-ov="tr" id="kmOvTr">' + esc(tt("ov_tr")) + '</button><button type="button" class="btn ghost small" data-ov="c">' + esc(tt("ov_center")) + '</button><button type="button" class="btn ghost small" id="kmOvVis" data-ov="vis" aria-pressed="false">' + esc(tt("ov_hide")) + '</button><button type="button" class="btn ghost small del" data-ov="x">' + esc(tt("km_catRemove")) + '</button></div><div class="kmbar" id="kmOvFlB" hidden><button type="button" class="btn small" id="kmOvFl">' + esc(tt("fl_pdf_btn")) + '</button></div><div class="kmgcp-l" id="kmGcp" role="group" aria-label="' + esc(tt("ov_geo")) + '" hidden></div>' +
         '<div class="kmbar kmovc"><label class="kmbl" for="kmOvO">' + esc(tt("km_opacity")) + '</label><input type="range" id="kmOvO" min="10" max="100" step="10" value="60"><label class="kmbl" for="kmOvR">' + esc(tt("ov_rot")) + '</label><input type="text" inputmode="decimal" id="kmOvR" class="kmn"><label class="kmbl" for="kmOvS">' + esc(tt("ov_mpp")) + '</label><input type="text" inputmode="decimal" id="kmOvS" class="kmn">' +
         '<span class="kmnudge" role="group" aria-label="' + esc(tt("ov_adj")) + '">' + [["l", "←", "km_nl"], ["u", "↑", "km_nu"], ["d", "↓", "km_nd"], ["r", "→", "km_nr"], ["rl", "⟲", "ov_rl"], ["rr", "⟳", "ov_rr"], ["sm", "−", "ov_sm"], ["sp", "+", "ov_sp"]].map(function (a) { return '<button type="button" class="btn ghost small" data-ov="' + a[0] + '" aria-label="' + esc(tt(a[2])) + '">' + a[1] + "</button>"; }).join("") + '</span></div></div></details>') +
       '</div></div>' +
@@ -8811,7 +8930,7 @@ var FOTO = (function () {
       var pick = function (sel) { return dlg.querySelector(sel); };
       var grp = function (title, sels) { var g = E("div", "kmtg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", title); g.appendChild(E("span", "kmgl", esc(title))); sels.forEach(function (q) { var n = pick(/^[#.\[]|^label/.test(q) ? q : '[data-k="' + q + '"]'); if (n) g.appendChild(n); }); return g; };
       tools.appendChild(grp(tt("ws_sel"), ["medit", "mpaint", "#kmEop"]));
-      tools.appendChild(grp(tt("ws_draw"), ["mcal", "mline", "mpt", "mabz", "mwl", "#kmWlT", "mgeb", "route", "dxfin", "#kmDxfF", "msond", "marea", "avfl"]));
+      tools.appendChild(grp(tt("ws_draw"), ["mcal", "mline", "mpt", "mabz", "mwl", "#kmWlT", "mgeb", "route", "dxfin", "#kmDxfF", "msond", "marea", "avfl", "mfl", "#kmFlMed"]));
       tools.appendChild(grp(tt("ws_note"), ["mtext", "marrow", "msline", "mrect", "label[for=kmCol]", "#kmCol"]));
       tools.appendChild(grp(tt("ws_measure"), ["mruler", "undo", "redo", "end", "clear", "label[for=kmStep]", "#kmStep"]));
       /* Kopf: Titel, Suche, Knöpfe */
@@ -9007,7 +9126,7 @@ var FOTO = (function () {
         (function () {   /* Multifunktionsleiste (Ribbon) wie in CAD/Civil-Programmen: Register mit Gruppen über der Zeichenfläche. Ergänzung – jeder Knopf löst den bestehenden
                             Befehl aus (kein neuer Zustand, keine Funktion verschoben). Minimierbar (lvd-ribbon), nur ab 861 px. */
           var D = function (t) { return "#lyT_" + t; };
-          var G = { newproj: "✚", ldjson: "⇩", medit: "✥", mline: "╱", mpt: "▣", mabz: "Y", avfl: "▦", mwl: "◫", mgeb: "⌂", route: "↝", msond: "◎", marea: "▱", mtext: "T", marrow: "➚", msline: "〰", mrect: "▭", mruler: "📏", undo: "↶", redo: "↷", end: "■", clear: "✕", dxfin: "⇪", save: "💾", apply: "✔" };
+          var G = { newproj: "✚", ldjson: "⇩", medit: "✥", mline: "╱", mpt: "▣", mabz: "Y", avfl: "▦", mwl: "◫", mgeb: "⌂", route: "↝", msond: "◎", marea: "▱", mfl: "≈", mtext: "T", marrow: "➚", msline: "〰", mrect: "▭", mruler: "📏", undo: "↶", redo: "↷", end: "■", clear: "✕", dxfin: "⇪", save: "💾", apply: "✔" };
           var TABS = [
             /* UX-Runde 2 P3: Zeichnen, Ändern, Beschriften und Einfügen nur noch in der Werkzeugspalte (vorher doppelt: Start/Zeichnen/Ändern/Beschriften/Einfügen);
                die Leiste zeigt nur, was die Spalte nicht hat: Analyse, Ausgabe, Ansicht */
@@ -9366,7 +9485,7 @@ var FOTO = (function () {
       var r = $("#kmAv"); if (!r) return; r.hidden = base !== "av"; var c = avCfg(), u = $("#kmAvUrl"), l = $("#kmAvLy"); if (u && !u.value) u.value = c.u || "https://wms.cadastralwebmap.ch/WMS"; if (l && !l.value) l.value = c.l;
     }
     function calTxt() { return cal.scale && cal.auto ? tt("pl_calAuto").replace("{r}", cal.auto).replace("{s}", (Math.round(cal.scale * 1000) / 1000)) : cal.scale ? tt("pl_calOk").replace("{m}", fmt(cal.m)).replace("{s}", (Math.round(cal.scale * 1000) / 1000)) : tt("pl_calNo"); }
-    var undoSt = [], curN = null, curA = null, tmp = [], layers = {}, lastMove = 0, noteCol = "#0b6b72";
+    var undoSt = [], curN = null, curA = null, tmp = [], layers = {}, lastMove = 0, noteCol = "#0b6b72", flMed = "wasser"; try { var fm0 = localStorage.getItem("lvd-km-flmed"); if (FL.MED[fm0]) flMed = fm0; } catch (e) { }
     var NT = { text: "km_nText", arrow: "km_nArrow", sline: "km_nLine", rect: "km_nRect" };
     var redoSt = [], msel = {};
     var snap = function () { if (window.__LVD_DIRTY) window.__LVD_DIRTY(); lyEdited = true; undoSt.push(JSON.stringify(M, noDxf)); if (undoSt.length > 100) undoSt.shift(); redoSt.length = 0; };
@@ -9533,6 +9652,11 @@ var FOTO = (function () {
     }
     function noteLayers(n, edit, on) {
       var col = n.color || "#0b6b72", L0 = [], upd;
+      if (n.type === "fl") {   /* Fremdleitung (30.12.2026): Farbe und Strichart nach Medium, weisser Rand; auch ohne Werkzeug anklickbar (Eigenschaften mit Konflikten) */
+        var fll = n.pts.map(AD.ll), fh = L.polyline(fll, { color: "#fff", weight: on ? 9 : 6, opacity: 0.9, interactive: false }).addTo(grp), fm = L.polyline(fll, { color: FL.col(n.med), weight: on ? 5 : 3, dashArray: FL.dash(n.med) || null, interactive: edit || !mode, bubblingMouseEvents: false, className: "kmfl" }).addTo(grp);
+        if (edit || !mode) bindObj(fm, n.id);
+        return { upd: function () { var q = n.pts.map(AD.ll); fh.setLatLngs(q); fm.setLatLngs(q); } };
+      }
       if (n.type === "text") {
         var m = L.marker(AD.ll(n.pts[0]), { interactive: edit, draggable: edit, keyboard: false, icon: L.divIcon({ className: "kmtext s" + (n.size || "m") + (on ? " on" : ""), html: '<span style="color:' + col + '">' + esc(n.text || "") + "</span>", iconSize: null, iconAnchor: [0, 10] }) }).addTo(grp);
         if (edit) { dragPt(m, n, "pts"); m.off("drag"); m.on("drag", function (e) { n.pts[0] = AD.pt(e.target.getLatLng()); }); bindObj(m, n.id, true); }
@@ -9553,7 +9677,7 @@ var FOTO = (function () {
       return { upd: function () { ln.setLatLngs(n.pts.map(AD.ll)); if (hd) hd.setLatLngs(head()); } };
     }
     function ovDraw(viewOnly) {
-      if (plan || !map) return;
+      if (plan || !map) return; var fb = $("#kmOvFlB"); if (fb) fb.hidden = !(ovl && ovl.img && ovVec && ovVec.length);
       if (!ovl || !ovl.img) { if (ovImg) { ovImg.remove(); ovImg = null; } if (gcpLay) gcpLay.clearLayers(); return; }
       var pane = map.getPane("kmov"); if (!ovImg) { ovImg = document.createElement("img"); ovImg.alt = ""; ovImg.className = "kmovimg"; pane.appendChild(ovImg); }
       if (ovImg.getAttribute("data-k") !== ovl.img.slice(-40) + ovl.w) { ovImg.src = ovl.img; ovImg.setAttribute("data-k", ovl.img.slice(-40) + ovl.w); }
@@ -9586,6 +9710,30 @@ var FOTO = (function () {
         var lo = P.map(function (g, i) { var Q = P.filter(function (_, j) { return j !== i; }), f2 = ovFit(ovl, Q); if (!f2) return { e: 0, r: 0 }; var p = ovPx(f2 && Object.assign({}, ovl, f2), g.s[0], g.s[1]); return { e: Math.hypot(p[0] - g.t[0], p[1] - g.t[1]), r: f2.rms }; }), k = 0;
         lo.forEach(function (x, i) { if (x.e > lo[k].e) k = i; }); if (lo[k].e > Math.max(0.15, 4 * lo[k].r)) P[k].bad = true;
       }
+    }
+    /* Leitungen aus dem Vektor-PDF übernehmen: Linien je Farbe gruppiert, Medium je Gruppe wählen (Vorschlag nach Farbton), Lage aus der Planeinpassung */
+    function flPdfOpen() {
+      if (!ovl || !ovVec) return; var G = FL.pdfGroups(ovVec, function (x, y) { return ovPx(ovl, x, y); }).slice(0, 16);
+      if (!G.length) { toast(dlg, tt("fl_pdf_none")); return; }
+      var all = []; G.forEach(function (g) { g.chains.forEach(function (c) { all.push(c); }); }); var bb = [1e9, 1e9, -1e9, -1e9]; { all.forEach(function (c) { c.forEach(function (q) { bb[0] = Math.min(bb[0], q[0]); bb[1] = Math.min(bb[1], q[1]); bb[2] = Math.max(bb[2], q[0]); bb[3] = Math.max(bb[3], q[1]); }); }); }
+      var W = 96, H = 60, k = Math.min((W - 6) / Math.max(1, bb[2] - bb[0]), (H - 6) / Math.max(1, bb[3] - bb[1])), ox = (W - (bb[2] - bb[0]) * k) / 2, oy = (H - (bb[3] - bb[1]) * k) / 2;
+      var pl = function (c) { return c.map(function (q) { return (ox + (q[0] - bb[0]) * k).toFixed(1) + "," + (H - oy - (q[1] - bb[1]) * k).toFixed(1); }).join(" "); };
+      var thumb = function (g) { return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true" class="kmflth"><rect width="' + W + '" height="' + H + '" fill="#fff"/>' + G.filter(function (x) { return x !== g; }).map(function (x) { return x.chains.map(function (c) { return '<polyline points="' + pl(c) + '" fill="none" stroke="#c9d1d5" stroke-width="1"/>'; }).join(""); }).join("") + g.chains.map(function (c) { return '<polyline points="' + pl(c) + '" fill="none" stroke="' + g.c + '" stroke-width="2"/>'; }).join("") + "</svg>"; };
+      var old = document.getElementById("kmFlPdf"); if (old) old.remove();
+      var d = document.createElement("dialog"); d.id = "kmFlPdf"; d.className = "kmfv kmflpdf"; d.setAttribute("aria-labelledby", "kmFlPdfT");
+      d.innerHTML = '<form method="dialog"><h2 id="kmFlPdfT">' + esc(tt("fl_pdf_h")) + '</h2><p class="hint">' + esc(tt("fl_pdf_hint")) + (ovl.conf ? "" : " " + esc(tt("fl_pdf_unconf"))) + "</p>" +
+        '<div class="kmflpw"><table class="kmflpt"><thead><tr><th scope="col">' + esc(tt("fl_pdf_col")) + '</th><th scope="col">' + esc(tt("fl_pdf_where")) + '</th><th scope="col" class="r">' + esc(tt("fl_pdf_n")) + '</th><th scope="col" class="r">' + esc(tt("fl_pdf_len")) + '</th><th scope="col">' + esc(tt("fl_c_med")) + "</th></tr></thead><tbody>" +
+        G.map(function (g, i) { return '<tr><td><span class="kmflsw" style="background:' + g.c + '"></span> <code>' + g.c + "</code></td><td>" + thumb(g) + '</td><td class="r">' + g.n + '</td><td class="r">' + fmt(g.len) + ' m</td><td><select data-flg="' + i + '" aria-label="' + esc(tt("fl_pdf_selL").replace("{c}", g.c)) + '"><option value="">' + esc(tt("fl_pdf_skip")) + "</option>" + FL.ORDER.map(function (m) { return '<option value="' + m + '"' + (m === g.med ? " selected" : "") + ">" + esc(tt("fl_m_" + m)) + "</option>"; }).join("") + "</select></td></tr>"; }).join("") +
+        '</tbody></table></div><p class="hint">' + esc(tt("fl_pdf_after").replace("{t}", FL.f2(FL.par(M).t))) + '</p><div class="kmbar"><button type="submit" class="btn" value="ok">' + esc(tt("fl_pdf_go")) + '</button><button type="submit" class="btn ghost" value="no">' + esc(tt("ch_cancel")) + "</button></div></form>";
+      document.body.appendChild(d); d.addEventListener("keydown", function (e) { e.stopPropagation(); });
+      d.addEventListener("close", function () {
+        var ok2 = d.returnValue === "ok", sel = [].slice.call(d.querySelectorAll("[data-flg]")).map(function (x) { return x.value; }); d.remove(); if (!ok2) return;
+        var add = 0, lim = 400, cut = false; snap();
+        G.forEach(function (g, i) { var m = sel[i]; if (!m) return; g.chains.slice().sort(function (a, b) { return lineLen(b) - lineLen(a); }).forEach(function (c) { if (add >= lim) { cut = true; return; } var n = FL.mk({ id: nid("n"), pts: c, med: m }); n.src = "pdf"; M.notes.push(n); add++; }); });
+        if (!add) { toast(dlg, tt("fl_pdf_nothing")); return; }
+        lyEdited = true; refresh(); flSoon(); toast(dlg, tt("fl_pdf_done").replace("{n}", add) + (cut ? " " + tt("fl_pdf_cut").replace("{n}", lim) : ""), tt("km_undoBtn"), function () { undo(); });
+      });
+      d.showModal(); var s0 = d.querySelector("select"); if (s0) s0.focus();
     }
     function gcpDraw() {
       if (plan || !map) return; if (!gcpLay) gcpLay = L.layerGroup().addTo(map); gcpLay.clearLayers();
@@ -9644,7 +9792,7 @@ var FOTO = (function () {
     function liveTip(ll, shift) {
       var si = snapPreview(ll, shift); if (si && si.kind) ll = L.latLng(AD.ll(si.c));
       var t = "", pts = null, closed = false;
-      if (mode === "line" && cur) pts = (byId(M.lines, cur) || {}).pts; else if (mode === "sline" && curN) pts = (byId(M.notes, curN) || {}).pts; else if (mode === "area" && curA) { pts = (byId(M.areas, curA) || {}).pts; closed = true; } else if (mode === "ruler" && rul.length) pts = rul;
+      if (mode === "line" && cur) pts = (byId(M.lines, cur) || {}).pts; else if ((mode === "sline" || mode === "fl") && curN) pts = (byId(M.notes, curN) || {}).pts; else if (mode === "area" && curA) { pts = (byId(M.areas, curA) || {}).pts; closed = true; } else if (mode === "ruler" && rul.length) pts = rul;
       if (!pts || !pts.length) { hideTip(); return; }
       var c = AD.pt(ll), all = pts.concat([c]), seg = AD.dist(pts[pts.length - 1], c), noScale = plan && !cal.scale;
       if (closed) t = noScale ? tt("km_noScale") : tt("km_tipArea").replace("{a}", fmt(area(all))).replace("{p}", fmt(perim(all)));
@@ -9656,7 +9804,7 @@ var FOTO = (function () {
     if (opt.focusId) setTimeout(function () { try { if (findObj(opt.focusId)) exSelect(opt.focusId); } catch (e) { } }, 700);   /* aus dem Datensatz geöffnet: Objekt direkt gewählt */
     window.__LYREF = function () { if (dlg.open) refresh(); };   /* Planungsfokus nach Änderungen ausserhalb der Karte (z. B. Preise erfasst) neu zeichnen */
     window.__KM = { select: function (id) { exSelect(id); }, lblStat: function () { declutter(); return lblStat; }, shaftInfo: function (id) { var p = byId(M.pts, id), g = p && shaftGeom(p); return g ? { poly: g.poly, extra: g.extra.length, sp: g.sp, px: g.px, ew: p.pt[0], ns: p.pt[1] } : null; }, bandCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.dashArray === "6 5" && !x.options.pit; }).length; }, pits: function () { return lastPits; }, pitCount: function () { return grp.getLayers().filter(function (x) { return x.options && x.options.pit; }).length; }, unfold: function () { folded = {}; rows(); [].slice.call(document.querySelectorAll("#kmObj .kmmore2")).forEach(function (d) { d.open = true; }); }, ov: function () { return ovl; }, M: function () { return M; }, refresh: function () { refresh(); }, select: function (id) { select(id); }, map: function () { return map; }, ll: function (p) { return AD.ll(p); }, fit: function () { fitAll(); } };   /* nur für Tests */
-    var MODES = { ruler: "mruler", geo: "mgeo", line: "mline", pt: "mpt", abz: "mabz", sond: "msond", cal: "mcal", edit: "medit", paint: "mpaint", area: "marea", wl: "mwl", geb: "mgeb", text: "mtext", arrow: "marrow", sline: "msline", rect: "mrect" };
+    var MODES = { ruler: "mruler", geo: "mgeo", line: "mline", pt: "mpt", abz: "mabz", sond: "msond", cal: "mcal", edit: "medit", paint: "mpaint", area: "marea", wl: "mwl", geb: "mgeb", text: "mtext", arrow: "marrow", sline: "msline", rect: "mrect", fl: "mfl" };
     /* Schachtzeichen: Form nach Bauart (KES/ES Rechteck, ES mit Kreuz, KS Kreis, KS80U gestrichelt, PLS Doppelrand, Sonstige Raute), massstäblich in Leitungsrichtung (Mindestgrösse 14 px);
        Grabenband: gestrichelt grau links/rechts der Leitung, Breite wie im Kostenvoranschlag (KVE.grabenBreite), ab Zoomstufe 17 */
     var BAND_ON = true, PIT_ON = true, BEND_ON = true; try { BAND_ON = localStorage.getItem("lvd-km-band") !== "0"; PIT_ON = localStorage.getItem("lvd-km-pit") !== "0"; BEND_ON = localStorage.getItem("lvd-km-bend") !== "0"; } catch (e) { }
@@ -9720,11 +9868,17 @@ var FOTO = (function () {
       if (!PIT_ON || map.getZoom() < (plan ? -99 : 17) || !kU()) return;
       pitPolys().forEach(function (poly) { lastPits.push(poly); L.polygon(poly.map(AD.ll), { color: "#6f7f87", weight: 1.3, dashArray: "6 5", opacity: 0.95, fill: false, interactive: false, pit: true }).addTo(grp); });
     }
+    function ugData(w) {   /* Untergrund für die 3D-Ansicht: Swisscom-Linien mit Tiefe/Breite wie in der Prüfung, Fremdleitungen (Tiefe, Ø, Farbe), Konflikte mit K-Nummer wie im Bericht */
+      var R = flRes(), Ls = FL.lineData(M, { cfgOf: cfgOf, pipeList: pipeList, kve: KVE }, 1), fls = FL.list(M), cx = [];
+      R.items.forEach(function (x, i) { if (x.lvl !== "ok") cx.push({ p: w(x.pt), z: Math.round((x.t + x.d / 2) * 100) / 100, lvl: x.lvl, t: "K" + (i + 1), txt: FL.txt(x, tt) }); });
+      return { lines: Ls.map(function (x) { return { p: M.lines[x.i].pts.map(w), cov: x.cov, T: x.T, B: x.B, dn: x.dn, bohr: x.bohr }; }),
+        fl: fls.map(function (n, i) { var F = R.fl[i] || {}; return { p: n.pts.map(w), t: F.t, d: F.d, c: FL.col(n.med), unk: !!F.tUnk, l: FL.label(n, R.par, tt) }; }).filter(function (f) { return f.p.length > 1; }), cx: cx };
+    }
     function v3dOpen() {   /* 3D-Ansicht (swisstopo, nur Computer): Projekt in WGS84 an die 3D-Szene geben */
       if (plan || !window.V3D) return; var w = function (p) { return toWGS(p[0], p[1]); };
       V3D.open({ tt: tt, lang: (LY && LY.lang) || opt.lang || "de", data: { lines: M.lines.filter(function (l) { return l.pts.length > 1; }).map(function (l) { return l.pts.map(w); }), areas: M.areas.filter(function (f) { return f.pts.length > 2; }).map(function (f) { return f.pts.map(w); }),
         pts: M.pts.map(function (p, i) { return { p: w(p.pt), l: String(i + 1) }; }), wl: M.wl.map(function (q, i) { return { p: w(q.pt), l: "W" + (i + 1) }; }), sond: M.sond.map(function (q, i) { return { p: w(q.pt), l: "S" + (i + 1) }; }),
-        pits: pitPolys().map(function (a) { return a.map(w); }) },
+        pits: pitPolys().map(function (a) { return a.map(w); }), ug: ugData(w) },
         onImage: function (u, m) { if (opt.on3d) opt.on3d(u, m); toast(dlg, tt("v3_imgDone")); }, onClose: function () { var b = $("[data-k=v3d]"); if (b) b.focus(); } });
     }
     /* UX-Runde 2 (25.11.2026) Punkt 1: Beschriftungen ohne Überlappung. Reihenfolge: angewählt > Leitungen (länger zuerst) > Punkte > Flächen;
@@ -9748,6 +9902,7 @@ var FOTO = (function () {
     }
     function draw() {
       grp.clearLayers(); layers = {}; var edit = mode === "edit"; bandDraw(); pitDraw();
+      M.notes.forEach(function (n) { if (!FL.isFl(n)) return; var on = isOn(n.id); layers[n.id] = noteLayers(n, edit, on); if (edit && on) handles(n, true, 2); });   /* Fremdleitungen zuerst: Swisscom-Linien liegen darüber und bleiben anklickbar */
       M.lines.forEach(function (l) {
         var ll = l.pts.map(AD.ll), on = isOn(l.id), sty = LSTY[cfgOf(l).fl || ""], col = on ? "#0b6b72" : sty[0];
         if (ll.length > 1) {
@@ -9766,8 +9921,8 @@ var FOTO = (function () {
         else handles(f, true, 3, true);
       });
       M.notes.forEach(function (n) {
-        var on = isOn(n.id); layers[n.id] = noteLayers(n, edit, on);
-        if (edit && on && n.type !== "text") handles(n, n.type === "sline", 2);
+        if (FL.isFl(n)) return; var on = isOn(n.id); layers[n.id] = noteLayers(n, edit, on);
+        if (edit && on && n.type !== "text") handles(n, n.type === "sline" || n.type === "fl", 2);
       });
       var pm = function (arr, cls, lbl) {
         arr.forEach(function (p, i) {
@@ -9788,6 +9943,9 @@ var FOTO = (function () {
           put(AD.ll([(l.pts[bj - 1][0] + l.pts[bj][0]) / 2, (l.pts[bj - 1][1] + l.pts[bj][1]) / 2]), lb.lines && lb.lines[i], "c rot", Math.round(an * 10) / 10, (isOn(l.id) ? 1000 : 0) + 500 + Math.min(400, Math.round(effLen(l.pts) || 0)), lenOf(lb.lines && lb.lines[i])); });
         [["pts", M.pts], ["sond", M.sond], ["wl", M.wl], ["geb", M.geb]].forEach(function (a, k) { a[1].forEach(function (p, i) { put(AD.ll(p.pt), lb[a[0]] && lb[a[0]][i], "r", null, (isOn(p.id) ? 1000 : 0) + 300 - k * 10); }); });
         M.areas.forEach(function (f, i) { if (f.pts.length < 3) return; var cx = 0, cy = 0; f.pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); put(AD.ll([cx / f.pts.length, cy / f.pts.length]), lb.areas && lb.areas[i], "c", null, (isOn(f.id) ? 1000 : 0) + 100); });
+        FL.list(M).forEach(function (n) { if (n.pts.length < 2) return; var bj = 1, bd = -1; for (var j = 1; j < n.pts.length; j++) { var dd = Math.hypot(n.pts[j][0] - n.pts[j - 1][0], n.pts[j][1] - n.pts[j - 1][1]); if (dd > bd) { bd = dd; bj = j; } }   /* Fremdleitung: Medium · Ø · Überdeckung (unbekannt mit ?) */
+          var pa = map.latLngToLayerPoint(AD.ll(n.pts[bj - 1])), pb = map.latLngToLayerPoint(AD.ll(n.pts[bj])), an = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI; if (an > 90) an -= 180; if (an < -90) an += 180;
+          put(AD.ll([(n.pts[bj - 1][0] + n.pts[bj][0]) / 2, (n.pts[bj - 1][1] + n.pts[bj][1]) / 2]), FL.label(n, FL.par(M), tt), "c rot kmflb", Math.round(an * 10) / 10, (isOn(n.id) ? 1000 : 0) + 200, FL.medName(n.med, tt)); });
         declutter();
       }
       if (rul.length) { var rl = rul.map(AD.ll); if (rl.length > 1) { L.polyline(rl, { color: "#fff", weight: 6, interactive: false }).addTo(grp); L.polyline(rl, { color: "#1a1c1e", weight: 2.5, dashArray: "7 5", interactive: false }).addTo(grp); }
@@ -10505,8 +10663,19 @@ var FOTO = (function () {
         btns(r, f.id); return r;
       };
       M.areas.forEach(function (f, i) { h.appendChild(row_areas(f, i)); });
+      var row_fl = function (n, k) {   /* Fremdleitung: Medium, Ø, Überdeckung, Werk; darunter die Konflikte mit Swisscom-Leitungen */
+        var r = rowOf(n), F = flRes().fl[k] || {}, P = FL.par(M), t = head(r, n.nm || tt("fl_n").replace("{n}", k + 1)); t.insertAdjacentHTML("beforeend", " · " + esc(FL.medName(n.med, tt)) + " · " + fmt(lineLen(n.pts)) + " m");
+        r.appendChild(cell(tt("fl_c_med"), sel1(tt("fl_c_med"), FL.ORDER.map(function (m) { return [m, tt("fl_m_" + m)]; }), FL.med(n.med), function (v) { snap(); n.med = v; n.color = FL.col(v); draw(); rcRender(); flRowSync(); var hd = r.querySelector(".kmt b"); if (hd) hd.nextSibling.textContent = " · " + FL.medName(v, tt) + " · " + fmt(lineLen(n.pts)) + " m"; })));
+        r.appendChild(cell(tt("fl_c_t"), inp(tt("fl_c_t"), n.t || "", "kmn", function (v) { n.t = v.trim(); flSoon(); })));
+        r.appendChild(cell(tt("fl_c_dn"), inp(tt("fl_c_dn"), n.dn || "", "kmn", function (v) { n.dn = v.trim(); flSoon(); })));
+        r.appendChild(cell(tt("fl_c_name"), inp(tt("fl_c_name"), n.name || "", "kmw", function (v) { n.name = v; if (labelsOn()) draw(); }, 1)));
+        var hi = document.createElement("p"); hi.className = "hint"; hi.textContent = (F.tUnk ? tt("fl_tUnkH").replace("{t}", FL.f2(P.t)) + " " : "") + (F.dUnk ? tt("fl_dUnkH").replace("{d}", Math.round(P.d)) + " " : "") + (n.src === "pdf" ? tt("fl_srcPdf") : ""); if (hi.textContent.trim()) r.appendChild(hi);
+        var cx = document.createElement("div"); cx.className = "kmflx"; cx.setAttribute("data-flx", n.id); cx.setAttribute("aria-live", "polite"); cx.innerHTML = flItemsHtml(n.id); r.appendChild(cx);
+        btns(r, n.id); return r;
+      };
       var row_notes = function (n, i) {
-        var r = rowOf(n); head(r, tt(NT[n.type]) + " " + (i + 1));
+        if (FL.isFl(n)) return row_fl(n, FL.list(M).indexOf(n));
+        var r = rowOf(n); head(r, tt(NT[n.type]) + " " + (M.notes.filter(function (x) { return !FL.isFl(x); }).indexOf(n) + 1));
         if (n.type === "text") r.appendChild(cell(tt("km_text"), inp(tt("km_text"), n.text || "", "kmw", function (v) { n.text = v; if (layers[n.id]) draw(); }, 1)));
         if (n.type === "text" || n.type === "arrow") {
           r.appendChild(cell(tt("km_size"), sel1(tt("km_size"), [["s", tt("km_sS")], ["m", tt("km_sM")], ["l", tt("km_sLg")]], n.size || "m", function (v) { n.size = v; draw(); })));
@@ -10702,6 +10871,8 @@ var FOTO = (function () {
       if (!ok.length) svg = '<p class="none kmpfnone">' + esc(tt("pf_none")) + "</p>";
       else {
         var W = Math.max(320, Math.round(($("#kmPfSvg") ? $("#kmPfSvg").getBoundingClientRect().width : 0) || (host.clientWidth ? host.clientWidth - 330 : 640))), H = 204, ml = 46, mr = 12, mt = 10, mb = 38, hs = [];
+        var FX = flRes().items.filter(function (x) { return x.typ === "x"; }), exF = PFC.ex ? 10 : 1;   /* Kreuzungen mit Fremdleitungen (Kreis in Tiefe der Fremdleitung) */
+        D0.pcs.forEach(function (pc) { if (pc.h) FX.forEach(function (x) { if (x.lid === pc.l.id) { var hx = hAtP(pc.h.P, x.sL); if (hx != null) hs.push(hx - (x.t + x.d) * exF - 0.1); } }); });
         D0.pcs.forEach(function (pc) { if (pc.h) { pc.h.P.forEach(function (q) { hs.push(q[1]); if (!pc.l.hzArt) hs.push(q[1] - (coverOf(pc.l) + lineDN(pc.l) / 2000) * (PFC.ex ? 10 : 1)); }); var l = pc.l; if (l.hzArt && l.hzArt !== "g") { var a0 = parseFloat(l.hzH0), a1 = parseFloat(l.hzH1); if (isFinite(a0)) hs.push(a0); if (isFinite(a1)) hs.push(a1); } } });
         var hmin = Math.min.apply(null, hs), hmax = Math.max.apply(null, hs), pad = Math.max(1, (hmax - hmin) * .12); hmin -= pad; hmax += pad;
         var sx = (W - ml - mr) / (D0.total || 1), sy = (H - mt - mb) / (hmax - hmin), X = function (s) { return ml + s * sx; }, Y = function (h) { return mt + (hmax - h) * sy; };
@@ -10726,12 +10897,16 @@ var FOTO = (function () {
             o += art === "luft" ? '<path class="pfa" d="M' + xa + " " + y0 + " Q" + (xa + xb) / 2 + " " + ((y0 + y1) / 2 + 2 * f) + " " + xb + " " + y1 + '"/>' : '<line class="pfa pfb" x1="' + xa + '" y1="' + y0 + '" x2="' + xb + '" y2="' + y1 + '"/>';
           }
         });
+        var flAny = false;
+        D0.pcs.forEach(function (pc) { if (!pc.h) return; FX.forEach(function (x) { if (x.lid !== pc.l.id) return; var hx = hAtP(pc.h.P, x.sL); if (hx == null) return; flAny = true;
+          var cxp = X(pc.off + x.sL), cyp = Y(hx - (x.t + x.d / 2) * exF), rr = Math.max(3.5, x.d / 2 * exF * sy), ring = x.lvl === "r" ? "#b8332a" : x.lvl === "y" ? "#b25e00" : FL.col(x.med);
+          o += '<g class="pffl ' + x.lvl + '"><line x1="' + cxp.toFixed(1) + '" y1="' + Y(hx).toFixed(1) + '" x2="' + cxp.toFixed(1) + '" y2="' + (cyp - rr).toFixed(1) + '" stroke="' + FL.col(x.med) + '" stroke-width="1" stroke-dasharray="2 2"/><circle cx="' + cxp.toFixed(1) + '" cy="' + cyp.toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="' + FL.col(x.med) + '" fill-opacity=".35" stroke="' + ring + '" stroke-width="' + (x.lvl === "ok" ? 1.5 : 2.5) + '"' + (x.tUnk ? ' stroke-dasharray="3 2"' : "") + "><title>" + esc(FL.txt(x, tt)) + "</title></circle></g>"; }); });
         D0.pcs.forEach(function (pc, i) {
           var nodes = []; if (i < D0.pcs.length - 1) { var p = M.pts.filter(function (q) { return q.id === pc.l.e; })[0]; if (p) nodes.push([p, pc.off + pc.L, true]); } if (i === 0 && pc.l.s) { var p0 = M.pts.filter(function (q) { return q.id === pc.l.s; })[0]; if (p0) nodes.push([p0, pc.off, false]); } if (i === D0.pcs.length - 1 && pc.l.e) { var p1 = M.pts.filter(function (q) { return q.id === pc.l.e; })[0]; if (p1) nodes.push([p1, pc.off + pc.L, false]); }
           nodes.forEach(function (nd) { var p = nd[0], s = nd[1], hh = hAtP((pc.h || {}).P, s - pc.off) , nx = D0.pcs[i + 1]; if (hh == null && nx && nx.h) hh = hAtP(nx.h.P, 0); var y = hh != null ? Y(hh) : (H - mb + mt) / 2, nr = M.pts.indexOf(p) + 1;
             o += '<g class="pfm' + (nd[2] ? "" : " pffix") + '" data-p="' + p.id + '" transform="translate(' + X(s).toFixed(1) + ' 0)"' + (nd[2] ? ' tabindex="0" role="button" aria-label="' + esc(tt("pf_sch").replace("{n}", nr).replace("{s}", f1(s)) + (nd[2] ? " – " + tt("pf_key") : "")) + '"' : "") + '><line class="pfv" x1="0" y1="' + mt + '" x2="0" y2="' + (H - mb) + '"/><rect x="-8" y="' + (y - 8).toFixed(1) + '" width="16" height="16" rx="3"/><text x="0" y="' + (y + 4).toFixed(1) + '" text-anchor="middle">' + nr + "</text></g>"; });
         });
-        o += '<line class="pfcur" id="kmPfCur" x1="0" y1="' + mt + '" x2="0" y2="' + (H - mb) + '" hidden/></svg><div class="pftip" id="kmPfTip" aria-hidden="true">&nbsp;</div><div class="pflg"><span class="pflg1 g">' + esc(tt("pf_lg_t")) + '</span> <span class="pflg1 r">' + esc(tt("pf_lg_r")) + (PFC.ex ? " (" + esc(tt("pf_ex")) + ")" : "") + '</span> <span class="pflg1 a">' + esc(tt("pf_lg_a")) + '</span>' + (plan ? "" : ' <span class="pflg1 bdb">' + esc(tt("km_pal_belag")) + '</span> <span class="pflg1 bdw">' + esc(tt("km_pal_wiese")) + '</span> <span class="pflg1 bdg">' + esc(tt("av_geb")) + '</span> <span class="pflgs">(' + esc(tt("pf_bdSrc")) + ")</span>") + '</div>';
+        o += '<line class="pfcur" id="kmPfCur" x1="0" y1="' + mt + '" x2="0" y2="' + (H - mb) + '" hidden/></svg><div class="pftip" id="kmPfTip" aria-hidden="true">&nbsp;</div><div class="pflg"><span class="pflg1 g">' + esc(tt("pf_lg_t")) + '</span> <span class="pflg1 r">' + esc(tt("pf_lg_r")) + (PFC.ex ? " (" + esc(tt("pf_ex")) + ")" : "") + '</span> <span class="pflg1 a">' + esc(tt("pf_lg_a")) + '</span>' + (flAny ? ' <span class="pflg1 fl">' + esc(tt("pf_lg_fl")) + "</span>" : "") + (plan ? "" : ' <span class="pflg1 bdb">' + esc(tt("km_pal_belag")) + '</span> <span class="pflg1 bdw">' + esc(tt("km_pal_wiese")) + '</span> <span class="pflg1 bdg">' + esc(tt("av_geb")) + '</span> <span class="pflgs">(' + esc(tt("pf_bdSrc")) + ")</span>") + '</div>';
         svg = o;
       }
       host.innerHTML = '<div class="kmpfmain">' + svg + '</div><div class="kmpfin">' + ctl + '<table class="kmpft"><tbody>' + rows + "</tbody></table></div></div>";
@@ -10854,8 +11029,24 @@ var FOTO = (function () {
         var dm = Infinity; M.pts.forEach(function (p) { dm = Math.min(dm, AD.dist(p.pt, g.pt)); });
         if (!M.pts.length) it.push([g.id, "y", tt("rc_geb_none").replace("{n}", i + 1)]); else if (dm > 250) it.push([g.id, "y", tt("rc_geb_far").replace("{n}", i + 1).replace("{d}", f1(dm))]);
       });
+      flRes().items.forEach(function (x) { if (x.lvl !== "ok") it.push([x.fid, x.lvl, FL.txt(x, tt), 0, null, x.pt.slice(), "zp"]); });   /* Fremdleitungen: Kreuzungen/Annäherungen (rot zu knapp, gelb Tiefe unbekannt), Nadel am Ort */
       return it;
     }
+    /* Fremdleitungen (30.12.2026): Prüfung über FL.calc (src/fl.js), zwischengespeichert bis sich Linien, Fremdleitungen oder Prüfwerte ändern */
+    var flCache = { k: null, r: null };
+    function flRes() {
+      var sc = plan ? (cal && cal.scale ? cal.scale : 0) : 1, fls = FL.list(M);
+      var key = fls.length && sc ? JSON.stringify([M.lines.map(function (l) { return [l.id, l.pts, l.cfg, l.pfC, l.hzArt, l.rohr && l.rohr.dn]; }), fls, M.flc || null, sc]) : "0|" + fls.length;
+      if (key !== flCache.k) flCache = { k: key, r: FL.calc(sc ? M : { notes: M.notes, flc: M.flc }, { cfgOf: cfgOf, pipeList: pipeList, kve: typeof KVE !== "undefined" ? KVE : null, sc: sc || 1 }) };
+      return flCache.r;
+    }
+    var flTm = null, flParOpen = false, flcSn = false;
+    function flSoon() { clearTimeout(flTm); flTm = setTimeout(function () { if (!dlg.open) return; draw(); rcRender(); if (PF.on) pfRender(); flRowSync(); sumRender(); }, 450); }
+    function flItemsHtml(id) {   /* Konflikte einer Fremdleitung (Eigenschaften): Klick zeigt den Ort */
+      var its = flRes().items.filter(function (x) { return x.fid === id; }), ic = { r: "⛔ ", y: "⚠ ", ok: "✓ " };
+      return its.length ? '<ul class="kmmissl">' + its.map(function (x) { return '<li><button type="button" class="btn ghost small kmrc ' + (x.lvl === "ok" ? "i" : x.lvl) + '" data-z="' + esc(x.fid) + '" data-zp="' + x.pt[0] + "," + x.pt[1] + '">' + ic[x.lvl] + esc(FL.txt(x, tt)) + "</button></li>"; }).join("") + "</ul>" : '<p class="hint">' + esc(tt(M.lines.some(function (l) { return l.pts.length > 1; }) ? "fl_none" : "fl_noLines")) + "</p>";
+    }
+    function flRowSync() { [].slice.call(dlg.querySelectorAll("[data-flx]")).forEach(function (d) { d.innerHTML = flItemsHtml(d.getAttribute("data-flx")); }); }
     var rcSeen = null;
     function rcLive(it) {   /* neue Prüfmeldungen beim Zeichnen sofort einblenden (rot und Rohrbilanz) */
       var cur0 = {}; it.forEach(function (x) { cur0[x[2]] = x; }); var old = rcSeen; rcSeen = cur0; if (!old || !dlg.open) return;
@@ -10875,7 +11066,14 @@ var FOTO = (function () {
     }
     function rcRender() {
       var h = $("#kmChk"); if (!h) return; var it = rcCheck(), ic = { r: "⛔ ", y: "⚠ ", i: "ℹ " }; rcLive(it); rcMarks(it);
-      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + '</h3><label class="kmbl kmrcmap"><input type="checkbox" data-rcmap="1"' + (RCMAP ? " checked" : "") + "> " + esc(tt("rc_map")) + "</label>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\">" + ic[x[1]] + esc(x[2]) + "</button>" + (x[4] ? "<button type=\"button\" class=\"btn small kmrcfix\" data-rcfix=\"" + x[0] + "\">" + esc(tt("rc_fix").replace("{t}", x[4].toFixed(2))) + "</button>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
+      h.innerHTML = "<h3>" + esc(tt("rc_h").replace("{n}", it.length)) + '</h3><label class="kmbl kmrcmap"><input type="checkbox" data-rcmap="1"' + (RCMAP ? " checked" : "") + "> " + esc(tt("rc_map")) + "</label>" + (it.length ? "<ul class=\"kmmissl\">" + it.map(function (x) { return "<li><button type=\"button\" class=\"btn ghost small kmrc " + x[1] + "\" data-z=\"" + x[0] + "\"" + (x[6] === "zp" && x[5] ? " data-zp=\"" + x[5][0] + "," + x[5][1] + "\"" : "") + ">" + ic[x[1]] + esc(x[2]) + "</button>" + (x[4] ? "<button type=\"button\" class=\"btn small kmrcfix\" data-rcfix=\"" + x[0] + "\">" + esc(tt("rc_fix").replace("{t}", x[4].toFixed(2))) + "</button>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="none">' + esc(tt("rc_ok")) + "</p>") + '<p class="hint">' + esc(tt("rc_src")) + "</p>";
+      if (FL.list(M).length) {   /* Prüfwerte Fremdleitungen (je Projekt, leer = Vorgabe 0.20 m / 0.80 m / 100 mm) */
+        var P = FL.par(M), c0 = M.flc || {}, fo = document.activeElement && h.contains(document.activeElement) ? document.activeElement.getAttribute("data-flc") : null;
+        h.insertAdjacentHTML("beforeend", '<details class="kmflpar"' + (flParOpen ? " open" : "") + "><summary>" + esc(tt("fl_par_h")) + " · " + esc(tt("fl_par_sum").replace("{a}", FL.f2(P.a)).replace("{t}", FL.f2(P.t)).replace("{d}", Math.round(P.d))) + '</summary><div class="kmpfh">' +
+          [["a", "fl_par_a", FL.f2(FL.DEF.a)], ["t", "fl_par_t", FL.f2(FL.DEF.t)], ["d", "fl_par_d", String(FL.DEF.d)]].map(function (q) { return "<label>" + esc(tt(q[1])) + ' <input type="text" inputmode="decimal" size="5" data-flc="' + q[0] + '" value="' + esc(c0[q[0]] != null ? c0[q[0]] : "") + '" placeholder="' + q[2] + '"></label>'; }).join(" ") +
+          '</div><p class="hint">' + esc(tt("fl_rules")) + '</p><p class="hint">' + esc(tt("fl_disc")) + "</p></details>");
+        if (fo) { var ag = h.querySelector('[data-flc="' + fo + '"]'); if (ag) { ag.focus(); try { ag.setSelectionRange(ag.value.length, ag.value.length); } catch (x) { } } }
+      }
     }
     /* Vorschläge: Schächte an Knicken und im Richtabstand, Werklöcher an Abzweigen */
     function sugCompute() {
@@ -11169,10 +11367,10 @@ var FOTO = (function () {
     /* Legende der Linienarten (Bildschirm) */
     function legend() {
       var e = $("#kmLeg"); if (!e) return; var sf = {}; M.lines.forEach(function (l) { if (l.pts.length > 1) sf[cfgOf(l).fl || ""] = 1; });
-      var ks = Object.keys(sf).filter(function (k) { return k; }), ty = {}; M.pts.forEach(function (p) { if (p.typ) ty[p.typ] = shaftSpec(p); }); var tk = Object.keys(ty); e.hidden = !(ks.length || tk.length);
+      var ks = Object.keys(sf).filter(function (k) { return k; }), ty = {}; M.pts.forEach(function (p) { if (p.typ) ty[p.typ] = shaftSpec(p); }); var tk = Object.keys(ty), fm = {}; FL.list(M).forEach(function (n) { fm[FL.med(n.med)] = 1; }); var fk = FL.ORDER.filter(function (k) { return fm[k]; }); e.hidden = !(ks.length || tk.length || fk.length);
       var shl = tk.map(function (id) { var sp = ty[id], sh = sp.sh === "circle" ? '<circle cx="11" cy="8" r="6"' : sp.sh === "diamond" ? '<polygon points="11,2 19,8 11,14 3,8"' : '<rect x="3" y="3" width="16" height="10"'; return '<span class="kmlg1"><svg width="22" height="16" aria-hidden="true">' + sh + ' fill="#fff" stroke="#0a4f55" stroke-width="1.6"' + (sp.dash ? ' stroke-dasharray="3 2"' : "") + "/>" + (sp.cross ? '<line x1="3" y1="3" x2="19" y2="13" stroke="#0a4f55"/><line x1="19" y1="3" x2="3" y2="13" stroke="#0a4f55"/>' : "") + "</svg> " + esc(id + (id === "OTHER" ? "" : " " + sp.l.toFixed(2) + "×" + sp.w.toFixed(2))) + "</span>"; }).join("");
       var bnd = (BAND_ON && M.lines.length) || (PIT_ON && (M.pts.length || M.wl.length || M.sond.length)) ? '<span class="kmlg1"><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="2" x2="32" y2="2" stroke="#6f7f87" stroke-width="1.3" stroke-dasharray="6 5"/><line x1="2" y1="8" x2="32" y2="8" stroke="#6f7f87" stroke-width="1.3" stroke-dasharray="6 5"/></svg> ' + esc(tt("km_band")) + "</span>" : "";
-      e.innerHTML = shl + bnd + ks.map(function (k) { var st = LSTY[k]; return '<span class="kmlg1"><svg width="34" height="8" aria-hidden="true"><line x1="2" y1="4" x2="32" y2="4" stroke="' + st[0] + '" stroke-width="3"' + (st[1] ? ' stroke-dasharray="' + st[1] + '"' : "") + (st[1] === "1 7" ? ' stroke-linecap="round"' : "") + "/></svg> " + esc(tt("km_s_" + k)) + "</span>"; }).join("");
+      e.innerHTML = shl + bnd + fk.map(function (k) { var d = FL.dash(k); return '<span class="kmlg1"><svg width="34" height="8" aria-hidden="true"><line x1="2" y1="4" x2="32" y2="4" stroke="' + FL.col(k) + '" stroke-width="3"' + (d ? ' stroke-dasharray="' + d + '"' : "") + "/></svg> " + esc(tt("fl_lg").replace("{m}", tt("fl_m_" + k))) + "</span>"; }).join("") + ks.map(function (k) { var st = LSTY[k]; return '<span class="kmlg1"><svg width="34" height="8" aria-hidden="true"><line x1="2" y1="4" x2="32" y2="4" stroke="' + st[0] + '" stroke-width="3"' + (st[1] ? ' stroke-dasharray="' + st[1] + '"' : "") + (st[1] === "1 7" ? ' stroke-linecap="round"' : "") + "/></svg> " + esc(tt("km_s_" + k)) + "</span>"; }).join("");
     }
     function sumRender() {
       var h = $("#kmSum"); if (!h) return; var ls = M.lines.filter(function (l) { return l.pts.length > 1; }), tot = ls.reduce(function (a, l) { return a + effLen(l.pts); }, 0), f0 = function (x) { return Math.round(x).toLocaleString("de-CH"); }, nm = (($("#kmMiss ul") || {}).children || []).length, nw = 0;
@@ -11235,7 +11433,7 @@ var FOTO = (function () {
         el.textContent = nn == null ? "" : tt("km_cost").replace("{v}", f0(nn)); if (ef) { ef.textContent = nn == null ? "" : tt("km_costf").replace("{n}", f0(nn)).replace("{b}", bb == null ? "–" : f0(bb)) + (v && typeof v === "object" && v.o ? " · ⚠ " + tt("km_costOff").replace("{n}", v.o) : ""); ef.title = nn == null ? "" : tt("km_cost").replace("{v}", f0(nn)); }
         if (LY) lyRender(v); sumRender(); }, 500);
     }
-    function newNote(type, pts) { snap(); var n = { id: nid("n"), type: type, pts: pts, color: noteCol, text: type === "text" ? "Text" : "", size: "m" }; M.notes.push(n); sel = { id: n.id }; return n; }
+    function newNote(type, pts) { snap(); var n = type === "fl" ? FL.mk({ id: nid("n"), pts: pts, med: flMed }) : { id: nid("n"), type: type, pts: pts, color: noteCol, text: type === "text" ? "Text" : "", size: "m" }; M.notes.push(n); sel = { id: n.id }; return n; }
     /* ---------- Marker-Katalog (Vorbelegung), Auswertung, Fang- und Zeichenhilfen, Koordinate/Massstab ---------- */
     var snapSt = { pt: true, ln: true, rect: true, ortho: false }; try { var sv0 = JSON.parse(localStorage.getItem("lvd-km-snap") || "null"); if (sv0 && typeof sv0 === "object") snapSt = Object.assign(snapSt, sv0); } catch (e) { }
     var PRESETS = ["1×K55", "2×K55", "3×K55", "4×K55", "1×K100", "2×K100", "3×K100", "1×K100 + 1×K55", "2×K100 + 3×K55"];
@@ -11408,9 +11606,9 @@ var FOTO = (function () {
         if (!fa) { fa = { id: nid("f"), pts: [], rid: null, belag: JSON.parse(JSON.stringify(opt.defBelag)), fl: ["pflaster", "wiese"].indexOf(lastCfg.fl) >= 0 ? lastCfg.fl : "", ab: "" }; M.areas.push(fa); curA = fa.id; sel = { id: fa.id }; }
         fa.pts.push(c); refresh(); return;
       }
-      if (mode === "sline") {
+      if (mode === "sline" || mode === "fl") {   /* Notizlinie bzw. Fremdleitung (Werkleitung eines anderen Werks, 30.12.2026): Klick = Punkt, Doppelklick/Enter = Ende */
         var sn = curN && byId(M.notes, curN);
-        if (!sn) { sn = newNote("sline", [c]); curN = sn.id; } else { snap(); sn.pts.push(c); }
+        if (!sn) { sn = newNote(mode, [c]); curN = sn.id; } else { snap(); sn.pts.push(c); }
         refresh(); return;
       }
       if (mode === "abz") {   /* Abzweiger nur auf einer Leitung (teilt sie wie ein Schacht) */
@@ -11621,6 +11819,10 @@ var FOTO = (function () {
       if (cur === id) cur = null; if (curN === id) curN = null; if (curA === id) curA = null; sel = null; refresh();
       if (ns) toast(dlg, tt("km_delSch").replace("{n}", ns), tt("km_undoBtn"), function () { var b = $("[data-k=undo]"); if (b) b.click(); });
     }
+    function showAt(id, zp) {   /* Fremdleitungs-Konflikt: Objekt wählen und an den Ort zoomen */
+      var q = String(zp).split(",").map(Number); if (!(isFinite(q[0]) && isFinite(q[1]))) return show(id); if (findObj(id)) sel = { id: id }; msel = {};
+      map.setView(AD.ll(q), Math.min(map.getMaxZoom ? map.getMaxZoom() || 22 : 22, Math.max(map.getZoom(), plan ? 2 : 20)), { animate: false }); refresh();
+    }
     function show(id) {
       var f = findObj(id); if (!f) return; sel = { id: id }; var ps = f.o.pts || [f.o.pt];
       if (ps.length > 1) map.fitBounds(L.latLngBounds(ps.map(AD.ll)).pad(0.3), { maxZoom: plan ? 3 : 19, animate: false, paddingTopLeft: [0, topPad()] });
@@ -11653,6 +11855,7 @@ var FOTO = (function () {
       [["lines", "km_lineN", "ly_eLines"], ["pts", "km_schN", "ly_ePts"], ["wl", "km_wlN", "ly_eWl"], ["geb", "km_gebN", "ly_eGeb"], ["sond", "km_sondN", "ly_eSond"], ["areas", "km_areaN", "ly_eAreas"]].forEach(function (g) {
         o.push({ k: g[0], t: tt(g[2]), it: (M[g[0]] || []).map(function (x, i) { var nm = x.nm ? x.nm : tt(g[1]).replace("{n}", i + 1), sub = g[0] === "lines" ? fmt(effLen(x.pts)) + " m" + (pipeList(cfgOf(x)).length ? " · " + pipeTxt(cfgOf(x)) : "") : g[0] === "pts" ? (x.typ || "") : ""; var rn = x.rid && opt.recName ? opt.recName(x.rid) : ""; return { id: x.id, n: nm + (rn ? " · " + rn : ""), s: sub }; }) });
       });
+      var fls = FL.list(M); if (fls.length) { var FR = flRes(); o.push({ k: "fl", t: tt("fl_eGrp"), it: fls.map(function (x, i) { var F = FR.fl[i] || {}; return { id: x.id, n: x.nm || tt("fl_n").replace("{n}", i + 1), s: FL.medName(x.med, tt) + (F.r ? " · ⛔ " + F.r : "") + (F.y ? " · ⚠ " + F.y : "") }; }) }); }   /* Fremdleitungen mit Konfliktzahl */
       return o;
     }
     function exRender() {
@@ -11864,7 +12067,7 @@ var FOTO = (function () {
       if (oe0 && (oe0.shiftKey || oe0.ctrlKey || oe0.metaKey) && !(cur || curA || curN || tmp.length) && mode !== "geo" && mode !== "cal" && mode !== "ruler") { var hs = hitAt(e.containerPoint); if (hs) { selMod(hs.o.id, oe0.shiftKey ? "add" : "rem"); return; } }   /* 30.11.2026: Umschalt = hinzufügen, Strg = entfernen (wie CAD) */ if (mode === "edit" && t && t.closest && t.closest(".leaflet-marker-icon,.leaflet-interactive")) return; addPt(e.latlng); });
     map.on("mousemove", function (e) { var t = Date.now(); if (t - (snapPreview.t || 0) < 25) return; snapPreview.t = t; var oe = e.originalEvent; liveTip(e.latlng, oe && oe.shiftKey); }); map.on("mouseout", function () { hideTip(); if (snapLayer) snapLayer.clearLayers(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Shift") shiftDown = true; }); document.addEventListener("keyup", function (e) { if (e.key === "Shift") shiftDown = false; });
-    map.on("dblclick", function () { if (mode === "line" || mode === "sline" || mode === "area") endLine(); });
+    map.on("dblclick", function () { if (mode === "line" || mode === "sline" || mode === "fl" || mode === "area") endLine(); });
     map.boxZoom.disable();
     map.on("mousedown", function (e) {   /* Rahmenauswahl (Bearbeiten-Modus): Umschalt + Aufziehen wählt alle Objekte, die ganz im Rahmen liegen */
       var oe = e.originalEvent; if (mode !== "edit" || !oe || !oe.shiftKey || oe.button) return; L.DomEvent.stop(oe); map.dragging.disable();
@@ -11910,7 +12113,7 @@ var FOTO = (function () {
         var k2 = ob.dataset.ov, st = parseFloat(String($("#kmStep").value).replace(",", ".")) || 1;
         if (k2 === "tr") { transfer(); return; }
         if (k2 === "vis") { if (!ovl || !ovl.img) { toast(dlg, tt("ov_none")); return; } OVHIDE = !OVHIDE; dlg.querySelectorAll("[data-ov=vis]").forEach(function (b) { b.setAttribute("aria-pressed", OVHIDE ? "true" : "false"); });   /* Umschalter: Text bleibt, Zustand über aria-pressed (auch in der Multifunktionsleiste) */ ovDraw(true); return; }
-        if (k2 === "x") { ov0 = JSON.stringify(ovl); ovl = null; ovDraw(); refresh(); return; }
+        if (k2 === "x") { ov0 = JSON.stringify(ovl); ovl = null; ovVec = null; ovDraw(); refresh(); return; }
         if (!ovl) return; ov0 = JSON.stringify(ovl);
         if (k2 === "c") { var cc = map.getCenter(), ee = toLV95(cc.lat, cc.lng); ovl.E = ee[0]; ovl.N = ee[1]; }
         else if (k2 === "l") ovl.E -= st; else if (k2 === "r") ovl.E += st; else if (k2 === "u") ovl.N += st; else if (k2 === "d") ovl.N -= st;
@@ -11932,11 +12135,11 @@ var FOTO = (function () {
       var ftb = e.target.closest("[data-foto],[data-fv]"); if (ftb) { if (ftb.dataset.foto) ftPickObj(ftb.dataset.foto); else ftView(ftb.dataset.fv); return; }
       var b = e.target.closest("[data-k],[data-z],[data-d],[data-n]"); if (!b) return; askHide();
       if (b.dataset.n) { var nn = b.dataset.n.split("|"); return nudge(nn[0], nn[1]); }
-      if (b.dataset.z) return show(b.dataset.z); if (b.dataset.d) return del(b.dataset.d);
+      if (b.dataset.z) return b.dataset.zp ? showAt(b.dataset.z, b.dataset.zp) : show(b.dataset.z); if (b.dataset.d) return del(b.dataset.d);
       var k = b.getAttribute("data-k");
       if ((/^m(ruler|line|pt|abz|sond|text|arrow|sline|rect|area|wl|geb)$/.test(k) && mode !== k.slice(1)) || k === "route") lastCmd = {   /* nur beim Einschalten merken (sonst «Wiederholen: Zeichnen aktiv») */ k: k, t: String(b.getAttribute("aria-label") || b.getAttribute("title") || b.textContent).replace(/\s+/g, " ").trim().slice(0, 40) };
       if (k === "close") { if (LY) lyGo("proj"); else close(); }
-      else if (/^m(geo|ruler|line|pt|abz|sond|cal|edit|paint|text|arrow|sline|rect|area|wl|geb)$/.test(k)) { var m = k.slice(1); if (m === "geo") { useParcel(); ov0 = JSON.stringify(ovl); if (ovl && !gcpKeep && ovl.gcp && ovl.gcp.length) { var oG = JSON.stringify(ovl.gcp); ovl.gcp = []; ovl.rms = null; toast(dlg, tt("ov_gNew"), tt("km_undoBtn"), function () { if (ovl) { ovl.gcp = JSON.parse(oG); gcp = ovl.gcp; gcpPanel(); refresh(); } }); } gcp = ovl ? (ovl.gcp = ovl.gcp || []) : []; gcpStay = gcpKeep; gcpKeep = false; setTimeout(gcpPanel, 0); }   /* «Passpunkte setzen» = neue Ausrichtung; «Passpunkt hinzufügen» verfeinert */ if (m === "ruler") rul = []; hideTip(); if (mode === "line" || mode === "sline" || mode === "area") endLine(); tmp = []; calPts = []; if (plan) $("#kmCalF").hidden = true; mode = mode === m ? "" : m; paintMode(); refresh(); }
+      else if (/^m(geo|ruler|line|pt|abz|sond|cal|edit|paint|text|arrow|sline|rect|area|wl|geb|fl)$/.test(k)) { var m = k.slice(1); if (m === "geo") { useParcel(); ov0 = JSON.stringify(ovl); if (ovl && !gcpKeep && ovl.gcp && ovl.gcp.length) { var oG = JSON.stringify(ovl.gcp); ovl.gcp = []; ovl.rms = null; toast(dlg, tt("ov_gNew"), tt("km_undoBtn"), function () { if (ovl) { ovl.gcp = JSON.parse(oG); gcp = ovl.gcp; gcpPanel(); refresh(); } }); } gcp = ovl ? (ovl.gcp = ovl.gcp || []) : []; gcpStay = gcpKeep; gcpKeep = false; setTimeout(gcpPanel, 0); }   /* «Passpunkte setzen» = neue Ausrichtung; «Passpunkt hinzufügen» verfeinert */ if (m === "ruler") rul = []; hideTip(); if (mode === "line" || mode === "sline" || mode === "fl" || mode === "area") endLine(); tmp = []; calPts = []; if (plan) $("#kmCalF").hidden = true; mode = mode === m ? "" : m; paintMode(); refresh(); }
       else if (k === "avfl") avFl();
       else if (k === "newproj") newProj();
       else if (k === "center") addPt(map.getCenter());
@@ -11998,6 +12201,11 @@ var FOTO = (function () {
     { var ko = $("#kmObj"), kot = 0; if (ko) { ko.addEventListener("change", function () { costSoon(); }); ko.addEventListener("input", function () { clearTimeout(kot); kot = setTimeout(costSoon, 300); }); } }
     var fa0 = $("#kmFoldAll"); if (fa0) fa0.addEventListener("click", function () { var all = fa0.dataset.all === "1"; [].slice.call($("#kmObj").querySelectorAll(".kmrow")).forEach(function (r) { folded[r.getAttribute("data-rid")] = !all; }); rows(); });
     var wsel = $("#kmWlT"); if (wsel) wsel.addEventListener("change", function () { wlT = wsel.value; if (sel) { var f = findObj(sel.id); if (f && M.wl.indexOf(f.o) >= 0 && mode === "edit") { snap(); f.o.wt = wlT; refresh(); } } });
+    dlg.addEventListener("focusin", function (e) { if (e.target.closest && e.target.closest("[data-flc]")) flcSn = false; });
+    dlg.addEventListener("input", function (e) { var t = e.target.closest && e.target.closest("[data-flc]"); if (!t) return; if (!flcSn) { snap(); flcSn = true; } M.flc = M.flc || {}; var v = t.value.trim(); if (v) M.flc[t.getAttribute("data-flc")] = v; else delete M.flc[t.getAttribute("data-flc")]; flSoon(); });
+    dlg.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("kmflpar")) flParOpen = e.target.open; }, true);
+    var fsel = $("#kmFlMed"); if (fsel) { fsel.value = flMed; fsel.addEventListener("change", function () { flMed = fsel.value; try { localStorage.setItem("lvd-km-flmed", flMed); } catch (e) { }   /* Medium für neue Fremdleitungen (UI-Einstellung); gewählte Fremdleitung im Bearbeiten-Modus übernimmt es */
+      if (sel) { var f = findObj(sel.id); if (f && FL.isFl(f.o) && mode === "edit") { snap(); f.o.med = flMed; f.o.color = FL.col(flMed); refresh(); } } }); }
     var bs = $("#kmBase");
     function fillBase() {   /* Umschalter swisstopo / geo.admin.ch: zeigt nur die Optionen des gewählten Anbieters */
       if (!bs) return; var pv = provOf(base); bs.innerHTML = PROV[pv].map(function (o) { return '<option value="' + o[0] + '">' + esc(tt(o[1])) + "</option>"; }).join(""); bs.value = base;
@@ -12102,7 +12310,7 @@ var FOTO = (function () {
     if (!plan) {
       var ovMsg = function (k, err) { var m = $("#kmOvMsg"); m.textContent = k ? tt(k) : ""; m.className = "hint" + (err ? " reqmsg" : ""); };
       var setOvl = function (r, ratioMpp) {
-        var c = map.getCenter(), e = toLV95(c.lat, c.lng); ov0 = JSON.stringify(ovl);
+        var c = map.getCenter(), e = toLV95(c.lat, c.lng); ov0 = JSON.stringify(ovl); ovVec = r.vec && r.vec.length ? r.vec : null;
         ovl = { img: r.img, w: r.w, h: r.h, E: e[0], N: e[1], rot: 0, mpp: ratioMpp || Math.max(0.05, 200 / r.w), op: 0.6, auto: ratioMpp ? r.ratio : 0 }; $("#kmOvD").open = true; refresh(); requestAnimationFrame(function () { requestAnimationFrame(function () { try { map.invalidateSize({ animate: false }); fitAll(); ovDraw(); } catch (x) { } }); });
         ovMsg(ratioMpp ? "ov_loadedAuto" : "ov_loaded"); if (ratioMpp) $("#kmOvMsg").textContent = tt("ov_loadedAuto").replace("{r}", r.ratio); $("#kmOvD").open = true;
         ovAuto(r, ratioMpp);
@@ -12151,7 +12359,7 @@ var FOTO = (function () {
       });
       $("#kmOvF").addEventListener("change", function (e) {
         var file = e.target.files[0]; if (!file) return; ovMsg("pl_reading");
-        planSource(file).then(function (src) {
+        planSource(file, { vec: true }).then(function (src) {
           var go = function (n) { return src.render(n).then(function (r) { setOvl(r, r.mpp); }); };
           if (src.pages > 1) { var pg = +(prompt(tt("pl_page") + " (1–" + src.pages + ")", "1") || 1); go(Math.min(Math.max(1, pg), src.pages)); } else go(1);
         }).catch(function () { ovMsg("pl_err", 1); });
@@ -12164,6 +12372,7 @@ var FOTO = (function () {
         else if (k.dataset.gk === "end") { mode = ""; dlg.querySelectorAll("[data-k=mgeo]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); gcpPanel(); refresh(); }
         else if (k.dataset.gk === "clr") { var o0 = JSON.stringify(ovl); ovl.gcp = []; gcp = ovl.gcp; ovl.rms = null; gcpPanel(); refresh(); toast(dlg, tt("ov_gClrDone"), tt("km_undoBtn"), function () { ovl = JSON.parse(o0); gcp = ovl.gcp || []; ovDraw(); gcpPanel(); refresh(); }); } });
       $("#kmOvD").addEventListener("toggle", function () { gcpDraw(); });
+      $("#kmOvFl").addEventListener("click", function () { flPdfOpen(); });
       var pb = $("#kmOvPlan"); pb.disabled = !(opt.planImg && opt.planImg.img);
       pb.addEventListener("click", function () { var P = opt.planImg; setOvl({ img: P.img, w: P.w, h: P.h, grid: P.grid || null, words: P.words || [] }, P.cal && P.cal.scale ? P.cal.scale : 0); ovl.ref = "plan"; });
       $("#kmOvO").addEventListener("input", function (e) { if (ovl) { ovl.op = e.target.value / 100; ovDraw(); } });
@@ -12205,7 +12414,8 @@ var FOTO = (function () {
 /* 3D-Ansicht (swisstopo): Gelände und Luftbild als 3D-Szene (CesiumJS), Leitungen, Schächte, Werklöcher, Sondagen, Flächen und Aushubgruben des Projekts als Überlagerung auf dem Gelände.
    Schweizweit (swisstopo und GWR, frei nutzbar mit Quellenangabe): 3D-Gebäude mit Gebäudeinfo per Klick (Objektart, Höhe, EGID und Adresse aus dem GWR), 3D-Bäume (Vegetation), Schattenwurf nach Datum und Uhrzeit (Schweizer Zeit).
    Nur am Computer (kein Handy). Die Bibliothek wird erst beim Öffnen nachgeladen. Bild für den Projektbericht: «Ansicht übernehmen».
-   Daten (WGS84, [Breite, Länge]): { lines:[[ll]], pts:[{p:ll, l:text}], wl:[{p,l}], sond:[{p,l}], areas:[[ll]], pits:[[ll]] } */
+   Daten (WGS84, [Breite, Länge]): { lines:[[ll]], pts:[{p:ll, l:text}], wl:[{p,l}], sond:[{p,l}], areas:[[ll]], pits:[[ll]],
+     ug:{ lines:[{p:[ll], cov, T, B, dn}], fl:[{p:[ll], t, d, c, unk, l}], cx:[{p:ll, z, lvl, t, txt}] } }  – ug: Untergrund (Tiefen in m unter Gelände, d in m, dn in mm) */
 (function () {
   "use strict";
   var VER = "1.120.0", BASE = "https://cdn.jsdelivr.net/npm/cesium@" + VER + "/Build/Cesium/";
@@ -12238,11 +12448,12 @@ var FOTO = (function () {
     var tt = o.tt, d0 = o.data || {}, all = [];
     ["lines", "areas", "pits"].forEach(function (k) { (d0[k] || []).forEach(function (a) { a.forEach(function (p) { all.push(p); }); }); });
     ["pts", "wl", "sond"].forEach(function (k) { (d0[k] || []).forEach(function (q) { all.push(q.p); }); });
+    var ug = d0.ug && ((d0.ug.lines || []).length || (d0.ug.fl || []).length) ? d0.ug : null; if (ug && !all.length) (ug.fl || []).forEach(function (f) { f.p.forEach(function (p) { all.push(p); }); });
     var old = document.getElementById("v3dDlg"); if (old) old.remove();
     var d = document.createElement("dialog"); d.id = "v3dDlg"; d.className = "v3dlg"; d.setAttribute("aria-labelledby", "v3T");
     d.innerHTML = '<div class="v3h"><h2 id="v3T">' + esc(tt("v3_title")) + '</h2><div class="v3ctl">' +
       '<label>' + esc(tt("v3_ex")) + ' <select id="v3Ex"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select></label>' +
-      '<label><input type="checkbox" id="v3Obj" checked> ' + esc(tt("v3_obj")) + '</label><label><input type="checkbox" id="v3Pit" checked> ' + esc(tt("v3_pit")) + '</label><label><input type="checkbox" id="v3Bld"> ' + esc(tt("v3_bld")) + '</label><label><input type="checkbox" id="v3Veg"> ' + esc(tt("v3_veg")) + '</label><label>' + esc(tt("v3_bOff")) + ' <input type="number" id="v3Off" value="0" step="5" min="-150" max="150" style="width:5em"> m</label>' +
+      '<label><input type="checkbox" id="v3Obj" checked> ' + esc(tt("v3_obj")) + '</label><label><input type="checkbox" id="v3Pit" checked> ' + esc(tt("v3_pit")) + '</label><label><input type="checkbox" id="v3Bld"> ' + esc(tt("v3_bld")) + '</label><label><input type="checkbox" id="v3Veg"> ' + esc(tt("v3_veg")) + '</label>' + (ug ? '<label><input type="checkbox" id="v3Ug"' + ((ug.fl || []).length ? " checked" : "") + '> ' + esc(tt("v3_ug")) + "</label>" : "") + '<label>' + esc(tt("v3_bOff")) + ' <input type="number" id="v3Off" value="0" step="5" min="-150" max="150" style="width:5em"> m</label>' +
       '<span class="v3sh"><label><input type="checkbox" id="v3Sh"> ' + esc(tt("v3_sh")) + '</label><label class="v3shx">' + esc(tt("v3_shD")) + ' <input type="date" id="v3Date" value="' + today() + '"></label><label class="v3shx">' + esc(tt("v3_shT")) + ' <input type="range" id="v3Time" min="5" max="21.5" step="0.25" value="' + Math.min(21.5, Math.max(5, new Date().getHours())) + '" aria-describedby="v3TimeO"> <output id="v3TimeO" for="v3Time">' + hhmm(Math.min(21.5, Math.max(5, new Date().getHours()))) + '</output></label></span>' +
       '<button type="button" class="btn small" id="v3Img">' + esc(tt("v3_img")) + '</button><button type="button" class="btn ghost small" id="v3X">' + esc(tt("v3_close")) + '</button></div></div>' +
       '<div class="v3m" id="v3Map"></div><p class="v3s" id="v3S" role="status"></p><p class="v3b" id="v3B" role="status" aria-live="polite" hidden></p><p class="v3c" id="v3I"></p><p class="v3c">' + esc(tt("v3_cred")) + '</p>';
@@ -12264,14 +12475,15 @@ var FOTO = (function () {
       ["change", "input"].forEach(function (ty) { d.addEventListener(ty, function () { setTimeout(rr, 0); }); });   /* jede Einstellung zeichnet einmal neu */ v.scene.globe.baseColor = C.Color.fromCssColorString("#5b6b5e");
       v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({ url: IMAGERY, tilingScheme: new C.WebMercatorTilingScheme(), maximumLevel: 19, credit: "© swisstopo" }));
       var tp = null;
-      var cand = window.__LVD_TERRAIN ? [window.__LVD_TERRAIN] : TERRAIN, tOk = false, noT = function () { if (gone) return; look(); st(tt("v3_noTerrain")); info(tt("v3_iNoT")); }, info = function (m) { var e = d.querySelector("#v3I"); if (e) e.textContent = m; };
+      var cand = window.__LVD_TERRAIN ? [window.__LVD_TERRAIN] : TERRAIN, tOk = false, tDone = false, noT = function () { if (gone) return; tDone = true; look(); st(tt("v3_noTerrain")); info(tt("v3_iNoT")); if (dsU.show) ugOn(true); }, info = function (m) { var e = d.querySelector("#v3I"); if (e) e.textContent = m; };
       /* Vorprüfung je Adresse: Nur ein Dienst mit gültiger Beschreibung (layer.json) wird eingebunden; sonst bliebe der Globus leer bzw. flach */
       function tryT(k) {
         if (k >= cand.length) { noT(); return; }
         var ac = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 8000);
         fetch(cand[k] + "layer.json", ac ? { signal: ac.signal } : {}).then(function (r) { clearTimeout(tm); if (!r.ok) throw new Error("terrain"); return r.json(); }).then(function (j) { if (!j || !j.tiles) throw new Error("terrain"); return C.CesiumTerrainProvider.fromUrl(cand[k]); })
-          .then(function (t) { if (gone) return; tp = t; tOk = true; v.terrainProvider = t; look(); info(tt("v3_iT") + " " + cand[k]); }).catch(function () { clearTimeout(tm); tryT(k + 1); });
+          .then(function (t) { if (gone) return; tp = t; tOk = true; tDone = true; v.terrainProvider = t; look(); info(tt("v3_iT") + " " + cand[k]); if (dsU.show) ugOn(true); }).catch(function () { clearTimeout(tm); tryT(k + 1); });
       }
+      var dsU = new C.CustomDataSource("ug"), ugS = null, ugTp; v.dataSources.add(dsU); dsU.show = false;
       tryT(0);
       var c3 = function (a) { var f = []; a.forEach(function (p) { f.push(p[1], p[0]); }); return C.Cartesian3.fromDegreesArray(f); };
       var dsO = new C.CustomDataSource("obj"), dsP = new C.CustomDataSource("pit"); v.dataSources.add(dsO); v.dataSources.add(dsP);
@@ -12288,10 +12500,55 @@ var FOTO = (function () {
         var mx = 0; all.forEach(function (p) { mx = Math.max(mx, Math.hypot((p[0] - la) * 111320, (p[1] - lo) * 111320 * Math.cos(la * Math.PI / 180))); });
         var hd = (d0.lines || []).filter(function (a) { return a.length > 1; })[0], head = hd ? bearing(hd[0], hd[hd.length - 1]) : 0;
         var cg = [C.Cartographic.fromDegrees(lo, la)];
-        var go = function (h) { if (gone) return; v.camera.lookAt(C.Cartesian3.fromDegrees(lo, la, h || 0), new C.HeadingPitchRange(head, C.Math.toRadians(-32), Math.max(120, mx * 3.2))); v.camera.lookAtTransform(C.Matrix4.IDENTITY); st(""); };
+        var go = function (h) { if (gone) return; try { v.scene.verticalExaggerationRelativeHeight = h || 0; } catch (x) { }   /* Überhöhung um die Geländehöhe des Projekts: bei 3× bleibt die Kamera über dem Boden */
+          v.camera.lookAt(C.Cartesian3.fromDegrees(lo, la, h || 0), new C.HeadingPitchRange(head, C.Math.toRadians(-32), Math.max(120, mx * 3.2))); v.camera.lookAtTransform(C.Matrix4.IDENTITY); st(dsU.show && ugS ? ugMsg() : ""); if (dsU.show && ugS) ugBuild(); };
         if (tp && C.sampleTerrainMostDetailed) C.sampleTerrainMostDetailed(tp, cg).then(function (r) { go(r[0].height); }, function () { go(0); }); else go(0);
       }
-      d.querySelector("#v3Ex").addEventListener("change", function (e) { try { v.scene.verticalExaggeration = parseFloat(e.target.value) || 1; } catch (x) { } });
+      d.querySelector("#v3Ex").addEventListener("change", function (e) { try { v.scene.verticalExaggeration = parseFloat(e.target.value) || 1; } catch (x) { } if (dsU && dsU.show) ugBuild(); });
+      /* Untergrund (30.12.2026): Swisscom-Rohre (Graben als Wand bis zur Sohle) und Fremdleitungen in ihrer Tiefe, Konflikte mit K-Nummer wie im Bericht.
+         Gelände durchsichtig, Kamera darf unter die Oberfläche; Linien bleiben auch hinter dem Gelände sichtbar (depthFailMaterial). Höhen: Gelände abgetastet, Überhöhung wie das Gelände (Tiefe × Faktor). */
+      var dens = function (a, step, max) { var out = [a[0]]; for (var i = 1; i < a.length; i++) { var p = a[i - 1], q = a[i], dm = Math.hypot((q[0] - p[0]) * 111320, (q[1] - p[1]) * 111320 * Math.cos(p[0] * Math.PI / 180)), n = Math.min(max, Math.max(1, Math.ceil(dm / step))); for (var k = 1; k <= n; k++) out.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); } return out; };
+      function ugSample() {
+        if (ugS && ugTp === tp) return Promise.resolve(ugS);
+        var S0 = { lines: (ug.lines || []).filter(function (L) { return L.p.length > 1; }).map(function (L) { return { L: L, p: dens(L.p, 2, 150) }; }), fl: (ug.fl || []).filter(function (F) { return F.p.length > 1; }).map(function (F) { return { F: F, p: dens(F.p, 2, 150) }; }), cx: (ug.cx || []).map(function (X) { return { X: X, p: [X.p] }; }) }, cs = [], refs = [];
+        ["lines", "fl", "cx"].forEach(function (k) { S0[k].forEach(function (o2) { o2.h = o2.p.map(function () { return 0; }); o2.p.forEach(function (q, j) { cs.push(C.Cartographic.fromDegrees(q[1], q[0])); refs.push([o2, j]); }); }); });
+        var fin = function () { ugS = S0; ugTp = tp; return S0; };
+        if (!tp || !C.sampleTerrainMostDetailed || cs.length > 8000) return Promise.resolve(fin());
+        return C.sampleTerrainMostDetailed(tp, cs).then(function (r) { refs.forEach(function (rf, i) { var c = (r && r[i]) || cs[i], h = c && isFinite(c.height) ? c.height : 0; rf[0].h[rf[1]] = h; }); return fin(); }, function () { return fin(); });
+      }
+      function ugBuild() {
+        if (!ugS) return; if (dsU.entities.removeAll) dsU.entities.removeAll(); var ex = parseFloat(d.querySelector("#v3Ex").value) || 1, NONE = C.ArcType ? C.ArcType.NONE : undefined, pet = C.Color.fromCssColorString("#0b6b72");
+        var h0 = +v.scene.verticalExaggerationRelativeHeight || 0, X = function (h) { return h0 + (h - h0) * ex; };   /* wie das Gelände: Tiefen werden mit überhöht */
+        var P = function (q, h) { return C.Cartesian3.fromDegrees(q[1], q[0], X(h)); }, dep = function (o2, z) { return o2.p.map(function (q, j) { return P(q, o2.h[j] - z); }); };
+        ugS.lines.forEach(function (o2) { var L = o2.L, z = L.cov + L.dn / 2000;
+          if (!L.bohr) dsU.entities.add({ wall: { positions: o2.p.map(function (q, j) { return P(q, o2.h[j]); }), minimumHeights: o2.h.map(function (h) { return X(h - L.T); }), maximumHeights: o2.h.map(X), material: pet.withAlpha(0.22) } });
+          dsU.entities.add({ polyline: { positions: dep(o2, z), width: 6, arcType: NONE, material: pet, depthFailMaterial: pet.withAlpha(0.85) } }); });
+        ugS.fl.forEach(function (o2) { var F = o2.F, c = C.Color.fromCssColorString(F.c), dash = function (cc) { return F.unk ? new C.PolylineDashMaterialProperty({ color: cc, dashLength: 14 }) : cc; };
+          dsU.entities.add({ polyline: { positions: dep(o2, F.t + F.d / 2), width: Math.max(4, Math.min(9, Math.round(F.d * 30))), arcType: NONE, material: dash(c), depthFailMaterial: dash(c.withAlpha(0.85)) } }); });
+        ugS.cx.forEach(function (o2) { var X = o2.X, h = o2.h[0], col = C.Color.fromCssColorString(X.lvl === "r" ? "#b8332a" : "#b25e00"), pos = P(X.p, h - X.z);
+          dsU.entities.add({ polyline: { positions: [P(X.p, h + 0.3), pos], width: 2, arcType: NONE, material: col, depthFailMaterial: col } });
+          dsU.entities.add({ position: pos, point: { pixelSize: 14, color: col, outlineColor: C.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+            label: { text: X.t, font: "700 13px sans-serif", fillColor: C.Color.WHITE, outlineColor: col, outlineWidth: 4, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20), disableDepthTestDistance: Number.POSITIVE_INFINITY } }); });
+        o.ugN = dsU.entities.values ? dsU.entities.values.length : null; rr();
+      }
+      var ugMsg = function () { return tOk ? tt("v3_ugHint") : tt("v3_noTerrain") + " " + tt("v3_ugHint"); };
+      /* Blick auf die Konflikte (sonst auf den ganzen Untergrund), flacher geneigt – nur wenn der Schalter von Hand eingeschaltet wird */
+      function ugLook() {
+        if (!C.BoundingSphere || !dsU.entities.values) return; try { ugLook0(); } catch (x) { } }
+      function ugLook0() {
+        var t0 = C.JulianDate ? C.JulianDate.now() : null, ps = [];
+        dsU.entities.values.forEach(function (e) { if (e.point && e.position) ps.push(e.position.getValue(t0)); }); if (!ps.length) dsU.entities.values.forEach(function (e) { if (e.polyline) { var a = e.polyline.positions.getValue(t0) || []; ps.push.apply(ps, a); } });
+        if (!ps.length) return; var bs = C.BoundingSphere.fromPoints(ps), L0 = (ug.lines || [])[0], hd = L0 && L0.p.length > 1 ? bearing(L0.p[0], L0.p[L0.p.length - 1]) : 0;
+        v.camera.lookAt(bs.center, new C.HeadingPitchRange(hd + Math.PI / 4, C.Math.toRadians(-20), Math.max(40, bs.radius * 2.6))); v.camera.lookAtTransform(C.Matrix4.IDENTITY); rr();
+      }
+      function ugOn(on, aim) {
+        var g = v.scene.globe; try { if (g.translucency) { g.translucency.enabled = on; g.translucency.frontFaceAlpha = 0.45; } if (C.Color && on) g.undergroundColor = C.Color.fromCssColorString("#26363a"); } catch (x) { }
+        try { v.scene.screenSpaceCameraController.enableCollisionDetection = !on; } catch (x) { }
+        dsU.show = on; o.ug = on; if (!on) { st(""); rr(); return; }
+        if (!tDone) { st(tt("v3_loading")); return; }   /* erst mit bekanntem Gelände rechnen (Höhen), der Geländeabruf ruft ugOn erneut */
+        st(tt("v3_ugLoad")); ugSample().then(function () { if (gone || !dsU.show) return; ugBuild(); st(ugMsg()); if (aim) ugLook(); });
+      }
+      var ugB = d.querySelector("#v3Ug"); if (ugB && ug) { ugB.addEventListener("change", function (e) { ugOn(e.target.checked, e.target.checked); }); if (ugB.checked) ugOn(true); }
       d.querySelector("#v3Obj").addEventListener("change", function (e) { dsO.show = e.target.checked; });
       d.querySelector("#v3Pit").addEventListener("change", function (e) { dsP.show = e.target.checked; });
       var bld = null, offB = function () { if (!bld) return; var off = parseFloat(d.querySelector("#v3Off").value) || 0, c = bld.boundingSphere && bld.boundingSphere.center; if (!c) return; var n = C.Cartesian3.normalize(c, new C.Cartesian3()); bld.modelMatrix = C.Matrix4.fromTranslation(C.Cartesian3.multiplyByScalar(n, off, new C.Cartesian3())); };
@@ -12505,7 +12762,9 @@ var PDFX = (function () {
     (m.polys || []).forEach(function (p, k) {
       var d = p.rings.map(function (r) { return r.map(function (q, j) { return (j ? " " + N(X(q[0])) + " " + N(H - Y(q[1])) + " l" : N(X(q[0])) + " " + N(H - Y(q[1])) + " m"); }).join("") + " h"; }).join(" ");
       this.pg.c.push(rgb(p.fill || [236, 241, 243]) + " rg " + rgb([107, 122, 128]) + " RG 0.6 w " + d + " B*"); }, this);
+    (m.ext || []).forEach(function (e) { var pts = e.p.map(function (q) { return [X(q[0]), Y(q[1])]; }); this.path(pts, false, null, [255, 255, 255], 3.6, true); if (e.d) this.pg.c.push("[" + e.d.map(function (v) { return N(v * 0.8); }).join(" ") + "] 0 d"); this.path(pts, false, null, e.c || [84, 110, 122], 1.6, false); if (e.d) this.pg.c.push("[] 0 d"); }, this);   /* Fremdleitungen unter den eigenen Linien */
     (m.lines || []).forEach(function (l) { var pts = l.map(function (q) { return [X(q[0]), Y(q[1])]; }); this.path(pts, false, null, [255, 255, 255], 5.5, true); this.path(pts, false, null, [11, 107, 114], 2.4, true); }, this);
+    (m.marks || []).forEach(function (t) { var lw = tw(enc(t.t), 7, true) + 6; this.rect(X(t.x) - lw / 2, Y(t.y) - 5.5, lw, 11, t.c || [184, 51, 42], [255, 255, 255], 0.8); this.text(t.t, X(t.x), Y(t.y) - 4, { size: 7, bold: true, align: "c", color: [255, 255, 255] }); }, this);   /* Konflikte (K-Nummern) */
     (m.labels || []).forEach(function (t) { var lw = tw(enc(t.t), 8.5, true) + 4; this.rect(X(t.x) - lw / 2, Y(t.y) - 6.5, lw, 11, [255, 255, 255]); this.text(t.t, X(t.x), Y(t.y) - 5, { size: 8.5, bold: true, align: "c", color: [16, 41, 44] }); }, this);
     this.clipEnd();
     var step = [5, 10, 20, 50, 100, 200, 500, 1000, 2000].filter(function (v) { return v * s <= w * 0.3; }).pop() || 5, by = top + h - 8;
@@ -13039,6 +13298,276 @@ var KT = (function () {
   var tKey = function (k) { return typeof window !== "undefined" && window.__LVD && window.__LVD.tt ? window.__LVD.tt(k) : k; };
   return { calc: calc, active: active, isKoop: isKoop, pn: pn, r2: r2, SHARED: SHARED, nameKey: nameKey };
 })();
+
+</script>
+<script id="fl">
+/* =====================================================================
+   Fremdleitungen (Werkleitungen anderer Werke) und Konfliktprüfung gegen die Swisscom-Leitungen (30.12.2026)
+   - Fremdleitung = Notiz mit type "fl" im Kartenmodell (S.karte.notes, S.plan.notes): pts (LV95 [E, N] bzw. Planeinheiten), med (Medium),
+     dn (Ø in mm, leer = unbekannt), t (Überdeckung bis Oberkante Leitung in m, leer = unbekannt), name (Werk/Bezeichnung), src ("pdf" = aus PDF übernommen)
+   - Prüfwerte (Vorgabe Benutzer 30.12.2026, je Projekt änderbar in S.karte.flc): Mindestabstand 0.20 m (lichter Abstand),
+     Tiefe unbekannt -> Überdeckung 0.80 m angenommen, Ø unbekannt -> 100 mm angenommen
+   - Kreuzung: lichter Abstand vertikal. Fremdleitung oberhalb: Unterkante Fremdleitung bis Rohrscheitel Swisscom (Überdeckung der Linie);
+     unterhalb: Grabensohle (Tiefe T) bis Oberkante Fremdleitung. Liegt die Fremdleitung höher als die Grabensohle, liegt sie im Aushub.
+   - Annäherung (Parallelführung ausserhalb der Kreuzung): lichter Abstand horizontal Grabenrand bis Aussenkante Fremdleitung;
+     bei bekannter Tiefe nur, wenn die Fremdleitung nicht mindestens den Mindestabstand unter der Grabensohle liegt
+   - Stufen: "r" Abstand zu klein (Tiefe bekannt), "y" Tiefe unbekannt (Ergebnis mit Annahme), "ok" eingehalten (nur Kreuzungen)
+   Nachgelagert, ohne Kostenwirkung (Rechenkern unverändert). Planungshilfe: ersetzt weder Werkleitungsauskunft noch Sondagen.
+   PDF: farbige Vektorlinien aus der Operatorliste von pdf.js (Werkleitungspläne zeichnen jedes Medium in eigener Farbe).
+   App-Konzept und Urheber: Alessandro Cortese
+   ===================================================================== */
+var FL = (function () {
+  "use strict";
+  /* Farbe und Strichart je Medium: auch ohne Farbsehen unterscheidbar (Beschriftung mit dem Medium zusätzlich) */
+  var MED = { wasser: "#1565c0", abwasser: "#6d4c41", gas: "#8f6a00", strom: "#c62828", fw: "#8e24aa", tel: "#2e7d32", andere: "#546e7a" };
+  var DASH = { wasser: "", abwasser: "10 3 2 3", gas: "12 4", strom: "5 3", fw: "12 3 2 3 2 3", tel: "2 3", andere: "7 4" };
+  var ORDER = ["wasser", "abwasser", "gas", "strom", "fw", "tel", "andere"];
+  var DEF = { a: 0.2, t: 0.8, d: 100 };
+  function pn(v) { if (v == null) return null; var s = String(v).replace(/['’\s]/g, "").replace(",", "."); if (s === "") return null; var x = parseFloat(s); return isFinite(x) ? x : null; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function f2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
+  function par(K) {
+    var c = (K && K.flc) || {}, a = pn(c.a), t = pn(c.t), d = pn(c.d);
+    return { a: a != null && a >= 0 && a <= 5 ? a : DEF.a, t: t != null && t >= 0 && t <= 20 ? t : DEF.t, d: d != null && d > 0 && d <= 5000 ? d : DEF.d };
+  }
+  function isFl(n) { return !!(n && n.type === "fl"); }
+  function list(K) { return ((K && K.notes) || []).filter(isFl); }
+  function med(m) { return MED[m] ? m : "andere"; }
+  function col(m) { return MED[med(m)]; }
+  function dash(m) { return DASH[med(m)]; }
+  function mk(o) { return { id: o.id, type: "fl", pts: o.pts, med: med(o.med), dn: o.dn == null ? "" : String(o.dn), t: o.t == null ? "" : String(o.t), name: o.name || "", src: o.src || "", color: col(o.med) }; }
+
+  /* ---------- Geometrie (Meter) ---------- */
+  function cum(p) { var c = [0]; for (var i = 1; i < p.length; i++) c.push(c[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return c; }
+  function bbox(p, m) { var b = [Infinity, Infinity, -Infinity, -Infinity]; p.forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); return [b[0] - m, b[1] - m, b[2] + m, b[3] + m]; }
+  function bbHit(a, b) { return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]; }
+  function segX(a, b, c, d) {   /* Schnittpunkt der Strecken ab und cd (t auf ab, u auf cd), sin = Kreuzungswinkel */
+    var rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx, lr = Math.hypot(rx, ry), ls = Math.hypot(sx, sy);
+    if (!(lr > 0) || !(ls > 0) || Math.abs(den) < 1e-9 * lr * ls) return null;
+    var qx = c[0] - a[0], qy = c[1] - a[1], t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den;
+    if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) return null;
+    return { t: Math.max(0, Math.min(1, t)), u: Math.max(0, Math.min(1, u)), p: [a[0] + t * rx, a[1] + t * ry], sin: Math.abs(den) / (lr * ls) };
+  }
+  function nearest(L, q) {
+    var best = { d: Infinity, s: 0 };
+    for (var j = 1; j < L.p.length; j++) {
+      var a = L.p[j - 1], b = L.p[j], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+      var d = Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); if (d < best.d) best = { d: d, s: L.c[j - 1] + t * (L.c[j] - L.c[j - 1]) };
+    }
+    return best;
+  }
+  /* Swisscom-Linien für die Prüfung: Achse, Tiefe T (Grabensohle), Überdeckung bis Rohrscheitel, Grabenbreite wie im Kostenvoranschlag */
+  function lineData(K, o, sc) {
+    var Ls = [];
+    (K.lines || []).forEach(function (l, i) {
+      if (!l || !l.pts || l.pts.length < 2 || l.hzArt === "luft") return;
+      var c = (o.cfgOf ? o.cfgOf(l) : l.cfg) || {}, pl = o.pipeList ? o.pipeList(c) : [], dn = pl.length ? Math.max.apply(null, pl.map(function (e) { return e[0]; })) : (parseInt(l.rohr && l.rohr.dn, 10) || 55);
+      var T = pn(c.T); if (T == null || !(T > 0)) T = 0.6;
+      var cov = pn(l.pfC); if (cov == null) cov = Math.max(0, T - 0.05 - dn / 1000);
+      var Bm = pn(c.B), B = l.hzArt === "bohr" ? dn / 1000 : (o.kve && o.kve.grabenBreite ? o.kve.grabenBreite({ bmode: Bm > 0 ? "manuell" : "min60", bman: Bm > 0 ? String(Bm) : "0.6" }).b : (Bm > 0 ? Bm : 0.6));
+      var p = l.pts.map(function (q) { return [q[0] * sc, q[1] * sc]; });
+      Ls.push({ i: i, id: l.id, p: p, c: cum(p), T: T, cov: Math.min(cov, T), B: B, dn: dn, bohr: l.hzArt === "bohr", bb: bbox(p, 0) });
+    });
+    return Ls;
+  }
+
+  /* ---------- Konfliktprüfung ----------
+     K: Kartenmodell (lines, notes, flc), o: { cfgOf, pipeList, kve, sc (Meter je Karteneinheit, Plan: Massstab) }
+     Ergebnis: { par, fl:[…], items:[{typ "x"|"p", f, fid, l, lid, pt (Karteneinheiten), sL, sF, gap, lvl, pos, aus, short, len, med, t, tUnk, d, dUnk, T, cov, B}], n } */
+  function calc(K, o) {
+    o = o || {}; var P = par(K), sc = o.sc > 0 ? o.sc : 1, res = { par: P, fl: [], items: [], n: { r: 0, y: 0, ok: 0, x: 0, p: 0 } };
+    var fls = list(K); if (!fls.length) return res;
+    var Ls = lineData(K, o, sc), H = 0.25;
+    var add = function (it) { res.items.push(it); res.n[it.lvl]++; res.n[it.typ]++; var F = res.fl[it.f]; F.n++; if (it.lvl === "r") F.r++; if (it.lvl === "y") F.y++; };
+    fls.forEach(function (n, k) {
+      var t = pn(n.t), d = pn(n.dn), p = (n.pts || []).map(function (q) { return [q[0] * sc, q[1] * sc]; }), tU = !(t != null && t >= 0), dU = !(d != null && d > 0);
+      var f = { k: k, id: n.id, med: med(n.med), t: tU ? P.t : t, tUnk: tU, d: (dU ? P.d : d) / 1000, dUnk: dU, p: p, c: cum(p) };
+      res.fl.push({ k: k, id: n.id, med: f.med, name: n.name || "", t: f.t, tUnk: tU, d: f.d, dUnk: dU, len: r2(f.c[f.c.length - 1] || 0), src: n.src || "", n: 0, r: 0, y: 0 });
+      if (p.length < 2) return;
+      var fb = bbox(p, 0);
+      Ls.forEach(function (L) {
+        var reach = L.B / 2 + f.d / 2 + P.a + 0.05, lb = [L.bb[0] - reach, L.bb[1] - reach, L.bb[2] + reach, L.bb[3] + reach]; if (!bbHit(fb, lb)) return;
+        var base = { f: k, fid: n.id, l: L.i, lid: L.id, med: f.med, t: r2(f.t), tUnk: tU, d: r2(f.d), dUnk: dU, T: r2(L.T), cov: r2(L.cov), B: r2(L.B), bohr: L.bohr };
+        var xs = [];
+        for (var i = 1; i < p.length; i++) for (var j = 1; j < L.p.length; j++) {
+          var h = segX(p[i - 1], p[i], L.p[j - 1], L.p[j]); if (!h) continue;
+          var sF = f.c[i - 1] + h.t * (f.c[i] - f.c[i - 1]), sL = L.c[j - 1] + h.u * (L.c[j] - L.c[j - 1]);
+          if (xs.some(function (x) { return Math.abs(x.sF - sF) < 0.02 && Math.abs(x.sL - sL) < 0.02; })) continue;   /* Schnitt genau auf einem Stützpunkt nur einmal */
+          xs.push({ sF: sF, sL: sL, pt: h.p, sin: h.sin });
+        }
+        xs.forEach(function (x) {
+          var va = L.cov - (f.t + f.d), vb = f.t - L.T, gap = Math.max(va, vb), short = gap < P.a - 1e-9;
+          add(Object.assign({ typ: "x", pt: [x.pt[0] / sc, x.pt[1] / sc], sL: r2(x.sL), sF: r2(x.sF), gap: r2(gap), lvl: tU ? "y" : short ? "r" : "ok", pos: va >= vb ? "ob" : "unt", aus: f.t < L.T - 1e-9, short: short, ang: Math.round(Math.asin(Math.min(1, x.sin)) * 180 / Math.PI) }, base));
+        });
+        /* Annäherung: Fremdleitung in Abständen von 25 cm abtasten (Kreuzungsbereich ausgenommen) */
+        var deep = f.t >= L.T + P.a - 1e-9; if (deep && !tU) return;
+        var zone = xs.map(function (x) { var w = Math.min(5, (L.B / 2 + f.d / 2 + P.a) / Math.max(0.2, x.sin)) + 0.05; return [x.sF - w, x.sF + w]; });
+        var run = null, runs = [], flush = function () { if (run) runs.push(run); run = null; };
+        for (var i2 = 1; i2 < p.length; i2++) {
+          var a = p[i2 - 1], b = p[i2], sl = f.c[i2] - f.c[i2 - 1]; if (!(sl > 0)) continue;
+          if (!bbHit(bbox([a, b], reach), L.bb)) { flush(); continue; }
+          var ns = Math.max(1, Math.ceil(sl / H));
+          for (var s = i2 === 1 ? 0 : 1; s <= ns; s++) {
+            var u = s / ns, q = [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])], sF2 = f.c[i2 - 1] + u * sl;
+            if (zone.some(function (z) { return sF2 >= z[0] && sF2 <= z[1]; })) { flush(); continue; }
+            var nb = nearest(L, q), dx = nb.d - L.B / 2 - f.d / 2;
+            if (dx < P.a - 1e-9) { if (!run) run = { s0: sF2, s1: sF2, min: dx, q: q, sL: nb.s }; else { run.s1 = sF2; if (dx < run.min) { run.min = dx; run.q = q; run.sL = nb.s; } } }
+            else flush();
+          }
+        }
+        flush();
+        runs.forEach(function (r) {
+          add(Object.assign({ typ: "p", pt: [r.q[0] / sc, r.q[1] / sc], sL: r2(r.sL), sF: r2((r.s0 + r.s1) / 2), gap: r2(r.min), len: r2(Math.max(H, r.s1 - r.s0)), lvl: tU ? "y" : "r", pos: "neben", aus: r.min < 0, short: !deep }, base));
+        });
+      });
+    });
+    res.items.sort(function (a, b) { return a.l - b.l || a.sL - b.sL || a.f - b.f; });
+    return res;
+  }
+
+  /* ---------- Texte (gleich in Karte, Bericht, PDF, Excel, Assistent) ---------- */
+  function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+  function medName(m, tt) { return tt("fl_m_" + med(m)); }
+  function label(n, P, tt) {   /* Kartenbeschriftung: «Gas · Ø 100 · Ü 1.20 m» (unbekannt mit ?) */
+    var t = pn(n.t), d = pn(n.dn); P = P || DEF;
+    return [medName(n.med, tt) + (n.name ? " " + n.name : ""), "Ø " + (d > 0 ? Math.round(d) : "?"), (t != null && t >= 0 ? tt("fl_lbl_t").replace("{t}", f2(t)) : tt("fl_lbl_tu"))].join(" · ");
+  }
+  function txt(it, tt) {
+    var o = { l: it.l + 1, f: it.f + 1, m: medName(it.med, tt), s: (Math.round(it.sL * 10) / 10).toFixed(1), g: f2(it.gap), a: f2(it.a != null ? it.a : DEF.a), t: f2(it.t), len: (Math.round(it.len * 10) / 10).toFixed(1) };
+    var k = (it.typ === "x" ? "fl_x_" : "fl_p_") + it.lvl, s = fill(tt(k), o);
+    if (it.typ === "x" && it.lvl === "y") s += " – " + tt(it.short ? "fl_y_short" : "fl_y_ok");
+    if (it.typ === "x" && it.aus) s += " · " + tt("fl_aus");
+    return s;
+  }
+  function withPar(R) { R.items.forEach(function (it) { it.a = R.par.a; }); return R; }
+  /* ---------- Tabellen für Bericht, PDF-Datei, Excel und Assistent (Texte als Zeichenketten) ---------- */
+  function artTxt(it, tt) { return it.typ === "x" ? tt(it.tUnk ? "fl_art_xq" : it.pos === "ob" ? "fl_art_xo" : "fl_art_xu") : fill(tt("fl_art_p"), { len: (Math.round(it.len * 10) / 10).toFixed(1) }); }
+  function resTxt(it, tt) { var s = tt("fl_res_" + it.lvl); if (it.lvl === "y") s += " – " + tt(it.short ? "fl_y_short" : "fl_y_ok"); if (it.typ === "x" && it.aus) s += " · " + tt("fl_aus"); return s; }
+  function tabFl(R, K, tt) {   /* Fremdleitungen: Nr, Medium, Werk, Länge, Überdeckung, Ø, Herkunft, Prüfung */
+    var P = R.par;
+    return list(K).map(function (n, i) { var F = R.fl[i] || {};
+      return [String(i + 1), medName(n.med, tt), n.name || "", (Math.round((F.len || 0) * 10) / 10).toFixed(1), F.tUnk ? fill(tt("fl_t_unk"), { v: f2(P.t) }) : f2(F.t), F.dUnk ? fill(tt("fl_t_unk"), { v: Math.round(P.d) }) : String(Math.round(F.d * 1000)), tt(n.src === "pdf" ? "fl_src_pdf" : "fl_src_hand"),
+        [F.r ? F.r + " " + tt("fl_res_r") : "", F.y ? F.y + " " + tt("fl_res_y") : ""].filter(Boolean).join(", ") || tt("fl_res_none")]; });
+  }
+  function tabX(R, tt) {   /* Kreuzungen und Annäherungen: K-Nr, Art, Swisscom-Linie, Fremdleitung, Abstand, verlangt, Ergebnis */
+    return R.items.map(function (it, i) { return ["K" + (i + 1), artTxt(it, tt), fill(tt("fl_t_lineAt"), { l: it.l + 1, s: (Math.round(it.sL * 10) / 10).toFixed(1) }), (it.f + 1) + " · " + medName(it.med, tt), f2(it.gap), f2(it.a != null ? it.a : DEF.a), resTxt(it, tt), it.lvl]; });
+  }
+  function sumTxt(R, tt) { var n = R.n; return fill(tt("fl_sum"), { f: R.fl.length, x: n.x, p: n.p, r: n.r, y: n.y, ok: n.ok }); }
+  function parTxt(R, tt) { return fill(tt("fl_par_sum"), { a: f2(R.par.a), t: f2(R.par.t), d: Math.round(R.par.d) }); }
+  function ausN(R) { return R.items.filter(function (it) { return it.typ === "x" && it.aus; }).length; }
+  function marks(R) { return R.items.map(function (it, i) { return it.lvl === "ok" ? null : { pt: it.pt, lvl: it.lvl, t: "K" + (i + 1) }; }).filter(Boolean); }
+  function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  /* Abschnitt im Ergebnis und im Projektbericht (statisch, druckfertig); leer ohne Fremdleitungen */
+  function html(R, K, tt, o) {
+    o = o || {}; if (!R || !R.fl.length) return ""; var e = escH, a = ausN(R);
+    var t1 = tabFl(R, K, tt), t2 = tabX(R, tt), num = { 3: 1, 4: 1, 5: 1 };
+    var h1 = [tt("fl_t_nr"), tt("fl_c_med"), tt("fl_c_name"), tt("fl_t_len"), tt("fl_c_t"), tt("fl_c_dn"), tt("fl_t_src"), tt("fl_t_chk")];
+    var h2 = ["K", tt("fl_t_art"), tt("fl_t_line"), tt("fl_t_fl"), tt("fl_t_gap"), tt("fl_t_req"), tt("fl_t_res")];
+    var th = function (h, nm) { return "<thead><tr>" + h.map(function (x, i) { return "<th" + (nm[i] ? ' class="num"' : "") + ">" + e(x) + "</th>"; }).join("") + "</tr></thead>"; };
+    var H1 = o.h || "h2", H2 = H1 === "h2" ? "h3" : "h4";
+    return '<section class="' + (o.cls || "rp-sec") + ' rp-fl"><' + H1 + ">" + e(tt("fl_rep_h")) + "</" + H1 + "><p>" + e(sumTxt(R, tt)) + " · " + e(parTxt(R, tt)) + "</p>" + (o.fig || "") +
+      (o.compact ? "<details class=\"flls\"><summary>" + e(tt("fl_eGrp")) + " (" + t1.length + ")</summary>" : "") + '<table class="rp-tab fltab">' + th(h1, num) + "<tbody>" + t1.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (num[i] ? ' class="num"' : "") + ">" + e(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" + (o.compact ? "</details>" : "") +
+      (t2.length ? "<" + H2 + ">" + e(tt("fl_rep_hx")) + "</" + H2 + '><table class="rp-tab fltab flx">' + th(h2, { 4: 1, 5: 1 }) + "<tbody>" + t2.map(function (r) { return '<tr class="fl-' + r[7] + '">' + r.slice(0, 7).map(function (c, i) { return "<td" + (i === 4 || i === 5 ? ' class="num"' : "") + ">" + (i === 6 && r[7] !== "ok" ? "<b>" + e(c) + "</b>" : e(c)) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" : "<p>" + e(tt("fl_none")) + "</p>") +
+      (a ? "<p><b>" + e(fill(tt("fl_rep_aus"), { n: a })) + "</b></p>" : "") + "<p><small>" + e(tt("fl_rules")) + "</small></p><p><small>" + e(tt("fl_disc")) + "</small></p></section>";
+  }
+
+  /* ---------- PDF: farbige Linien aus der Operatorliste (pdf.js 3.x: constructPath [ops, coords, minMax]) ----------
+     vt = Viewport-Transform (PDF-Seite -> Bildpunkte des gerenderten Plans). Ergebnis: [{ c:"#rrggbb", p:[[x,y]…], cl, w }] nur farbige Striche */
+  function mul(m, n) { return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]; }
+  function hex(c) { return "#" + [0, 1, 2].map(function (i) { var v = Math.max(0, Math.min(255, Math.round(+c[i] || 0))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+  function hsv(h) { var r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, hu = 0;
+    if (d) { if (mx === r) hu = ((g - b) / d) % 6; else if (mx === g) hu = (b - r) / d + 2; else hu = (r - g) / d + 4; hu *= 60; if (hu < 0) hu += 360; }
+    return { h: hu, s: mx ? d / mx : 0, v: mx }; }
+  function colorful(h) { var x = hsv(h); return x.s >= 0.3 && x.v >= 0.2; }
+  function pdfPaths(fn, args, OPS, vt, lim) {
+    lim = lim || 80000; var cur = { m: [1, 0, 0, 1, 0, 0], c: "#000000", w: 1 }, st = [], path = null, out = [], n = 0;
+    var cp = function () { return { m: cur.m.slice(), c: cur.c, w: cur.w }; };
+    var emit = function (closeAll) {
+      if (!path || !colorful(cur.c)) { path = null; return; }
+      var T = mul(vt, cur.m), sw = Math.max(0.1, cur.w * Math.sqrt(Math.abs(T[0] * T[3] - T[1] * T[2]))), ops = path[0] || [], co = path[1] || [], j = 0, sub = null;
+      var ap = function (x, y) { return [Math.round((T[0] * x + T[2] * y + T[4]) * 100) / 100, Math.round((T[1] * x + T[3] * y + T[5]) * 100) / 100]; };
+      var fin = function (cl) { if (sub && sub.length > 1 && out.length < lim) { if (cl || closeAll) { if (sub[0][0] !== sub[sub.length - 1][0] || sub[0][1] !== sub[sub.length - 1][1]) sub.push(sub[0].slice()); } out.push({ c: cur.c, p: sub, cl: !!(cl || closeAll), w: Math.round(sw * 10) / 10 }); } sub = null; };
+      for (var i = 0; i < ops.length; i++) {
+        var op = ops[i];
+        if (op === OPS.moveTo) { fin(false); sub = [ap(co[j], co[j + 1])]; j += 2; }
+        else if (op === OPS.lineTo) { if (!sub) sub = []; sub.push(ap(co[j], co[j + 1])); j += 2; }
+        else if (op === OPS.curveTo) { if (!sub) sub = []; sub.push(ap(co[j + 4], co[j + 5])); j += 6; }
+        else if (op === OPS.curveTo2 || op === OPS.curveTo3) { if (!sub) sub = []; sub.push(ap(co[j + 2], co[j + 3])); j += 4; }
+        else if (op === OPS.rectangle) { fin(false); var x = co[j], y = co[j + 1], w = co[j + 2], h = co[j + 3]; sub = [ap(x, y), ap(x + w, y), ap(x + w, y + h), ap(x, y + h)]; fin(true); j += 4; }
+        else if (op === OPS.closePath) { fin(true); }
+      }
+      fin(false); path = null; n++;
+    };
+    for (var i = 0; i < fn.length; i++) {
+      var f = fn[i], a = args[i];
+      if (f === OPS.save) st.push(cp());
+      else if (f === OPS.restore) { if (st.length) cur = st.pop(); }
+      else if (f === OPS.transform) cur.m = mul(cur.m, a);
+      else if (f === OPS.paintFormXObjectBegin) { st.push(cp()); if (a && a[0] && a[0].length === 6) cur.m = mul(cur.m, a[0]); }
+      else if (f === OPS.paintFormXObjectEnd) { if (st.length) cur = st.pop(); }
+      else if (f === OPS.setStrokeRGBColor) cur.c = typeof a[0] === "string" ? a[0] : hex(a);
+      else if (f === OPS.setLineWidth) cur.w = +a[0] || 0;
+      else if (f === OPS.setGState) { (a[0] || []).forEach(function (kv) { if (kv && kv[0] === "LW") cur.w = +kv[1] || 0; }); }
+      else if (f === OPS.constructPath) path = a;
+      else if (f === OPS.stroke || f === OPS.fillStroke || f === OPS.eoFillStroke) emit(false);
+      else if (f === OPS.closeStroke || f === OPS.closeFillStroke || f === OPS.closeEOFillStroke) emit(true);
+      else if (f === OPS.fill || f === OPS.eoFill || f === OPS.endPath) path = null;
+      if (out.length >= lim) break;
+    }
+    return out;
+  }
+  /* Vorschlag Medium nach Farbton (nur Vorschlag, im Fenster änderbar) */
+  function hueMed(h) {
+    var x = hsv(h), u = x.h;
+    if (u < 15 || u >= 345) return "strom"; if (u < 40) return x.v < 0.62 ? "abwasser" : "fw"; if (u < 70) return "gas";
+    if (u < 165) return "tel"; if (u < 250) return "wasser"; if (u < 290) return "abwasser"; return "fw";
+  }
+  function dpSimp(p, tol) {
+    if (p.length < 3) return p; var keep = p.map(function () { return false; }); keep[0] = keep[p.length - 1] = true; var stk = [[0, p.length - 1]];
+    while (stk.length) { var ab = stk.pop(), a = p[ab[0]], b = p[ab[1]], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, mx = -1, mi = -1;
+      for (var i = ab[0] + 1; i < ab[1]; i++) { var t = L2 ? ((p[i][0] - a[0]) * dx + (p[i][1] - a[1]) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); var d = Math.hypot(p[i][0] - a[0] - t * dx, p[i][1] - a[1] - t * dy); if (d > mx) { mx = d; mi = i; } }
+      if (mx > tol) { keep[mi] = true; stk.push([ab[0], mi], [mi, ab[1]]); } }
+    return p.filter(function (_, i) { return keep[i]; });
+  }
+  function len(p) { var s = 0; for (var i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; }
+  /* Linienstücke gleicher Farbe zu Zügen verbinden (Endpunkte bis tol m) */
+  function chains(polys, tol) {
+    var cell = function (q) { return Math.round(q[0] / tol) + "/" + Math.round(q[1] / tol); }, idx = {}, used = polys.map(function () { return false; }), out = [];
+    var put = function (q, k, e) { var c = cell(q); (idx[c] = idx[c] || []).push([k, e]); };
+    polys.forEach(function (p, k) { put(p[0], k, 0); put(p[p.length - 1], k, 1); });
+    var find = function (q) {
+      var gx = Math.round(q[0] / tol), gy = Math.round(q[1] / tol);
+      for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) { var L0 = idx[(gx + dx) + "/" + (gy + dy)] || []; for (var i = 0; i < L0.length; i++) { var k = L0[i][0], e = L0[i][1], p = polys[k]; if (used[k]) continue; var r = e ? p[p.length - 1] : p[0]; if (Math.hypot(r[0] - q[0], r[1] - q[1]) <= tol) return L0[i]; } }
+      return null;
+    };
+    polys.forEach(function (p, k) {
+      if (used[k]) return; used[k] = true; var c = p.slice(), g;
+      while ((g = find(c[c.length - 1]))) { used[g[0]] = true; var q = polys[g[0]].slice(); if (g[1]) q.reverse(); c = c.concat(q.slice(1)); }
+      while ((g = find(c[0]))) { used[g[0]] = true; var q2 = polys[g[0]].slice(); if (!g[1]) q2.reverse(); c = q2.slice(0, -1).concat(c); }
+      out.push(c);
+    });
+    return out;
+  }
+  /* Gruppen je Farbe in Kartenkoordinaten (m): toM(x, y) -> [E, N]; ähnliche Farben (Abstand < 30) zusammen; kleine Zeichen (Symbole, Pfeile) weg */
+  function pdfGroups(paths, toM, o) {
+    o = o || {}; var tol = o.tol || 0.05, minLen = o.min || 1.0, G = [], near = function (a, b) { var A = hsv(a), B = hsv(b); return Math.abs(parseInt(a.slice(1, 3), 16) - parseInt(b.slice(1, 3), 16)) + Math.abs(parseInt(a.slice(3, 5), 16) - parseInt(b.slice(3, 5), 16)) + Math.abs(parseInt(a.slice(5, 7), 16) - parseInt(b.slice(5, 7), 16)) < 30 && Math.abs(A.h - B.h) < 12; };
+    paths.forEach(function (p) {
+      var g = null; for (var i = 0; i < G.length; i++) if (G[i].c === p.c || near(G[i].c, p.c)) { g = G[i]; break; }
+      if (!g) { g = { c: p.c, raw: [] }; G.push(g); }
+      g.raw.push(p.p.map(function (q) { return toM(q[0], q[1]); }));
+    });
+    G.forEach(function (g) {
+      g.chains = chains(g.raw, tol).map(function (c) { return dpSimp(c, tol).map(function (q) { return [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100]; }); })
+        .filter(function (c) { if (c.length < 2) return false; var L0 = len(c); if (L0 < minLen) return false; var cl = Math.hypot(c[0][0] - c[c.length - 1][0], c[0][1] - c[c.length - 1][1]) < tol * 2, b = bbox(c, 0); return !(cl && Math.hypot(b[2] - b[0], b[3] - b[1]) < 3); });
+      g.len = g.chains.reduce(function (s, c) { return s + len(c); }, 0); g.n = g.chains.length; g.med = hueMed(g.c); delete g.raw;
+    });
+    return G.filter(function (g) { return g.n && g.len >= (o.minG || 2); }).sort(function (a, b) { return b.len - a.len; });
+  }
+
+  return { MED: MED, ORDER: ORDER, DEF: DEF, par: par, isFl: isFl, list: list, med: med, col: col, dash: dash, mk: mk, calc: function (K, o) { return withPar(calc(K, o)); },
+    txt: txt, label: label, medName: medName, tabFl: tabFl, tabX: tabX, sumTxt: sumTxt, parTxt: parTxt, ausN: ausN, marks: marks, html: html, artTxt: artTxt, resTxt: resTxt, pdfPaths: pdfPaths, pdfGroups: pdfGroups, chains: chains, hueMed: hueMed, colorful: colorful, segX: segX, lineData: lineData, f2: f2 };
+})();
+if (typeof module !== "undefined") module.exports = FL;
 
 </script>
 <script id="app">
@@ -13985,10 +14514,10 @@ var KT = (function () {
               setTimeout(function () { lyOpen(); setTimeout(function () { var d = document.querySelector("dialog.kmlya[open]"); KARTE.toast(d || document.body, tt(sv ? "np_doneS" : "newDone"), tt("km_undoBtn"), function () { var d2 = document.querySelector("dialog.kmdlg[open]"); if (d2) { d2.close(); d2.remove(); } S = JSON.parse(full); heal(); save(); applyKopf(); applyLang(); renderForm(); renderResult(); setTimeout(function () { lyOpen(); }, 50); }); }, 900); }, 50); },
             setRec: function (tab, i, k, v) { var r = (S.recs[tab] || [])[i]; if (!r) return; r[k] = String(v).trim(); save(); }, after: function (t) { if (t === "stay") setTimeout(function () { lyOpen(); }, 0); else lyGo(t); }, setPref: lySetPref,
             lang: S.lang, setLang: function (l, keep) { S.lang = l; save(); applyLang(); setTimeout(function () { lyOpen(0, keep); }, 0); } } : null, autoPlan: !!ex.autoPlan, focusId: ex.focusId || "", planObjs: JSON.parse(JSON.stringify({ lines: S.plan.lines, pts: S.plan.pts, sond: S.plan.sond, wl: S.plan.wl, geb: S.plan.geb, areas: S.plan.areas, notes: S.plan.notes })), planScale: (S.plan.cal && S.plan.cal.scale) || 0,
-          onSave: function (M, cal, fns) { var bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg; S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; save(); },
+          onSave: function (M, cal, fns) { var bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg; S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, flc: M.flc && Object.keys(M.flc).length ? M.flc : undefined, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; save(); },
           onApply: function (M, cal, lenFn, fns) { var sn = snapState(), n0 = KVE.calc(S, LV).sum.netto, st = karteApply(M, cfg, Object.assign({ src: "karte" }, fns) && lenFn, Object.assign({ src: "karte" }, fns)), bs = ["luft", "luftstr", "grau", "kataster", "leer", "av"].indexOf(fns.base) >= 0 ? fns.base : "farbe", keep = S.karte.bg;
             if (fns.planCleared) { ["lines", "pts", "sond", "wl", "geb", "areas", "notes"].forEach(function (k) { S.plan[k] = []; }); }
-            S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; syncDerived(cfg, st); save(); renderForm(); scheduleResult(); applyToast(n0, fns.chg, fill(tt("km_done"), st) + (st.z ? " ⚠ " + fill(tt("km_zero"), st) : "") + (st.x ? " ⚠ " + fill(tt("km_conflict"), st) : "") + (st.air ? " ⚠ " + fill(tt("km_air"), { m: KARTE.fmt(st.air) }) : "") + delMsg(st), sn, ex.layoutA); cacheSitu(); }
+            S.karte = { lines: M.lines, pts: M.pts, sond: M.sond, notes: M.notes || [], areas: M.areas || [], wl: M.wl || [], geb: M.geb || [], dxf: M.dxf || null, flc: M.flc && Object.keys(M.flc).length ? M.flc : undefined, base: bs, bg: keep, overlay: fns.overlay ? (fns.overlay.ref === "plan" ? Object.assign({}, fns.overlay, { img: undefined, w: undefined, h: undefined }) : fns.overlay) : null }; syncDerived(cfg, st); save(); renderForm(); scheduleResult(); applyToast(n0, fns.chg, fill(tt("km_done"), st) + (st.z ? " ⚠ " + fill(tt("km_zero"), st) : "") + (st.x ? " ⚠ " + fill(tt("km_conflict"), st) : "") + (st.air ? " ⚠ " + fill(tt("km_air"), { m: KARTE.fmt(st.air) }) : "") + delMsg(st), sn, ex.layoutA); cacheSitu(); }
         });
       }).catch(function (err) { if (window.console && err && err.message !== "leaflet") console.error(err); b.disabled = false; m.className = "hint kmmsg reqmsg"; m.textContent = tt("km_offline"); });
   }
@@ -14103,10 +14632,10 @@ var KT = (function () {
         msg.className = "hint kmmsg"; msg.textContent = tt("km_loading");
         KARTE.load().then(function () {
           msg.textContent = "";
-          KARTE.open({ kind: "plan", zT: zT, tt: tt, lang: S.lang, cat: karteCat(), labels: mkLabels, xsec: xsecHtml, plan: { img: P.img, w: P.w, h: P.h, cal: P.cal }, model: { lines: JSON.parse(JSON.stringify(P.lines)), pts: JSON.parse(JSON.stringify(P.pts)), sond: JSON.parse(JSON.stringify(P.sond)), notes: JSON.parse(JSON.stringify(P.notes || [])), areas: JSON.parse(JSON.stringify(P.areas || [])), wl: JSON.parse(JSON.stringify(P.wl || [])), geb: JSON.parse(JSON.stringify(P.geb || [])) },
+          KARTE.open({ kind: "plan", zT: zT, tt: tt, lang: S.lang, cat: karteCat(), labels: mkLabels, xsec: xsecHtml, plan: { img: P.img, w: P.w, h: P.h, cal: P.cal }, model: { lines: JSON.parse(JSON.stringify(P.lines)), pts: JSON.parse(JSON.stringify(P.pts)), sond: JSON.parse(JSON.stringify(P.sond)), notes: JSON.parse(JSON.stringify(P.notes || [])), areas: JSON.parse(JSON.stringify(P.areas || [])), wl: JSON.parse(JSON.stringify(P.wl || [])), geb: JSON.parse(JSON.stringify(P.geb || [])), flc: P.flc ? JSON.parse(JSON.stringify(P.flc)) : undefined },
             defRohr: { sys: "k55", dn: "55", len: "10", n: "1" }, defTyp: "KES150", defGeb: { cm: "", abd: "hauff" }, defBelag: { bk: "gehweg", d: "0.08", wi: "B" }, recName: function (id) { return recName("graben")(id) || recName("schacht")(id) || recName("belag")(id) || recName("werkloch")(id) || recName("geb")(id); },
             onClose: function () { var o = $("#plOpen"); if (o) o.focus(); },
-            onSave: function (M, cal) { S.plan.areas = M.areas || []; S.plan.wl = M.wl || []; S.plan.geb = M.geb || []; S.plan.cal = cal; S.plan.lines = M.lines; S.plan.pts = M.pts; S.plan.sond = M.sond; S.plan.notes = M.notes || []; save(); },
+            onSave: function (M, cal) { S.plan.areas = M.areas || []; S.plan.wl = M.wl || []; S.plan.geb = M.geb || []; S.plan.cal = cal; S.plan.lines = M.lines; S.plan.pts = M.pts; S.plan.sond = M.sond; S.plan.notes = M.notes || []; S.plan.flc = M.flc && Object.keys(M.flc).length ? M.flc : undefined; save(); },
             onApply: function (M, cal, lenFn, fns) { var sn = snapState(), n0 = KVE.calc(S, LV).sum.netto, st2 = karteApply(M, null, lenFn, Object.assign({ src: "plan" }, fns)); S.plan.areas = M.areas || []; S.plan.wl = M.wl || []; S.plan.geb = M.geb || []; S.plan.cal = cal; S.plan.lines = M.lines; S.plan.pts = M.pts; S.plan.sond = M.sond; S.plan.notes = M.notes || []; syncDerived(null, st2); save(); renderForm(); renderResult(); applyToast(n0, fns.chg, fill(tt("km_done"), st2) + (st2.x ? " ⚠ " + fill(tt("km_conflict"), st2) : "") + delMsg(st2), sn, false); }
           });
         }).catch(function () { msg.className = "hint kmmsg reqmsg"; msg.textContent = tt("km_offline"); });
@@ -14330,7 +14859,16 @@ var KT = (function () {
     head.querySelector("#situTog").addEventListener("click", function () { S.ui.situOpen = !S.ui.situOpen; save(); situRender(); });
     var st = $("#result .status"); if (st) st.insertAdjacentElement("afterend", sec); else $("#result").insertBefore(sec, $("#result").firstChild);
   }
-  function situGeo() { var K = S.karte; return { bd: KARTE.bendGeo(K), pm: K.pts.map(function (p) { return p.mode || ""; }), lfl: K.lines.map(function (l) { return (l.cfg || {}).fl || ""; }), lines: K.lines.map(function (l) { return l.pts; }), pts: K.pts.map(function (p) { return p.pt; }), areas: (K.areas || []).map(function (a) { return a.pts; }), sond: K.sond.map(function (p) { return p.pt; }), wl: (K.wl || []).map(function (p) { return p.pt; }), geb: (K.geb || []).map(function (p) { return p.pt; }), notes: K.notes, extra: KARTE.ovCorners(ovResolve(K.overlay)) }; }
+  /* Fremdleitungen (src/fl.js): Prüfung aus dem gespeicherten Kartenmodell – dieselbe Rechnung wie in der Karte; Plan nur, wenn die Karte keine hat */
+  function flCalc() { var K = S.karte, P = S.plan || {}, o = { cfgOf: KARTE.cfgOf, pipeList: KARTE.pipeList, kve: KVE, sc: 1 };
+    if (FL.list(K).length || !FL.list(P).length) return { M: K, R: FL.calc(K, o), map: true };
+    return { M: P, R: FL.calc(P, Object.assign(o, { sc: P.cal && P.cal.scale ? P.cal.scale : 1 })), map: false }; }
+  function flHas() { return FL.list(S.karte).length > 0 || FL.list(S.plan || {}).length > 0; }
+  function flFocus(FC) { var pts = FL.marks(FC.R).map(function (m) { return m.pt; }); if (!pts.length) FL.list(FC.M).forEach(function (n) { n.pts.forEach(function (p) { pts.push(p); }); }); return pts; }   /* Ausschnitt: Konflikte, sonst alle Fremdleitungen */
+  function flFig(FC) {   /* Kartenbild zum Abschnitt Fremdleitungen (Bericht): Ausschnitt um die Konflikte, K-Nummern wie in der Tabelle */
+    if (!FC.map) return ""; var f = flFocus(FC); if (!f.length) return "";
+    var fig = KARTE.mapFigure(situGeo(), tt, { W: 760, H: 380, base: KARTE.ovBase(S.karte.base), focus: f, cls: "situfig flfig", cap: tt("fl_figCap") }); return fig ? fig.outerHTML : ""; }
+  function situGeo() { var K = S.karte, FX = FL.list(K).length ? FL.marks(flCalc().R) : []; return { flx: FX, bd: KARTE.bendGeo(K), pm: K.pts.map(function (p) { return p.mode || ""; }), lfl: K.lines.map(function (l) { return (l.cfg || {}).fl || ""; }), lines: K.lines.map(function (l) { return l.pts; }), pts: K.pts.map(function (p) { return p.pt; }), areas: (K.areas || []).map(function (a) { return a.pts; }), sond: K.sond.map(function (p) { return p.pt; }), wl: (K.wl || []).map(function (p) { return p.pt; }), geb: (K.geb || []).map(function (p) { return p.pt; }), notes: K.notes, extra: KARTE.ovCorners(ovResolve(K.overlay)) }; }
   /* Beschriftungen: Linie = Name · Länge · Rohranlage; Schacht = Name · Typ; Sondage, Werkloch, Gebäudeeinführung, Fläche */
   function mkLabels(M, fns) {
     var rn = function (id) { return recName("graben")(id) || recName("schacht")(id) || recName("belag")(id) || recName("werkloch")(id) || recName("geb")(id); };
@@ -14559,6 +15097,7 @@ var KT = (function () {
     var ws = wl(out).slice().sort(function (a, b) { var r = { stop: 0, amber: 1, info: 2 }; return r[a.sev] - r[b.sev]; });
     if (ws.length) html += '<div class="no-summary"><h3 id="warns" tabindex="-1">' + esc(tt("h_warn")) + '</h3><ul class="warns">' + ws.map(function (w) { return '<li class="' + w.sev + '"><b>' + (w.tab ? '<a href="#" data-go="' + w.tab + ":" + w.idx + '" title="' + esc(tt("ux_go")) + '">' + esc(tt("tab_" + w.tab) + " · " + w.el) + "</a>" : esc(w.el || "")) + "</b> · " + esc(fill(tt("w_" + w.id), w.args)) + "</li>"; }).join("") + "</ul></div>";
     html += PARZ.html(S, tt, fill, "sum");   /* Betroffene Parzellen (Abfrage swisstopo, Zustimmungsliste, Kartenbild) */
+    if (flHas()) { var FC = flCalc(); html += FL.html(FC.R, FC.M, tt, { cls: "flsec no-summary", h: "h3", compact: 1 }); }   /* Fremdleitungen: Kreuzungen und Annäherungen (Planungshilfe, ohne Kostenwirkung) */
     html += '<details class="ref no-summary"><summary>' + esc(tt("h_grund")) + "</summary><ul class='doclist' style='padding:6px 14px'>" + (T[S.lang] || T.de).g_list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "<li>" + esc(tt("g_lvOnlyDE")) + "</li></ul></details>";
     html += '<div class="sigline print-only"><div>' + esc(tt("sigA")) + "</div><div>" + esc(tt("sigB")) + "</div></div>";
     $("#result").innerHTML = html; wrapTables($("#result")); pruefInit(); applyFilter(); situRender();
@@ -14771,6 +15310,7 @@ var KT = (function () {
     h += '<section class="rp-sec rp-mb"><h2>' + esc(tt("mb_h_urt")) + '</h2><p class="rp-mb-u rp-mb-' + (u || "offen") + '"><b>' + esc(tt("mb_u_" + (u || "offen"))) + "</b></p>" + (mb.text ? '<p class="rp-mb-t">' + esc(mb.text).replace(/\n/g, "<br>") + "</p>" : "") + "</section>";
     if (o.situ) h += reportMap();
     if (o.parz !== false) h += PARZ.report(S, tt, fill);   /* Betroffene Parzellen (nur wenn erfasst) */
+    if (o.fl !== false && flHas()) { var FC = flCalc(); h += FL.html(FC.R, FC.M, tt, { fig: flFig(FC) }); }   /* Fremdleitungen (K-Nummern wie in der Situationskarte) */
     var pk = mbPunkte(out); h += '<section class="rp-sec rp-mbp"><h2>' + esc(tt("mb_h_pk")) + "</h2>" + (pk.length ? '<ul class="rp-warn">' + pk.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "<p>" + esc(tt("mb_pk_none")) + "</p>") + "</section>";
     if (o.foto !== false) h += reportFotos();
     var rr = [[tt("mb_k_zw"), sm.zwischen], [tt("mb_k_net"), sm.nettoR != null ? sm.nettoR : sm.netto], [tt("mb_k_mw").replace("{p}", sm.mwSatz != null ? String(Math.round(sm.mwSatz * 1000) / 10) : ""), sm.mwst], [tt("mb_k_br"), sm.brutto]];
@@ -14788,6 +15328,7 @@ var KT = (function () {
     if (o.dia !== false) h += reportDia(out);
     if (o.situ) h += reportMap();
     if (o.parz !== false) h += PARZ.report(S, tt, fill);   /* Betroffene Parzellen (nur wenn erfasst) */
+    if (o.fl !== false && flHas()) { var FC = flCalc(); h += FL.html(FC.R, FC.M, tt, { fig: flFig(FC) }); }   /* Fremdleitungen (K-Nummern wie in der Situationskarte) */
     if (o.v3d !== false && S.v3d && S.v3d.img) h += '<section class="rp-sec rp-3d"><h2>' + esc(tt("v3_title")) + '</h2><figure><img src="' + S.v3d.img + '" alt="' + esc(tt("v3_title")) + '"><figcaption>' + esc(fill(tt("rp_3dCap"), { x: S.v3d.ex || 1 })) + "</figcaption></figure></section>";
     if (o.mengen) {
       if (o.mode === "total") {
@@ -14815,7 +15356,7 @@ var KT = (function () {
   }
   function reportOpen() {
     var d = document.getElementById("reportDlg"); if (d) d.remove();
-    var R = S.ui.report = Object.assign({ art: "pb", mode: "abschnitte", kopf: true, dia: true, situ: true, v3d: true, foto: true, mengen: true, pos: true, kosten: true, annahmen: true, warn: true, parz: true }, S.ui.report || {});
+    var R = S.ui.report = Object.assign({ art: "pb", mode: "abschnitte", kopf: true, dia: true, situ: true, v3d: true, foto: true, mengen: true, pos: true, kosten: true, annahmen: true, warn: true, parz: true, fl: true }, S.ui.report || {});
     var mb = S.mb, out0 = KVE.calc(S, LV), sug = mbSug(out0);
     d = document.createElement("dialog"); d.id = "reportDlg"; d.className = "rpdlg"; d.setAttribute("aria-labelledby", "rpT");
     var cb = function (k, lab, x) { return '<label class="rp-cb"' + (x ? ' data-rpx="' + x + '"' : "") + '><input type="checkbox" data-rp="' + k + '"' + (R[k] ? " checked" : "") + "> " + esc(tt(lab)) + "</label>"; };
@@ -14828,7 +15369,7 @@ var KT = (function () {
         '<label class="rp-ta">' + esc(tt("mb_text")) + '<textarea id="rpMbT" rows="3" maxlength="2000"></textarea></label></fieldset>' +
       '<fieldset class="rp-fs" data-rpx="mb"><legend>' + esc(tt("mb_h_pk")) + "</legend>" + (sug.length ? '<p class="hint">' + esc(tt("mb_pk_hint")) + "</p>" + sug.map(function (t, i) { return '<label class="rp-cb rp-pk"><input type="checkbox" data-mbp="' + i + '"' + ((mb.aus || []).indexOf(t) < 0 ? " checked" : "") + "> " + esc(t) + "</label>"; }).join("") : '<p class="hint">' + esc(tt("mb_pk_none")) + "</p>") +
         '<label class="rp-ta">' + esc(tt("mb_eigene")) + '<textarea id="rpMbE" rows="3" maxlength="2000"></textarea></label></fieldset>' +
-      '<fieldset class="rp-fs"><legend>' + esc(tt("rp_inh")) + "</legend>" + cb("kopf", "rp_i_kopf") + cb("dia", "rp_i_dia") + cb("situ", "rp_i_situ") + ((S.parz && S.parz.items || []).length ? cb("parz", "rp_i_parz") : "") + ((S.fotos || []).length ? cb("foto", "rp_i_foto") : "") + (S.v3d && S.v3d.img ? cb("v3d", "rp_i_3d", "pb") : "") + cb("mengen", "rp_i_mengen", "pb") + cb("pos", "rp_i_pos", "pb") + cb("kosten", "rp_i_kosten", "pb") + cb("annahmen", "rp_i_ann", "pb") + cb("warn", "rp_i_warn", "pb") + "</fieldset>" +
+      '<fieldset class="rp-fs"><legend>' + esc(tt("rp_inh")) + "</legend>" + cb("kopf", "rp_i_kopf") + cb("dia", "rp_i_dia") + cb("situ", "rp_i_situ") + ((S.parz && S.parz.items || []).length ? cb("parz", "rp_i_parz") : "") + (flHas() ? cb("fl", "rp_i_fl") : "") + ((S.fotos || []).length ? cb("foto", "rp_i_foto") : "") + (S.v3d && S.v3d.img ? cb("v3d", "rp_i_3d", "pb") : "") + cb("mengen", "rp_i_mengen", "pb") + cb("pos", "rp_i_pos", "pb") + cb("kosten", "rp_i_kosten", "pb") + cb("annahmen", "rp_i_ann", "pb") + cb("warn", "rp_i_warn", "pb") + "</fieldset>" +
       '<p class="hint">' + esc(tt("rp_hint")) + '</p><div class="kmbar"><button type="submit" class="btn" value="print" id="rpGo">' + esc(tt("rp_go")) + '</button> <button type="submit" class="btn ghost" value="x">' + esc(tt("rp_close")) + "</button></div></form>";
     document.body.appendChild(d); d.querySelector("#rpMbT").value = mb.text || ""; d.querySelector("#rpMbE").value = mb.eigene || "";
     var art = function () { var a = d.querySelector("input[name=rpa]:checked"); return a ? a.value : "pb"; };
@@ -15018,12 +15559,23 @@ var KT = (function () {
       RD.owners.forEach(function (o) { DLX.push([{ v: o.name || tt("dl_noown") }, { v: o.parcels.map(function (i) { return S.parz.items[i].nr; }).join(", ") }, { v: o.sum, s: XL.num }, { v: o.z600, s: XL.num }, { v: o.tn, s: XL.num }, { v: o.total, s: XL.sum }]); });
       DLX.push([{ v: tt("dl_total"), s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: " ", s: XL.sumLbl }, { v: RD.total, s: XL.sumFill }]);
     }
+    var FLX = null; if (flHas()) {   /* Fremdleitungen: Liste und Prüfung (Planungshilfe) */
+      var FC = flCalc(), FR = FC.R, ax = FL.ausN(FR);
+      FLX = [[{ v: tt("fl_rep_h"), s: XL.title }, {}, {}, {}, {}, {}, {}, {}], [{ v: FL.sumTxt(FR, tt), s: XL.bold }], [{ v: FL.parTxt(FR, tt), s: XL.grey }], [],
+        hdr([tt("fl_t_nr"), tt("fl_c_med"), tt("fl_c_name"), tt("fl_t_len"), tt("fl_c_t"), tt("fl_c_dn"), tt("fl_t_src"), tt("fl_t_chk")])];
+      FL.tabFl(FR, FC.M, tt).forEach(function (r) { FLX.push(r.map(function (c, i) { return i === 3 ? { v: +c, s: XL.num } : { v: c }; })); });
+      FLX.push([]); if (FR.items.length) { FLX.push(hdr(["K", tt("fl_t_art"), tt("fl_t_line"), tt("fl_t_fl"), tt("fl_t_gap"), tt("fl_t_req"), tt("fl_t_res")]));
+        FL.tabX(FR, tt).forEach(function (r) { FLX.push(r.slice(0, 7).map(function (c, i) { return i === 4 || i === 5 ? { v: +c, s: r[7] === "r" && i === 4 ? XL.numRed : r[7] === "y" && i === 4 ? XL.numAmber : XL.num } : i === 6 ? { v: c, s: r[7] === "r" ? XL.stop : r[7] === "y" ? XL.warnA : XL.wrap } : { v: c }; })); }); }
+      else FLX.push([{ v: tt("fl_none") }]);
+      FLX.push([]); if (ax) FLX.push([{ v: fill(tt("fl_rep_aus"), { n: ax }), s: XL.warnA }]); FLX.push([{ v: tt("fl_rules"), s: XL.wrap }], [{ v: tt("fl_disc"), s: XL.info }]);
+    }
     var sheets = [{ name: nm.k, rows: K, cols: [46, 20, 18] }, offerSheet(out, false, used, txt), offerSheet(out, true, used, txt), { name: nm.a, rows: A, cols: [14, 88, 11, 7, 11, 13], freeze: 1 }, { name: nm.z, rows: Z, cols: [14, 88, 11, 7, 11, 13], freeze: 1 },
       { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
     if (H.length > 1) sheets.push({ name: sheetName(tt("tab_hon"), used), rows: H, cols: [30, 14, 8, 10, 10, 14, 12, 14] });
     if (PZ) sheets.push({ name: sheetName(tt("pz_sheet"), used), rows: PZ, cols: [5, 14, 22, 18, 12, 18, 14, 12, 40] });
     if (KTX) sheets.push({ name: sheetName(tt("kt_xlsx"), used), rows: KTX, cols: [44, 16, 14, 14, 14] });
     if (DLX) sheets.push({ name: sheetName(tt("dl_xlsx"), used), rows: DLX, cols: [18, 26, 10, 60, 10, 8, 12, 14] });
+    if (FLX) sheets.push({ name: sheetName(tt("fl_xlsx"), used), rows: FLX, cols: [7, 30, 28, 22, 18, 12, 12, 70] });
     sheets.push({ name: nm.w, rows: W, cols: [36, 12, 110] }, { name: nm.g, rows: G, cols: [150] });
     /* Ausdruck aus Excel: Fusszeile mit Urheber und Seitenzahl auf allen Blättern, Spaltenköpfe auf jeder Seite wiederholen */
     var foot = "&L&8" + tt("title") + " · App-Konzept und Urheber: Alessandro Cortese&R&8" + tt("ox_page") + " &P / &N";
@@ -15102,6 +15654,17 @@ var KT = (function () {
       D.heading(tt("dl_own_h"), { size: 10, before: 4 });
       D.table([{ w: 0.32 }, { w: 0.18 }, { w: 0.13, a: "r" }, { w: 0.13, a: "r" }, { w: 0.12, a: "r" }, { w: 0.12, a: "r" }], [tt("dl_c_own"), tt("dl_c_par"), tt("dl_c_pos"), tt("dl_c_z600"), tt("dl_c_teil"), tt("dl_c_tot")],
         RD.owners.map(function (o) { return [o.name || tt("dl_noown"), o.parcels.map(function (i) { return S.parz.items[i].nr; }).join(", "), { t: chf(o.sum), a: "r" }, { t: chf(o.z600), a: "r" }, { t: o.teil ? chf(o.tn) : "—", a: "r" }, { t: chf(o.total), a: "r" }]; }).concat([{ sum: [tt("dl_total"), "CHF " + chf(RD.total)] }]), { size: 8 });
+    }
+    if (flHas()) {   /* Fremdleitungen: Kartenbild mit K-Nummern, Liste, Kreuzungen und Annäherungen */
+      var FC = flCalc(), FR = FC.R, ax = FL.ausN(FR), hx = function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; };
+      D.heading(tt("fl_rep_h")); D.para(FL.sumTxt(FR, tt), { size: 8.5, bold: true, after: 2 }); D.para(FL.parTxt(FR, tt), { size: 7.5, color: [81, 100, 112] });
+      var fv = flFocus(FC), fb = fv.reduce(function (b, p) { return [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }, [1e12, 1e12, -1e12, -1e12]), fp = Math.max(fb[2] - fb[0], fb[3] - fb[1]) * 0.2 + 12;
+      if (FC.map && FC.M.lines.length && fv.length) D.map({ view: [fb[0] - fp, fb[1] - fp, fb[2] + fp, fb[3] + fp], lines: FC.M.lines.map(function (l) { return l.pts; }), ext: FL.list(FC.M).map(function (n) { var d = FL.dash(n.med); return { p: n.pts, c: hx(FL.col(n.med)), d: d ? d.split(" ").map(Number) : null }; }), marks: FL.marks(FR).map(function (m) { return { x: m.pt[0], y: m.pt[1], t: m.t, c: m.lvl === "r" ? [184, 51, 42] : [178, 94, 0] }; }) }, { maxH: 300 });
+      D.table([{ w: 0.05 }, { w: 0.14 }, { w: 0.2 }, { w: 0.09, a: "r" }, { w: 0.14, a: "r" }, { w: 0.12, a: "r" }, { w: 0.09 }, { w: 0.17 }], [tt("fl_t_nr"), tt("fl_c_med"), tt("fl_c_name"), tt("fl_t_len"), tt("fl_c_t"), tt("fl_c_dn"), tt("fl_t_src"), tt("fl_t_chk")], FL.tabFl(FR, FC.M, tt), { size: 7.5 });
+      if (FR.items.length) D.table([{ w: 0.06 }, { w: 0.2 }, { w: 0.15 }, { w: 0.15 }, { w: 0.09, a: "r" }, { w: 0.09, a: "r" }, { w: 0.26 }], ["K", tt("fl_t_art"), tt("fl_t_line"), tt("fl_t_fl"), tt("fl_t_gap"), tt("fl_t_req"), tt("fl_t_res")],
+        FL.tabX(FR, tt).map(function (r) { var cl = r[7] === "r" ? [160, 40, 30] : r[7] === "y" ? [150, 90, 0] : null; return r.slice(0, 7).map(function (c, i) { return i === 6 || i === 0 ? { t: c, b: !!cl, c: cl } : c; }); }), { size: 7.5 });
+      if (ax) D.para(fill(tt("fl_rep_aus"), { n: ax }), { size: 8, bold: true, color: [150, 90, 0] });
+      D.para(tt("fl_rules"), { size: 7.5, color: [81, 100, 112], after: 2 }); D.para(tt("fl_disc"), { size: 7.5, color: [81, 100, 112] });
     }
     D.para(tt("x_stand"), { size: 7.5, color: [100, 116, 128] });
     return D.finish({ title: (k.projekt || tt("title")) + (k.sap ? " · " + k.sap : ""), subject: tt("pdf_title"), author: "Alessandro Cortese" });
@@ -15363,7 +15926,7 @@ var KT = (function () {
     [["l1", "Dorfstrasse West"], ["l3", "Dorfstrasse Ost"], ["l4", "Hausanschluss EFH"]].forEach(function (n) { var ln = M.lines.filter(function (x) { return x.id === n[0]; })[0], r = ln && recByUid("graben", ln.rid); if (r) r.name = n[1]; });
     heal(); save(); svrReset(); applyKopf(); applyLang(); renderForm(); renderResult(); undoToast(tt("hp_demo_done"), sn); return true;
   }
-  window.__LVD = { pdfBytes: pdfBytes, loadDemo: loadDemo, S: function () { return S; }, xlsxBytes: xlsxBytes, renderResult: renderResult, F: F, optLabel: optLabel, tt: tt, fill: fill, snap: snapState, commit: function (sn, msg) { save(); renderForm(); renderResult(); undoToast(msg, sn); } };
+  window.__LVD = { flCalc: flCalc, pdfBytes: pdfBytes, loadDemo: loadDemo, S: function () { return S; }, xlsxBytes: xlsxBytes, renderResult: renderResult, F: F, optLabel: optLabel, tt: tt, fill: fill, snap: snapState, commit: function (sn, msg) { save(); renderForm(); renderResult(); undoToast(msg, sn); } };
     var lyb = $("#bLyMap"); if (lyb) lyb.onclick = function () { lySetPref("a"); lyOpen(1); };
     var thb = $("#bTheme"); if (thb) { thb.setAttribute("aria-label", tt("ly_themeD")); thb.title = tt("ly_themeD"); thb.onclick = function () { KARTE.theme(!document.documentElement.classList.contains("nc-dark")); }; }   /* UX-Runde P5: globales Thema */
     KARTE.themeApply();
@@ -15815,6 +16378,16 @@ window.LVW_CHAT_TR = {"\n\nDein Projekt: ":["\n\nVotre projet : ","\n\nIl tuo pr
       if (how) tx.push("\n" + hw);
       return { t: tx.join("\n"), s: "DLV" };
     }
+    if (/fremdleit|leitungen (anderer|dritter)|andere[nr]? (werk|leitung)|kreuzung|konflikt|third.?party|conduites? tierces?|condott[ae] di terzi|crossing|croisement|incroci|clash/i.test(q + " " + ql) && window.FL && window.__LVD && window.__LVD.flCalc) {   /* (window.FL: das lokale «FL» ist die laufende Beratung) Fremdleitungen: Kreuzungen und Annäherungen aus der Karte */
+      var FM = window.FL, tf = window.__LVD.tt, ff = window.__LVD.fill, FC = window.__LVD.flCalc();
+      if (!FM.list(FC.M).length) return { t: tf("fl_chatNone"), s: tf("fl_rep_h") };
+      var Rf = FC.R, tf2 = [FM.sumTxt(Rf, tf), FM.parTxt(Rf, tf)];
+      FM.tabX(Rf, tf).filter(function (r) { return r[7] !== "ok"; }).slice(0, 12).forEach(function (r) { tf2.push((r[7] === "r" ? "⛔ " : "⚠ ") + ff(tf("fl_chatLine"), { k: r[0], art: r[1], l: r[2], f: r[3], g: r[4], a: r[5], r: r[6] })); });
+      if (!Rf.n.r && !Rf.n.y) tf2.push("✓ " + tf(Rf.items.length ? "fl_chatOk" : "fl_none"));
+      var axf = FM.ausN(Rf); if (axf) tf2.push("ℹ " + ff(tf("fl_rep_aus"), { n: axf }));
+      tf2.push("ℹ " + tf("fl_disc"));
+      return { t: tf2.join("\n"), s: tf("fl_rep_h") };
+    }
     if (/parzell|grundst[üu]ck|grundeigent|egrid|zustimm|dienstbarkeit|durchleit|parcel|particell|propri[eé]t|consent|consenso|consentement/i.test(q + " " + ql)) {   /* Parzellen aus dem Projekt (Bericht) */
       var Sp = D.S(), tl = window.PARZ && PARZ.lines(Sp, window.__LVD.tt, window.__LVD.fill);
       return { t: tl ? window.__LVD.fill(window.__LVD.tt("pz_chatHead"), { n: tl.length }) + "\n" + tl.join("\n") : window.__LVD.tt("pz_chatNone"), s: "Projektstand" };
@@ -15995,7 +16568,7 @@ window.LVW_CHAT_TR = {"\n\nDein Projekt: ":["\n\nVotre projet : ","\n\nIl tuo pr
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden && !document.querySelector("dialog[open]")) toggle(false); });
     pan.appendChild(hd); pan.appendChild(note); pan.appendChild(msgs); pan.appendChild(f); document.body.appendChild(pan); document.body.appendChild(fab);
     fab.onclick = function () { toggle(pan.hidden); };
-    window.__LVCHAT = { flows: function () { return Object.keys(FLOWS); }, start: function (k) { startFlow(k); }, relang: function () {   /* Sprache gewechselt: Bedienelemente neu beschriften; Beratungsinhalte werden beim Anzeigen übersetzt */
+    window.__LVCHAT = { answer: function (q) { return answer(q); }, flows: function () { return Object.keys(FLOWS); }, start: function (k) { startFlow(k); }, relang: function () {   /* Sprache gewechselt: Bedienelemente neu beschriften; Beratungsinhalte werden beim Anzeigen übersetzt */
       fab.textContent = tt("ch_fab"); pan.setAttribute("aria-label", tt("ch_title")); ti.textContent = tt("ch_title"); nw.textContent = tt("ch_new"); cl.setAttribute("aria-label", tt("ch_close"));
       note.textContent = tt("ch_info"); msgs.setAttribute("aria-label", tt("ch_title"));
       qs.querySelectorAll("[data-chk]").forEach(function (b) { b.textContent = tt(b.getAttribute("data-chk")); }); var qh = qs.querySelector(".chqh"); if (qh) qh.textContent = tt("ch_guided");
@@ -16072,6 +16645,11 @@ window.LVHELP = [
 "<p><b>Quand :</b> la fouille est construite avec d'autres services (électricité, eau, gaz …) et les coûts sont répartis en pourcentage. Type de la fouille «seul» (en «coopération», le maître d'ouvrage construit la fouille : rien à répartir).</p><p><b>Saisie :</b> fiche «fouille» → cocher «Construit avec d'autres services (répartition des coûts)», saisir par partenaire le nom, la part en % et le cas échéant les <b>surcoûts</b> (CHF à la charge de leur auteur) ; le reste est la part Swisscom. Le rôle (pilote ou usager) se choisit dans le résultat.</p><p><b>Calcul :</b> sont répartis les coûts de fouille (revêtement, terrassement, blindage, zone de conduite, remblayage, pose du revêtement) et, pour le projet, installation de chantier/régie et maîtrise de l'eau ; tubes, chambres, couvercles et forfaits restent à chaque service. Palier de rabais et forfait d'installation s'appliquent à la part Swisscom, la TVA est calculée par partenaire.</p><p><b>Sortie :</b> tableau dans le résultat et l'onglet «Coûts», ligne «Part Swisscom selon coopération» sous le total, indicateur «Part Swisscom», rapport, PDF et feuille Excel «Répartition coûts». Estimation – à comparer avec la convention de coopération.</p>",
 "<p><b>Quando:</b> lo scavo è costruito insieme ad altri servizi (elettricità, acqua, gas …) e i costi vengono ripartiti in percentuale. Tipo dello scavo «da soli» (in «cooperazione» il committente costruisce lo scavo: nulla da ripartire).</p><p><b>Inserimento:</b> scheda «scavo» → spuntare «Costruito insieme ad altri servizi (ripartizione dei costi)», indicare per ogni partner nome, quota % ed eventuali <b>costi aggiuntivi</b> (CHF a carico di chi li causa); il resto è la quota Swisscom. Il ruolo (capofila o utente) si sceglie nel risultato.</p><p><b>Calcolo:</b> si ripartiscono i costi di scavo (pavimentazione, scavo, puntellamento, zona della condotta, riempimento, posa della pavimentazione) e a livello di progetto allestimento cantiere/regia e drenaggio; tubi, pozzetti, coperchi e forfait restano a ciascun servizio. Scaglione di sconto e forfait d'installazione valgono sulla quota Swisscom, l'IVA è calcolata per partner.</p><p><b>Risultato:</b> tabella nel risultato e nella scheda «Costi», riga «Quota Swisscom secondo cooperazione» sotto il totale, indicatore «Quota Swisscom», rapporto, PDF e foglio Excel «Ripartizione costi». Stima – da confrontare con l'accordo di cooperazione.</p>",
 "<p><b>When:</b> the trench is built jointly with other utilities (power, water, gas …) and the costs are split by percentage. Trench type “alone” (with “cooperation” the client builds the trench: nothing to split).</p><p><b>Input:</b> “trench” record → tick “Built jointly with other utilities (cost split)”, enter for each partner the name, share in % and any <b>extra costs</b> (CHF borne by whoever causes them); the remainder is the Swisscom share. Choose the role (lead or co-user) in the result.</p><p><b>Calculation:</b> split are the trench costs (surface, excavation, shoring, pipe zone, backfill, surface restoration) and project-wide site setup/day work and dewatering; pipes, manholes, covers and lump sums stay with each utility. Discount tier and installation lump sum apply to the Swisscom share, VAT is calculated per partner.</p><p><b>Output:</b> table in the result and the “Costs” tab, row “Swisscom share under cooperation” below the total, indicator “Swisscom share”, report, PDF and Excel sheet “Cost split”. Estimate – check against the cooperation agreement.</p>"] },
+{ id: "fl", t: ["Fremdleitungen und Konflikte", "Conduites tierces et conflits", "Condotte di terzi e conflitti", "Third-party lines and conflicts"], b: [
+"<p><b>Wozu:</b> Leitungen anderer Werke (Wasser, Abwasser, Gas, Elektrizität, Fernwärme, Kommunikation) in der Karte erfassen und prüfen, ob die Swisscom-Trasse genügend Abstand hält. Planungshilfe <b>ohne Kostenwirkung</b> – ersetzt weder die Werkleitungsauskunft noch Sondagen; die Lage im Kataster ist oft ungenau.</p><p><b>Erfassen von Hand:</b> Werkzeug «Fremdleitung» (≈) in der Werkzeugspalte, Medium wählen und die Linie zeichnen. In den Eigenschaften «Überdeckung (m)» (bis Rohrscheitel), «Ø (mm)» und «Werk / Bezeichnung» eintragen.</p><p><b>Aus einem Werkleitungsplan (PDF):</b> Plan unter «Plan (PDF/Bild) als Hintergrund einsetzen und ausrichten» laden und einpassen (Netzauskunft mit Plankopf wird automatisch platziert), dann «Leitungen aus PDF übernehmen …». Nur bei <b>Vektor-PDF</b> (nicht gescannt): Die Linien werden nach Farbe gruppiert, je Farbe das Medium wählen oder «nicht übernehmen»; Zeichen, Schrift und Rahmen fallen weg. Rückgängig ist möglich.</p><p><b>Prüfung:</b> Mindestabstand <b>0.20 m</b>; ist die Tiefe unbekannt, wird eine Überdeckung von <b>0.80 m</b> angenommen und gelb gemeldet, unbekannter Ø = 100 mm. Kreuzung: lichter Abstand senkrecht zwischen den Swisscom-Rohren (Rohrscheitel bis Grabensohle) und der Fremdleitung. Annäherung: lichter Abstand waagrecht zwischen Grabenrand und Fremdleitung, ausser sie liegt mindestens um den Mindestabstand tiefer als die Grabensohle. Die Werte lassen sich je Projekt in der Prüfung unter «Prüfwerte Fremdleitungen» ändern.</p><p><b>Anzeige:</b> rote (zu knapp) und gelbe (Tiefe unbekannt) Nadeln direkt am Konfliktort im Plan, Meldungen in der Prüfung, Kreise im Höhenprofil, Konfliktliste in den Eigenschaften. Ergebnis, Bericht, PDF-Datei und Excel-Blatt «Fremdleitungen» zeigen die Konflikte mit K-Nummer und Situationskarte; der Assistent beantwortet z. B. «Gibt es Konflikte mit anderen Leitungen?».</p><p><b>3D:</b> In der 3D-Ansicht (Computer) zeigt «Untergrund (Leitungen in Tiefe)» das Gelände durchsichtig, die Swisscom-Rohre petrol mit dem Graben als Fläche bis zur Sohle, die Fremdleitungen in ihrer Farbe (gestrichelt = Tiefe unbekannt) und die Konflikte mit K-Nummer. Die Überhöhung gilt auch für die Tiefen.</p><p><b>Kosten:</b> Kreuzungen im Aushub (Fremdleitung oberhalb der Grabensohle) müssen freigelegt und gesichert werden. Im Datensatz «Leitungsgraben» unter «Kreuzung Fremdleitung sichern/schützen» (NPK 151) erfassen, falls noch nicht geschehen – das Tool übernimmt das nicht automatisch.</p>",
+"<p><b>À quoi bon :</b> saisir sur la carte les conduites d'autres services (eau, eaux usées, gaz, électricité, chauffage à distance, communication) et vérifier que le tracé Swisscom garde une distance suffisante. Aide à la planification <b>sans effet sur les coûts</b> – ne remplace ni le renseignement sur les conduites ni les sondages ; la position au cadastre est souvent imprécise.</p><p><b>Saisie manuelle :</b> outil «Conduite tierce» (≈) dans la colonne d'outils, choisir le fluide et dessiner la ligne. Dans les propriétés, saisir «Couverture (m)» (jusqu'au sommet du tube), «Ø (mm)» et «Exploitant / désignation».</p><p><b>Depuis un plan des conduites (PDF) :</b> charger et caler le plan sous «Insérer un plan (PDF/image) en arrière-plan et l'aligner» (un renseignement réseau avec cartouche est placé automatiquement), puis «Reprendre les conduites du PDF …». Seulement pour un <b>PDF vectoriel</b> (non scanné) : les lignes sont regroupées par couleur, choisir le fluide par couleur ou «ne pas reprendre» ; symboles, textes et cadres sont ignorés. Annulation possible.</p><p><b>Contrôle :</b> distance minimale <b>0.20 m</b> ; si la profondeur est inconnue, une couverture de <b>0.80 m</b> est admise et signalée en jaune, Ø inconnu = 100 mm. Croisement : distance libre verticale entre les tubes Swisscom (sommet du tube jusqu'au fond de fouille) et la conduite tierce. Rapprochement : distance libre horizontale entre le bord de fouille et la conduite tierce, sauf si elle se trouve au moins de la distance minimale sous le fond de fouille. Les valeurs se modifient par projet dans le contrôle sous «Valeurs de contrôle des conduites tierces».</p><p><b>Affichage :</b> épingles rouges (trop proche) et jaunes (profondeur inconnue) directement à l'endroit du conflit sur le plan, messages dans le contrôle, cercles dans le profil en long, liste des conflits dans les propriétés. Résultat, rapport, fichier PDF et feuille Excel «Conduites tierces» montrent les conflits avec numéro K et plan de situation ; l'assistant répond p. ex. à «Y a-t-il des conflits avec d'autres conduites ?».</p><p><b>3D :</b> dans la vue 3D (ordinateur), «Sous-sol (conduites en profondeur)» rend le terrain transparent et montre les tubes Swisscom en pétrole avec la fouille comme surface jusqu'au fond, les conduites tierces dans leur couleur (tirets = profondeur inconnue) et les conflits avec numéro K. L'exagération s'applique aussi aux profondeurs.</p><p><b>Coûts :</b> les croisements dans la fouille (conduite tierce au-dessus du fond de fouille) doivent être dégagés et protégés. Les saisir dans la fiche «fouille» sous «Croisement de conduite tierce à sécuriser/protéger» (CAN 151) si ce n'est pas encore fait – l'outil ne le fait pas automatiquement.</p>",
+"<p><b>A cosa serve:</b> inserire sulla carta le condotte di altre aziende (acqua, acque di scarico, gas, elettricità, teleriscaldamento, comunicazione) e verificare che il tracciato Swisscom mantenga una distanza sufficiente. Aiuto alla progettazione <b>senza effetto sui costi</b> – non sostituisce né l'informazione sulle condotte né i sondaggi; la posizione nel catasto è spesso imprecisa.</p><p><b>Inserimento manuale:</b> strumento «Condotta di terzi» (≈) nella colonna degli strumenti, scegliere il fluido e disegnare la linea. Nelle proprietà indicare «Copertura (m)» (fino alla generatrice superiore del tubo), «Ø (mm)» e «Azienda / designazione».</p><p><b>Da un piano delle condotte (PDF):</b> caricare e posizionare il piano in «Inserire una pianta (PDF/immagine) come sfondo e allinearla» (un'informazione rete con cartiglio viene posizionata automaticamente), poi «Riprendi le condotte dal PDF …». Solo con un <b>PDF vettoriale</b> (non scansionato): le linee vengono raggruppate per colore, scegliere per ogni colore il fluido o «non riprendere»; simboli, testi e cornici vengono tralasciati. Si può annullare.</p><p><b>Verifica:</b> distanza minima <b>0.20 m</b>; se la profondità è sconosciuta si assume una copertura di <b>0.80 m</b> con segnalazione gialla, Ø sconosciuto = 100 mm. Incrocio: distanza libera verticale tra i tubi Swisscom (generatrice superiore fino al fondo dello scavo) e la condotta di terzi. Avvicinamento: distanza libera orizzontale tra il bordo dello scavo e la condotta di terzi, salvo se si trova almeno della distanza minima sotto il fondo dello scavo. I valori si modificano per progetto nella verifica in «Valori di controllo delle condotte di terzi».</p><p><b>Visualizzazione:</b> spilli rossi (troppo vicino) e gialli (profondità sconosciuta) direttamente nel punto del conflitto sul piano, messaggi nella verifica, cerchi nel profilo, elenco dei conflitti nelle proprietà. Risultato, rapporto, file PDF e foglio Excel «Condotte di terzi» mostrano i conflitti con numero K e planimetria; l'assistente risponde p. es. a «Ci sono conflitti con altre condotte?».</p><p><b>3D:</b> nella vista 3D (computer) «Sottosuolo (condotte in profondità)» rende il terreno trasparente e mostra i tubi Swisscom in petrolio con lo scavo come superficie fino al fondo, le condotte di terzi nel loro colore (tratteggio = profondità sconosciuta) e i conflitti con numero K. L'esagerazione vale anche per le profondità.</p><p><b>Costi:</b> gli incroci nello scavo (condotta di terzi sopra il fondo dello scavo) vanno messi a nudo e protetti. Inserirli nella scheda «scavo» in «Attraversamento condotta di terzi da proteggere» (CPN 151) se non è già stato fatto – lo strumento non lo fa automaticamente.</p>",
+"<p><b>Purpose:</b> enter other utilities' lines (water, sewage, gas, power, district heating, communication) on the map and check that the Swisscom route keeps enough clearance. Planning aid <b>with no effect on costs</b> – it replaces neither the utility information nor trial pits; cadastral positions are often inaccurate.</p><p><b>Entering by hand:</b> “Third-party line” tool (≈) in the tool column, choose the medium and draw the line. In the properties enter “Cover (m)” (to the pipe crown), “Ø (mm)” and “Utility / name”.</p><p><b>From a utility plan (PDF):</b> load and fit the plan under “Insert a plan (PDF/image) as background and align it” (a network information sheet with title block is placed automatically), then “Take lines from the PDF …”. Only with a <b>vector PDF</b> (not scanned): the lines are grouped by colour; choose the medium per colour or “do not take”; symbols, text and frames are left out. Can be undone.</p><p><b>Check:</b> minimum clearance <b>0.20 m</b>; if the depth is unknown, a cover of <b>0.80 m</b> is assumed and flagged yellow, unknown Ø = 100 mm. Crossing: vertical clear distance between the Swisscom ducts (duct crown to trench bottom) and the third-party line. Close proximity: horizontal clear distance between trench edge and third-party line, unless it lies at least the minimum clearance below the trench bottom. The values can be changed per project in the check under “Check values for third-party lines”.</p><p><b>Display:</b> red (too close) and yellow (depth unknown) pins right at the conflict on the plan, messages in the check, circles in the elevation profile, conflict list in the properties. Result, report, PDF file and Excel sheet “Third-party lines” show the conflicts with K number and site map; the assistant answers e.g. “Are there conflicts with other lines?”.</p><p><b>3D:</b> in the 3D view (computer), “Underground (lines at depth)” makes the terrain transparent and shows the Swisscom ducts in petrol with the trench as a surface down to the bottom, third-party lines in their colour (dashed = depth unknown) and the conflicts with K number. Exaggeration also applies to the depths.</p><p><b>Costs:</b> crossings within the excavation (third-party line above the trench bottom) must be exposed and secured. Enter them in the “trench” record under “Crossing of a third-party line to secure/protect” (NPK 151) if not done yet – the tool does not do this automatically.</p>"] },
 { id: "res", t: ["Ergebnis, Druck, Sicherung", "Résultat, impression, sauvegarde", "Risultato, stampa, salvataggio", "Result, print, backup"], b: [
 "<ul><li><b>Aufstellung:</b> Positionen je Datensatz mit Rechenweg ƒ; Zusammenzug nach Position; Zwischensumme, Rabatt-Staffel, Installationsanteil, Netto, MWST, Brutto. Rabatt und Stufe gelten nur für LV-Positionen; eigene Preise (erfasste OFFEN-Positionen, freie Positionen ausserhalb LV) zählen ohne Rabatt ins Total.</li><li><b>Warnungen und Vollständigkeit:</b> offene Positionen, fehlende Angaben, Annahmen mit Kostenwirkung.</li><li><b>Filter:</b> nach Position und Prüfstatus; Top-10 der grössten Positionen.</li><li><b>Drucken:</b> <i>kompakt</i> (wenige Seiten), <i>detailliert</i> oder <i>Zusammenfassung</i> – über den Browser als PDF speichern möglich.</li><li><b>Excel:</b> Export der Aufstellung.</li><li><b>Sichern/Laden:</b> Projekt als JSON sichern und wieder laden – empfohlen vor grossen Änderungen und zum Weitergeben. «Neu» startet ein leeres Projekt (mit Rückfrage).</li></ul><p>Preise stammen aus dem LV «Swisscom Infrastrukturarbeiten bei Baukooperationen V1.1 (10.07.2026)»; das Tool schätzt keine Preise.</p><p><b>PDF-Datei:</b> «Exportieren» → «PDF-Datei (Kostenvoranschlag)» erzeugt ohne Druckdialog eine PDF mit Kopf, Kosten, Hinweisen, Positionen, Kostenteiler und Parzellen – auf iPad/iPhone über das Teilen-Blatt («In Dateien sichern»). <b>«Sichern unter …»</b> wählt Ordner und Dateinamen (Chrome/Edge; sonst Abfrage des Namens).</p>",
 "<ul><li><b>Métré :</b> positions par enregistrement avec calcul ƒ ; récapitulatif par position ; sous-total, barème de rabais, part d'installation, net, TVA, brut. Le rabais et le palier ne s'appliquent qu'aux positions LV ; les prix propres (positions ouvertes saisies, positions libres hors LV) entrent dans le total sans rabais.</li><li><b>Avertissements et complétude :</b> positions ouvertes, données manquantes, hypothèses à effet sur les coûts.</li><li><b>Filtres :</b> par position et statut de contrôle ; top 10.</li><li><b>Imprimer :</b> <i>compact</i>, <i>détaillé</i> ou <i>récapitulatif</i> – PDF via le navigateur.</li><li><b>Excel :</b> export du métré.</li><li><b>Sauvegarder/charger :</b> projet en JSON – recommandé avant de grosses modifications et pour le partage. « Neu » démarre un projet vide (avec confirmation).</li></ul><p>Les prix proviennent du LV « Swisscom Infrastrukturarbeiten bei Baukooperationen V1.1 (10.07.2026) » ; l'outil n'estime aucun prix.</p><p><b>Fichier PDF :</b> «Exporter» → «Fichier PDF (devis estimatif)» crée un PDF sans boîte d'impression avec en-tête, coûts, remarques, positions, répartition des coûts et parcelles – sur iPad/iPhone via la feuille de partage («Enregistrer dans Fichiers»). <b>«Enregistrer sous …»</b> choisit dossier et nom (Chrome/Edge ; sinon saisie du nom).</p>",
