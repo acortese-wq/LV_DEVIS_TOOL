@@ -150,11 +150,12 @@ var FL = (function () {
   function tabX(R, tt) {   /* Kreuzungen und Annäherungen: K-Nr, Art, Swisscom-Linie, Fremdleitung, Abstand, verlangt, Ergebnis */
     return R.items.map(function (it, i) { return ["K" + (i + 1), artTxt(it, tt), fill(tt("fl_t_lineAt"), { l: it.l + 1, s: (Math.round(it.sL * 10) / 10).toFixed(1) }), (it.f + 1) + " · " + medName(it.med, tt), f2(it.gap), f2(it.a != null ? it.a : DEF.a), resTxt(it, tt), it.lvl]; });
   }
-  /* Behinderungen je Swisscom-Linie (30.12.2026, NPK 151/241 + 242): quer = Kreuzungen mit Fremdleitung im Aushub (Oberkante über der Grabensohle),
-     längs = Länge der Annäherungen (Fremdleitung im oder neben dem Graben, näher als der Mindestabstand, nicht tiefer als Sohle + Mindestabstand); Bohrung ohne Graben zählt nicht */
+  /* Behinderungen je Swisscom-Linie (30.12.2026, NPK 151/241 + 242), beide nach derselben Tiefenregel t < T + a (Oberkante Fremdleitung im Aushub oder weniger als
+     den Mindestabstand unter der Grabensohle; unbekannte Tiefe = Annahme): quer = solche Kreuzungen (aus oder zu knapp), längs = Länge der Annäherungen
+     (Fremdleitung im oder neben dem Graben näher als der Mindestabstand); Bohrung ohne Graben zählt nicht */
   function obst(R, K) {
     var o = {}; (K.lines || []).forEach(function (l, i) { if (l && l.id) o[l.id] = { i: i + 1, q: 0, l: 0 }; });
-    (R && R.items || []).forEach(function (x) { var e = o[x.lid]; if (!e || x.bohr) return; if (x.typ === "x" && x.aus) e.q++; else if (x.typ === "p" && x.short) e.l += x.len || 0; });
+    (R && R.items || []).forEach(function (x) { var e = o[x.lid]; if (!e || x.bohr) return; if (x.typ === "x" && (x.aus || x.short)) e.q++; else if (x.typ === "p" && x.short) e.l += x.len || 0; });
     Object.keys(o).forEach(function (k) { o[k].l = Math.round(o[k].l * 10) / 10; }); return o;
   }
   function obstTxt(R, K, tt, how) {   /* Satz für Ergebnis, Bericht, PDF, Excel und Assistent (how: Bedienhinweis nur am Bildschirm); leer ohne Fremdleitungen */
