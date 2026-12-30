@@ -704,6 +704,15 @@ def fremdleitungen(cx, c, L):
             cx.g("g_fremd")
             cx.add("151/241.002" if g(k, "richtung") == "quer" else "151/241.001", m, {"rule": r})
             cx.add("151/242.002" if g(k, "richtung") == "quer" else "151/242.001", m, {"rule": r})
+    # Längsführung (30.12.2026): Fremdleitung längs im oder neben dem Graben, zusätzlich zur Kreuzung
+    kl = c.get("kreuzL")
+    if jt(kl) and jt(g(kl, "on")):
+        nl = max(0, num(g(kl, "n"), 0)); ll = num(g(kl, "len"), 0)
+        if nl > 0 and ll > 0:
+            ml = nl * ll; rl = jstr(nl) + " × " + s2(ll) + " m = " + s2(ml) + " m"
+            cx.g("g_fremd")
+            cx.add("151/241.001", ml, {"rule": rl})
+            cx.add("151/242.001", ml, {"rule": rl})
     z = c.get("zores")
     if jt(z) and jt(g(z, "on")):
         zl = num(g(z, "len"), 0)

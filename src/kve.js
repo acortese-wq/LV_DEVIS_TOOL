@@ -507,6 +507,16 @@ var KVE = (function () {
         cx.add(c.kreuz.richtung === "quer" ? "151/242.002" : "151/242.001", m, { rule: r });
       }
     }
+    /* Längsführung (30.12.2026): Fremdleitung längs im oder neben dem Graben, zusätzlich zur Kreuzung (z. B. aus der Fremdleitungsprüfung der Karte) */
+    if (c.kreuzL && c.kreuzL.on) {
+      var nL = Math.max(0, num(c.kreuzL.n, 0)), lenL = num(c.kreuzL.len, 0);
+      if (nL > 0 && lenL > 0) {
+        var mL = nL * lenL, rL = nL + " × " + s2(lenL) + " m = " + s2(mL) + " m";
+        cx.g("g_fremd");
+        cx.add("151/241.001", mL, { rule: rL });
+        cx.add("151/242.001", mL, { rule: rL });
+      }
+    }
     if (c.zores && c.zores.on) {
       var zl = num(c.zores.len, 0);
       if (zl > 0) {

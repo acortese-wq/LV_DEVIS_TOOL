@@ -9,7 +9,8 @@
    - Annäherung (Parallelführung ausserhalb der Kreuzung): lichter Abstand horizontal Grabenrand bis Aussenkante Fremdleitung;
      bei bekannter Tiefe nur, wenn die Fremdleitung nicht mindestens den Mindestabstand unter der Grabensohle liegt
    - Stufen: "r" Abstand zu klein (Tiefe bekannt), "y" Tiefe unbekannt (Ergebnis mit Annahme), "ok" eingehalten (nur Kreuzungen)
-   Nachgelagert, ohne Kostenwirkung (Rechenkern unverändert). Planungshilfe: ersetzt weder Werkleitungsauskunft noch Sondagen.
+   Nachgelagert (Rechenkern unverändert). Kostenwirksam sind nur die Behinderungen quer/längs, die «In Datensätze übernehmen» in den Graben einträgt (obst, NPK 151/241 + 242).
+   Planungshilfe: ersetzt weder Werkleitungsauskunft noch Sondagen.
    PDF: farbige Vektorlinien aus der Operatorliste von pdf.js (Werkleitungspläne zeichnen jedes Medium in eigener Farbe).
    App-Konzept und Urheber: Alessandro Cortese
    ===================================================================== */
@@ -149,6 +150,17 @@ var FL = (function () {
   function tabX(R, tt) {   /* Kreuzungen und Annäherungen: K-Nr, Art, Swisscom-Linie, Fremdleitung, Abstand, verlangt, Ergebnis */
     return R.items.map(function (it, i) { return ["K" + (i + 1), artTxt(it, tt), fill(tt("fl_t_lineAt"), { l: it.l + 1, s: (Math.round(it.sL * 10) / 10).toFixed(1) }), (it.f + 1) + " · " + medName(it.med, tt), f2(it.gap), f2(it.a != null ? it.a : DEF.a), resTxt(it, tt), it.lvl]; });
   }
+  /* Behinderungen je Swisscom-Linie (30.12.2026, NPK 151/241 + 242): quer = Kreuzungen mit Fremdleitung im Aushub (Oberkante über der Grabensohle),
+     längs = Länge der Annäherungen (Fremdleitung im oder neben dem Graben, näher als der Mindestabstand, nicht tiefer als Sohle + Mindestabstand); Bohrung ohne Graben zählt nicht */
+  function obst(R, K) {
+    var o = {}; (K.lines || []).forEach(function (l, i) { if (l && l.id) o[l.id] = { i: i + 1, q: 0, l: 0 }; });
+    (R && R.items || []).forEach(function (x) { var e = o[x.lid]; if (!e || x.bohr) return; if (x.typ === "x" && x.aus) e.q++; else if (x.typ === "p" && x.short) e.l += x.len || 0; });
+    Object.keys(o).forEach(function (k) { o[k].l = Math.round(o[k].l * 10) / 10; }); return o;
+  }
+  function obstTxt(R, K, tt, how) {   /* Satz für Ergebnis, Bericht, PDF, Excel und Assistent (how: Bedienhinweis nur am Bildschirm); leer ohne Fremdleitungen */
+    if (!R || !R.fl.length) return ""; var O = obst(R, K), a = Object.keys(O).map(function (k) { return O[k]; }).filter(function (e) { return e.q > 0 || e.l > 0; }).sort(function (x, y) { return x.i - y.i; });
+    return fill(tt("fl_ob"), { list: a.length ? a.map(function (e) { return fill(tt("fl_ob_l"), { l: e.i, q: e.q, m: e.l.toFixed(1) }); }).join("; ") : tt("fl_ob_none") }) + " " + tt("fl_ob_rule") + (how ? " " + tt("fl_ob_how") : "");
+  }
   function sumTxt(R, tt) { var n = R.n; return fill(tt("fl_sum"), { f: R.fl.length, x: n.x, p: n.p, r: n.r, y: n.y, ok: n.ok }); }
   function parTxt(R, tt) { return fill(tt("fl_par_sum"), { a: f2(R.par.a), t: f2(R.par.t), d: Math.round(R.par.d) }); }
   function ausN(R) { return R.items.filter(function (it) { return it.typ === "x" && it.aus; }).length; }
@@ -165,7 +177,7 @@ var FL = (function () {
     return '<section class="' + (o.cls || "rp-sec") + ' rp-fl"><' + H1 + ">" + e(tt("fl_rep_h")) + "</" + H1 + "><p>" + e(sumTxt(R, tt)) + " · " + e(parTxt(R, tt)) + "</p>" + (o.fig || "") +
       (o.compact ? "<details class=\"flls\"><summary>" + e(tt("fl_eGrp")) + " (" + t1.length + ")</summary>" : "") + '<table class="rp-tab fltab">' + th(h1, num) + "<tbody>" + t1.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (num[i] ? ' class="num"' : "") + ">" + e(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" + (o.compact ? "</details>" : "") +
       (t2.length ? "<" + H2 + ">" + e(tt("fl_rep_hx")) + "</" + H2 + '><table class="rp-tab fltab flx">' + th(h2, { 4: 1, 5: 1 }) + "<tbody>" + t2.map(function (r) { return '<tr class="fl-' + r[7] + '">' + r.slice(0, 7).map(function (c, i) { return "<td" + (i === 4 || i === 5 ? ' class="num"' : "") + ">" + (i === 6 && r[7] !== "ok" ? "<b>" + e(c) + "</b>" : e(c)) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" : "<p>" + e(tt("fl_none")) + "</p>") +
-      (a ? "<p><b>" + e(fill(tt("fl_rep_aus"), { n: a })) + "</b></p>" : "") + "<p><small>" + e(tt("fl_rules")) + "</small></p><p><small>" + e(tt("fl_disc")) + "</small></p></section>";
+      (a ? "<p><b>" + e(fill(tt("fl_rep_aus"), { n: a })) + "</b></p>" : "") + '<p class="flob">' + e(obstTxt(R, K, tt, o.how)) + "</p><p><small>" + e(tt("fl_rules")) + "</small></p><p><small>" + e(tt("fl_disc")) + "</small></p></section>";
   }
 
   /* ---------- PDF: farbige Linien aus der Operatorliste (pdf.js 3.x: constructPath [ops, coords, minMax]) ----------
@@ -262,6 +274,6 @@ var FL = (function () {
   }
 
   return { MED: MED, ORDER: ORDER, DEF: DEF, par: par, isFl: isFl, list: list, med: med, col: col, dash: dash, mk: mk, calc: function (K, o) { return withPar(calc(K, o)); },
-    txt: txt, label: label, medName: medName, tabFl: tabFl, tabX: tabX, sumTxt: sumTxt, parTxt: parTxt, ausN: ausN, marks: marks, html: html, artTxt: artTxt, resTxt: resTxt, pdfPaths: pdfPaths, pdfGroups: pdfGroups, chains: chains, hueMed: hueMed, colorful: colorful, segX: segX, lineData: lineData, f2: f2 };
+    txt: txt, label: label, medName: medName, tabFl: tabFl, tabX: tabX, sumTxt: sumTxt, parTxt: parTxt, obst: obst, obstTxt: obstTxt, ausN: ausN, marks: marks, html: html, artTxt: artTxt, resTxt: resTxt, pdfPaths: pdfPaths, pdfGroups: pdfGroups, chains: chains, hueMed: hueMed, colorful: colorful, segX: segX, lineData: lineData, f2: f2 };
 })();
 if (typeof module !== "undefined") module.exports = FL;

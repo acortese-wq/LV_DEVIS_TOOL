@@ -99,6 +99,9 @@ Zusätzlich hat jeder Datensatz `x` (weitere LV-Positionen `{"151/xxx.xxx": "Men
 | `kreuz.richtung` | Lage | `laengs` laengs<br>`quer` quer | `"quer"` | mods.fremd && kreuz.on |
 | `kreuz.n` | Anzahl Kreuzungen | Zahl (Text) | `"1"` | mods.fremd && kreuz.on |
 | `kreuz.len` | Länge je Kreuzung (m) | Zahl (Text) | `"1.00"` | mods.fremd && kreuz.on |
+| `kreuzL.on` | Längsführung Fremdleitung sichern/schützen | true/false | `false` | mods.fremd |
+| `kreuzL.n` | Anzahl Leitungen längs | Zahl (Text) | `"1"` | mods.fremd && kreuzL && kreuzL.on |
+| `kreuzL.len` | Länge je Leitung (m) | Zahl (Text) | `"0"` | mods.fremd && kreuzL && kreuzL.on |
 | `zores.on` | Alten Kabelkanal (Zores) rückbauen | true/false | `false` | mods.fremd |
 | `zores.zustand` | Zustand | `abrechen` abrechen<br>`betrieb` betrieb<br>`nicht` nicht | `"abrechen"` | mods.fremd && zores.on |
 | `zores.len` | Länge Zores (m) | Zahl (Text) | `"0"` | mods.fremd && zores.on |

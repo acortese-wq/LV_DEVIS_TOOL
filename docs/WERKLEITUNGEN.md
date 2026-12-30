@@ -2,7 +2,7 @@
 
 Auftrag des Benutzers: Projekt in 3D anschauen und Konflikte mit anderen Leitungen sichtbar machen. Vorgaben: Werkleitungspläne als **PDF**, Mindestabstand **0.20 m**, unbekannte Tiefe → Überdeckung **0.80 m** annehmen.
 
-Planungshilfe **ohne Kostenwirkung**: Der Rechenkern (`src/kve.js` / `kve.py`) ist unverändert, Golden-Test `t78` identisch.
+Die Prüfung selbst ist eine Planungshilfe. **Kostenwirksam** sind seit dem Nachtrag «Behinderungen längs und quer» (30.12.2026, siehe unten) nur die Behinderungen, die «In Datensätze übernehmen» in die Grabendatensätze einträgt. Projekte ohne Fremdleitungen rechnen unverändert (Golden-Test `t78` identisch).
 
 ## Daten
 - Fremdleitung = Notiz `{ type: "fl", id, pts (LV95), med, t (Überdeckung m, Text), dn (Ø mm, Text), name, src ("pdf" | ""), color }` in `S.karte.notes` bzw. `S.plan.notes`. Speichern, Rückgängig, Kopieren laufen über die Notiz-Logik.
@@ -24,7 +24,7 @@ Planungshilfe **ohne Kostenwirkung**: Der Rechenkern (`src/kve.js` / `kve.py`) i
 - Höhenprofil: Kreise der Fremdleitungen an der Kreuzung (Grösse nach Ø × Überhöhung, Rand rot/gelb, gestrichelt bei unbekannter Tiefe).
 - **PDF-Import**: Plan als Hintergrund laden und einpassen, Knopf «Leitungen aus PDF übernehmen …». Die Operatorliste von pdf.js wird ausgelesen (`FL.pdfPaths`), Linien nach Farbe gruppiert (`FL.pdfGroups`, höchstens 16 Gruppen), Zeichen < 1 m und kleine geschlossene Formen fallen weg, höchstens 400 Züge. Je Gruppe Medium wählen oder «nicht übernehmen»; Rückgängig im Hinweis. Nur Vektor-PDF; gescannte Pläne liefern keine Linien.
 - Ergebnis, Bericht (Häkchen «Fremdleitungen»), PDF-Datei (fokussierte Karte mit K-Marken), Excel-Blatt «Fremdleitungen», Assistent («Gibt es Konflikte mit anderen Leitungen?»).
-- Hinweis bei Kreuzungen im Aushub: im Graben-Datensatz «Kreuzung Fremdleitung sichern/schützen» (NPK 151) erfassen. **Keine automatische Kopplung** (wäre kostenwirksam, nur auf Wunsch des Benutzers).
+- Behinderungen je Linie (`FL.obst`, `FL.obstTxt`) erscheinen in Ergebnis, Bericht, PDF, Excel und Assistent; der Bedienhinweis («In Datensätze übernehmen» …) nur am Bildschirm.
 
 ## 3D «Untergrund» (`src/v3d.js`, Daten aus `ugData()` in `src/karte.js`)
 - Schalter «Untergrund (Leitungen in Tiefe)», mit Fremdleitungen von Anfang an ein.
@@ -34,6 +34,16 @@ Planungshilfe **ohne Kostenwirkung**: Der Rechenkern (`src/kve.js` / `kve.py`) i
 - Von Hand eingeschaltet: Blick schräg auf die Konflikte.
 - Am 30.12.2026 mit der echten Bibliothek (cesium 1.120.0, gleiche Prüfsumme) und dem swisstopo-Gelände in Chur geprüft.
 
+## Behinderungen längs und quer (Nachtrag 30.12.2026, kostenwirksam)
+Auftrag: «Behinderungen längs und quer anhand der bestehenden Leitungen und neuen Leitungen einbauen». LV-Positionen NPK 151/241 «Mehrleistungen bei Behinderungen durch Leitungen» und 151/242 «Mehrleistungen für Sichern und Schützen», je .001 längs und .002 quer.
+- **Quer** je Swisscom-Linie = Anzahl Kreuzungen mit `aus` (Oberkante Fremdleitung über der Grabensohle; unbekannte Tiefe = Annahme 0.80 m). Menge = Anzahl × «Länge je Kreuzung» des Datensatzes (Vorgabe 1.00 m) → 241.002 + 242.002 (bestehendes Feld `kreuz`).
+- **Längs** je Linie = Summe der Annäherungen mit `short` (Fremdleitung im oder neben dem Graben näher als der Mindestabstand und nicht tiefer als Sohle + Mindestabstand), auf 0.1 m gerundet → neues Feld `kreuzL = {on, n, len}` (Menge n × len) → 241.001 + 242.001, **zusätzlich** zur Kreuzung. Bohrungen ohne Graben und Luftleitungen zählen nicht.
+- Rechenkern: `kreuzL` in `fremdleitungen()` von `src/kve.js` **und** `kve.py` (identisch), Gruppe `g_fremd`; Vorgabe im Modell `kreuzL: {on:false, n:"1", len:"0"}`; Zufallsprojekte des Skill-Tests (`tests/skill_fuzz.py`) erzeugen `kreuzL`.
+- Übergabe: `flObst()` in `src/karte.js` → `fns.flo` → `applyObst()` in `src/app.js` (`karteApply`, auch Kostenvorschau der Karte). Vorrang: Eingabe an der Linie (`kr` Anzahl quer, neu `krl` Meter längs; 0 = keine) > Änderung im Datensatz (Vergleich mit dem zuletzt übernommenen Wert `kreuzA`/`kreuzLA`) > automatisch. Ohne Fremdleitungen bleibt die Vorgabe 1 Kreuzung quer; eine früher automatisch gesetzte Kreuzung kehrt dorthin zurück.
+- Eigenschaften der Linie: Platzhalter «auto: n» bei «Kreuzungen (Anzahl)» und «Längsführung Fremdleitung (m)» (nur wenn Fremdleitungen erfasst sind).
+- Datensatz «Leitungsgraben»: neues Feld «Längsführung Fremdleitung sichern/schützen» mit Anzahl und Länge; ältere Datensätze ohne `kreuzL` erhalten beim Ankreuzen die Vorgabe.
+
 ## Tests
 - `t174`: Prüfung, Nadeln, Prüfwerte, PDF-Import, Ergebnis, Bericht, Excel, PDF, Assistent, axe.
 - `t175`: 3D-Untergrund mit Attrappe (Tiefen, Farben, K-Marken, Überhöhung, Schalter).
+- `t176`: Behinderungen längs/quer (Vorschlag an der Linie, Übernahme, Vorrang Linie/Datensatz, ohne Fremdleitungen Vorgabe, Positionen 151/241 + 242, Ergebnis, Assistent).

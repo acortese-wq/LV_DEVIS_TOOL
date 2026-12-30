@@ -161,13 +161,14 @@
       if (how) tx.push("\n" + hw);
       return { t: tx.join("\n"), s: "DLV" };
     }
-    if (/fremdleit|leitungen (anderer|dritter)|andere[nr]? (werk|leitung)|kreuzung|konflikt|third.?party|conduites? tierces?|condott[ae] di terzi|crossing|croisement|incroci|clash/i.test(q + " " + ql) && window.FL && window.__LVD && window.__LVD.flCalc) {   /* (window.FL: das lokale «FL» ist die laufende Beratung) Fremdleitungen: Kreuzungen und Annäherungen aus der Karte */
+    if (/fremdleit|leitungen (anderer|dritter)|andere[nr]? (werk|leitung)|kreuzung|konflikt|behinderung(en)? (durch|l[äa]ngs|quer)|third.?party|conduites? tierces?|condott[ae] di terzi|crossing|croisement|incroci|clash|entraves? (par|longitudinal|transversal)|impediment[io] (causat|longitudinal|trasversal)|obstructions? (by|longitudinal|transverse)/i.test(q + " " + ql) && window.FL && window.__LVD && window.__LVD.flCalc) {   /* (window.FL: das lokale «FL» ist die laufende Beratung) Fremdleitungen: Kreuzungen und Annäherungen aus der Karte */
       var FM = window.FL, tf = window.__LVD.tt, ff = window.__LVD.fill, FC = window.__LVD.flCalc();
       if (!FM.list(FC.M).length) return { t: tf("fl_chatNone"), s: tf("fl_rep_h") };
       var Rf = FC.R, tf2 = [FM.sumTxt(Rf, tf), FM.parTxt(Rf, tf)];
       FM.tabX(Rf, tf).filter(function (r) { return r[7] !== "ok"; }).slice(0, 12).forEach(function (r) { tf2.push((r[7] === "r" ? "⛔ " : "⚠ ") + ff(tf("fl_chatLine"), { k: r[0], art: r[1], l: r[2], f: r[3], g: r[4], a: r[5], r: r[6] })); });
       if (!Rf.n.r && !Rf.n.y) tf2.push("✓ " + tf(Rf.items.length ? "fl_chatOk" : "fl_none"));
       var axf = FM.ausN(Rf); if (axf) tf2.push("ℹ " + ff(tf("fl_rep_aus"), { n: axf }));
+      tf2.push("ℹ " + FM.obstTxt(Rf, FC.M, tf, 1));
       tf2.push("ℹ " + tf("fl_disc"));
       return { t: tf2.join("\n"), s: tf("fl_rep_h") };
     }

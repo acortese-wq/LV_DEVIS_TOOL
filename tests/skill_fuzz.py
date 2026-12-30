@@ -39,7 +39,7 @@ def graben(i):
             "block": {"breite": ch(["0", "0.5"]), "hoehe": "0.3"}, "umhType": ch(["kies", "beton"]), "umhMat": ch(["betonkies", "sand", "kies48"]), "umhArea": ch(["0.035", "0.05"]), "umhMode": ch(["auto", "auto", "manuell"]), "bett": ch(["5", "10", ""]), "umh": ch(["5", "3", "10", ""]),
             "verf": ch(["aushub", "kies045", "kies016", "betonkies"]), "einfHand": ch([True, False]), "Lb": ch(["", f(0, 60, 1)]), "belag": belag(),
             "mods": {"ersch": True, "fremd": True, "boesch": True}, "ersch": ersch() if R.random() < 0.5 else {"klasse": "keine", "verf": "keine", "hind": "keine", "hindVol": "0.3"},
-            "kreuz": {"on": ch([True, False]), "n": ch(["0", "2"]), "len": "1.00", "richtung": ch(["laengs", "quer"])}, "zores": {"on": ch([True, False]), "len": f(0, 10), "zustand": ch(["abrechen", "betrieb", "nicht"])},
+            "kreuz": {"on": ch([True, False]), "n": ch(["0", "2"]), "len": "1.00", "richtung": ch(["laengs", "quer"])}, "kreuzL": {"on": ch([True, False]), "n": ch(["0", "1", "2"]), "len": f(0, 30, 1)}, "zores": {"on": ch([True, False]), "len": f(0, 10), "zustand": ch(["abrechen", "betrieb", "nicht"])},
             "boeschung": {"on": ch([True, False]), "flaeche": ch(["", f(0, 30)]), "geneigt": ch([True, False])},
             "zubV": {k: ch([True, False]) for k in ("warn", "schnur", "kal")}, "uF": ch(["", "1"]), "uP": ch(["", "2"]), "uL": "", "aB": ch(["", f(0, 10)]), "aW": "", "aS": ch(["", "3"]), "aR": "", "x": xs(), "free": free()}
 COV = sorted(k for k in kve.LV if k.startswith("151/632.1"))

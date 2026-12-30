@@ -179,6 +179,8 @@
       { id: "kreuz.on", t: "chk", show: function (c) { return c.mods.fremd; }, struct: 1 },
       { id: "kreuz.richtung", t: "sel", opts: ["laengs", "quer"], show: function (c) { return c.mods.fremd && c.kreuz.on; } },
       { id: "kreuz.n", t: "num", show: function (c) { return c.mods.fremd && c.kreuz.on; } }, { id: "kreuz.len", t: "num", show: function (c) { return c.mods.fremd && c.kreuz.on; } },
+      { id: "kreuzL.on", t: "chk", show: function (c) { return c.mods.fremd; }, struct: 1 },   /* Längsführung (30.12.2026), zusätzlich zur Kreuzung */
+      { id: "kreuzL.n", t: "num", show: function (c) { return c.mods.fremd && c.kreuzL && c.kreuzL.on; } }, { id: "kreuzL.len", t: "num", show: function (c) { return c.mods.fremd && c.kreuzL && c.kreuzL.on; } },
       { id: "zores.on", t: "chk", show: function (c) { return c.mods.fremd; }, struct: 1 },
       { id: "zores.zustand", t: "sel", opts: ["abrechen", "betrieb", "nicht"], show: function (c) { return c.mods.fremd && c.zores.on; } },
       { id: "zores.len", t: "num", show: function (c) { return c.mods.fremd && c.zores.on; } },
@@ -311,7 +313,10 @@
     if (f.t === "chk") {
       wrap.className = "check";
       ctl = document.createElement("input"); ctl.type = "checkbox"; ctl.id = idn; ctl.checked = !!val;
-      ctl.addEventListener("change", function () { setv(cfg, f.id, ctl.checked); onChange(f, cfg); });
+      ctl.addEventListener("change", function () {
+        var top = f.id.split(".")[0];   /* ältere Datensätze ohne später ergänzte Gruppe (z. B. kreuzL): Vorgabe übernehmen, damit Anzahl/Länge gefüllt sind */
+        if (f.id.indexOf(".") > 0 && cfg[top] == null) { var dv = newRec(S.tab, 1)[top]; if (dv && typeof dv === "object") cfg[top] = JSON.parse(JSON.stringify(dv)); }
+        setv(cfg, f.id, ctl.checked); onChange(f, cfg); });
       wrap.appendChild(ctl); wrap.appendChild(lab);
     } else if (f.t === "sel" || f.t === "cover") {
       ctl = document.createElement("select"); ctl.id = idn;
@@ -674,6 +679,25 @@
         var a = String(bk[k] * bn); if (r[k] == null || r[k] === "" || String(r[k]) === "0" || String(r[k]) === String(r[k + "a"])) { r[k] = a; r[k + "a"] = a; } });
     }
   }
+  /* Behinderungen durch Fremdleitungen (30.12.2026, NPK 151/241 + 242) aus der Prüfung der Karte: quer = Kreuzungen im Aushub, längs = Länge im oder neben dem Graben (m).
+     Eingabe an der Linie geht vor; im Datensatz von Hand geändert geht vor (Vergleich mit dem zuletzt übernommenen Wert kreuzA / kreuzLA);
+     ohne Fremdleitungen gilt die Vorgabe des Datensatzes (1 Kreuzung quer). */
+  function applyObst(l, r, fo) {
+    var c = KARTE.cfgOf(l), e = fo && fo[l.id], K0 = newRec("graben", 1).kreuz;
+    var sq = function (k) { return k && k.on ? String(k.n) + (k.richtung === "laengs" ? "l" : "q") : "0"; }, sl = function (k) { return k && k.on ? String(k.n) + "x" + String(k.len) : "0"; };
+    if (c.kr !== "") r.kreuzA = sq(r.kreuz);   /* Eingabe an der Linie (applyCfg) gilt als übernommen, nicht als Änderung im Datensatz */
+    else if (r.kreuzA != null ? sq(r.kreuz) === r.kreuzA : sq(r.kreuz) === sq(K0)) {
+      if (e) { r.kreuz = { on: e.q > 0, n: String(e.q || 1), len: (r.kreuz && r.kreuz.len) || K0.len, richtung: "quer" }; r.kreuzA = sq(r.kreuz); }
+      else if (r.kreuzA != null) { r.kreuz = { on: K0.on, n: K0.n, len: (r.kreuz && r.kreuz.len) || K0.len, richtung: K0.richtung }; delete r.kreuzA; }
+    }
+    var vl = c.krl !== "" ? KVE.num(c.krl, 0) : null;
+    if (vl != null) { r.kreuzL = { on: vl > 0, n: "1", len: String(vl) }; r.kreuzLA = sl(r.kreuzL); }
+    else if (r.kreuzLA != null ? sl(r.kreuzL) === r.kreuzLA : !(r.kreuzL && r.kreuzL.on)) {
+      if (e) { r.kreuzL = { on: e.l > 0, n: "1", len: e.l > 0 ? e.l.toFixed(1) : "0" }; r.kreuzLA = sl(r.kreuzL); }
+      else if (r.kreuzLA != null) { r.kreuzL = { on: false, n: "1", len: "0" }; delete r.kreuzLA; }
+    }
+    if (e && (e.q > 0 || e.l > 0)) { r.mods = r.mods || {}; r.mods.fremd = true; }   /* Abschnitt «Fremdleitung / Zores» im Datensatz sichtbar */
+  }
   /* Oberfläche in einen Datensatz übertragen; Pflästerung: Abbruch der bestehenden Pflästerung gemäss Auswahl */
   function setSurface(r, fl, ab, art) {   /* art (30.11.2026, nur wenn im Feld «Art» gewählt): Wiederherstellung in derselben Art wie der Abbruch */
     if (!r.belag) r.belag = newRec("graben", 1).belag;
@@ -780,6 +804,7 @@
       r.L = round1(lenFn(l.pts)); r.rohrSystem = l.rohr.sys;
       if (l.rohr.sys !== "block") { r.dn = l.rohr.dn; r.len = l.rohr.len; r.n = String(l.rohr.n || "1"); }
       if (l.cfg) { applyCfg(l, r, KVE.num(r.L, 0)); st.xn = (st.xn || 0) + lineExtras(l, r, KVE.num(r.L, 0)); }
+      applyObst(l, r, fns && fns.flo);
     });
     M.pts.forEach(function (p) {
       if (p.mode === "abz") { p.sid = null; return; }   /* Abzweiger: kein Schachtbauwerk, Kosten über die Rohranlage «Abzweiger» */
@@ -1524,7 +1549,7 @@
     var ws = wl(out).slice().sort(function (a, b) { var r = { stop: 0, amber: 1, info: 2 }; return r[a.sev] - r[b.sev]; });
     if (ws.length) html += '<div class="no-summary"><h3 id="warns" tabindex="-1">' + esc(tt("h_warn")) + '</h3><ul class="warns">' + ws.map(function (w) { return '<li class="' + w.sev + '"><b>' + (w.tab ? '<a href="#" data-go="' + w.tab + ":" + w.idx + '" title="' + esc(tt("ux_go")) + '">' + esc(tt("tab_" + w.tab) + " · " + w.el) + "</a>" : esc(w.el || "")) + "</b> · " + esc(fill(tt("w_" + w.id), w.args)) + "</li>"; }).join("") + "</ul></div>";
     html += PARZ.html(S, tt, fill, "sum");   /* Betroffene Parzellen (Abfrage swisstopo, Zustimmungsliste, Kartenbild) */
-    if (flHas()) { var FC = flCalc(); html += FL.html(FC.R, FC.M, tt, { cls: "flsec no-summary", h: "h3", compact: 1 }); }   /* Fremdleitungen: Kreuzungen und Annäherungen (Planungshilfe, ohne Kostenwirkung) */
+    if (flHas()) { var FC = flCalc(); html += FL.html(FC.R, FC.M, tt, { cls: "flsec no-summary", h: "h3", compact: 1, how: 1 }); }   /* Fremdleitungen: Kreuzungen und Annäherungen, Behinderungen je Linie (kostenwirksam erst über «In Datensätze übernehmen») */
     html += '<details class="ref no-summary"><summary>' + esc(tt("h_grund")) + "</summary><ul class='doclist' style='padding:6px 14px'>" + (T[S.lang] || T.de).g_list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "<li>" + esc(tt("g_lvOnlyDE")) + "</li></ul></details>";
     html += '<div class="sigline print-only"><div>' + esc(tt("sigA")) + "</div><div>" + esc(tt("sigB")) + "</div></div>";
     $("#result").innerHTML = html; wrapTables($("#result")); pruefInit(); applyFilter(); situRender();
@@ -1994,7 +2019,7 @@
       FLX.push([]); if (FR.items.length) { FLX.push(hdr(["K", tt("fl_t_art"), tt("fl_t_line"), tt("fl_t_fl"), tt("fl_t_gap"), tt("fl_t_req"), tt("fl_t_res")]));
         FL.tabX(FR, tt).forEach(function (r) { FLX.push(r.slice(0, 7).map(function (c, i) { return i === 4 || i === 5 ? { v: +c, s: r[7] === "r" && i === 4 ? XL.numRed : r[7] === "y" && i === 4 ? XL.numAmber : XL.num } : i === 6 ? { v: c, s: r[7] === "r" ? XL.stop : r[7] === "y" ? XL.warnA : XL.wrap } : { v: c }; })); }); }
       else FLX.push([{ v: tt("fl_none") }]);
-      FLX.push([]); if (ax) FLX.push([{ v: fill(tt("fl_rep_aus"), { n: ax }), s: XL.warnA }]); FLX.push([{ v: tt("fl_rules"), s: XL.wrap }], [{ v: tt("fl_disc"), s: XL.info }]);
+      FLX.push([]); if (ax) FLX.push([{ v: fill(tt("fl_rep_aus"), { n: ax }), s: XL.warnA }]); FLX.push([{ v: FL.obstTxt(FR, FC.M, tt), s: XL.wrap }], [{ v: tt("fl_rules"), s: XL.wrap }], [{ v: tt("fl_disc"), s: XL.info }]);
     }
     var sheets = [{ name: nm.k, rows: K, cols: [46, 20, 18] }, offerSheet(out, false, used, txt), offerSheet(out, true, used, txt), { name: nm.a, rows: A, cols: [14, 88, 11, 7, 11, 13], freeze: 1 }, { name: nm.z, rows: Z, cols: [14, 88, 11, 7, 11, 13], freeze: 1 },
       { name: nm.b, rows: B.length ? B : [[{ v: "—" }]], cols: [62, 14, 8] }, { name: sheetName(tt("xs_vollst"), used), rows: V, cols: [64, 30] }, { name: sheetName(tt("h_annahmen"), used), rows: N, cols: [22, 40, 20, 14] }];
@@ -2091,6 +2116,7 @@
       if (FR.items.length) D.table([{ w: 0.06 }, { w: 0.2 }, { w: 0.15 }, { w: 0.15 }, { w: 0.09, a: "r" }, { w: 0.09, a: "r" }, { w: 0.26 }], ["K", tt("fl_t_art"), tt("fl_t_line"), tt("fl_t_fl"), tt("fl_t_gap"), tt("fl_t_req"), tt("fl_t_res")],
         FL.tabX(FR, tt).map(function (r) { var cl = r[7] === "r" ? [160, 40, 30] : r[7] === "y" ? [150, 90, 0] : null; return r.slice(0, 7).map(function (c, i) { return i === 6 || i === 0 ? { t: c, b: !!cl, c: cl } : c; }); }), { size: 7.5 });
       if (ax) D.para(fill(tt("fl_rep_aus"), { n: ax }), { size: 8, bold: true, color: [150, 90, 0] });
+      D.para(FL.obstTxt(FR, FC.M, tt), { size: 8, after: 2 });
       D.para(tt("fl_rules"), { size: 7.5, color: [81, 100, 112], after: 2 }); D.para(tt("fl_disc"), { size: 7.5, color: [81, 100, 112] });
     }
     D.para(tt("x_stand"), { size: 7.5, color: [100, 116, 128] });

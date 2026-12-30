@@ -616,7 +616,7 @@
     if (ARTS.indexOf(c.art) < 0) c.art = "kies"; if (c.fl && FLS.indexOf(c.fl) < 0) c.fl = "";
     c.T = c.T == null ? "" : String(c.T); c.B = c.B == null ? "" : String(c.B);
     c.ab = c.ab == null ? "betonstein" : String(c.ab); c.gesp = !!c.gesp;   /* ab: Abbruch bestehende Pflästerung ("" = keiner) */
-    ["kr", "b90", "b45"].forEach(function (k) { c[k] = c[k] == null ? "" : String(c[k]); }); return c;
+    ["kr", "krl", "b90", "b45"].forEach(function (k) { c[k] = c[k] == null ? "" : String(c[k]); }); return c;
   }
   /* V143: Bögen aus der Linienführung – Knickwinkel je Zwischenpunkt (ohne Punkte an Schacht, Werkloch, Hauseinführung, Sondage):
      ab 30° ein 45°-Bogen, ab 67.5° ein 90°-Bogen, ab 112.5° 90° + 45°, ab 157.5° zwei 90°-Bögen; Anzahl je Rohr */
@@ -2431,7 +2431,7 @@
       g.appendChild(cell(tt("km_lt_T"), inp(tt("km_lt_T"), c.T, "kmn", function (v) { c.T = v.replace(",", ".").trim(); changed(); })));
       g.appendChild(cell(tt("km_lt_B"), inp(tt("km_lt_B"), c.B, "kmn", function (v) { c.B = v.replace(",", ".").trim(); changed(); })));
       host.appendChild(g);
-      var dt = document.createElement("details"); dt.className = "kmmore"; dt.open = !!(c.gesp || c.kr || c.b90 || c.b45 || c.schutz || (c.bau && c.bau !== "proj") || (c.fl === "pflaster" && !c.ab));
+      var dt = document.createElement("details"); dt.className = "kmmore"; dt.open = !!(c.gesp || c.kr || c.krl || c.b90 || c.b45 || c.schutz || (c.bau && c.bau !== "proj") || (c.fl === "pflaster" && !c.ab));
       var dsum = document.createElement("summary"); dsum.textContent = tt("km_lt_more2"); dt.appendChild(dsum);
       var dg = document.createElement("div"); dg.className = "kmlg";
       if (c.fl === "pflaster") dg.appendChild(cell(tt("km_lt_ab"), sel1(tt("km_lt_ab"), [["1", tt("km_yes")], ["0", tt("km_pf_noAb")]], c.ab ? "1" : "0", function (v) { c.ab = v === "1" ? (c.pfArt || "betonstein") : ""; changed(); })));   /* Sonderfall: neue Fläche ohne Abbruch */
@@ -2439,8 +2439,11 @@
       dg.appendChild(cell(tt("km_lt_bau"), sel1(tt("km_lt_bau"), [["proj", tt("km_lt_bauP")], ["allein", tt("km_lt_bauA")], ["koop", tt("km_lt_bauK")]], c.bau || "proj", function (v) { c.bau = v; changed(); })));
       dg.appendChild(cell(tt("km_lt_schutz"), inp(tt("km_lt_schutz"), c.schutz || "", "kmn", function (v) { c.schutz = v.replace(/[^0-9.,]/g, "").replace(",", "."); changed(); })));
       var bk = bendsOf(l, M), bn = (pipeList(c)[0] || [0, 1])[1];   /* Vorschlag aus der Linienführung, leeres Feld = automatisch */
-      [["kr", "km_lt_kr"], ["b90", "km_lt_b90"], ["b45", "km_lt_b45"]].forEach(function (f) { var n = inp(tt(f[1]), c[f[0]], "kmn", function (v) { c[f[0]] = v.replace(/[^0-9]/g, ""); changed(); });
-        if (f[0] !== "kr" && c.art !== "beton" && c.art !== "laengs") { n.placeholder = tt("km_lt_auto") + " " + bk[f[0]] * bn; n.title = tt("km_lt_autoT"); } dg.appendChild(cell(tt(f[1]), n)); });
+      var fo = flObst(), fe = fo && fo[l.id];   /* Behinderungen aus den Fremdleitungen (30.12.2026): Vorschlag, leeres Feld = automatisch */
+      [["kr", "km_lt_kr"], ["krl", "km_lt_krl"], ["b90", "km_lt_b90"], ["b45", "km_lt_b45"]].forEach(function (f) { var n = inp(tt(f[1]), c[f[0]], "kmn", function (v) { c[f[0]] = f[0] === "krl" ? v.replace(/[^0-9.,]/g, "").replace(",", ".") : v.replace(/[^0-9]/g, ""); changed(); });
+        if (f[0] === "kr" || f[0] === "krl") { if (fe && l.hzArt !== "bohr") { n.placeholder = tt("km_lt_auto") + " " + (f[0] === "kr" ? fe.q : fe.l.toFixed(1)); n.title = tt("km_lt_flAutoT"); } }
+        else if (c.art !== "beton" && c.art !== "laengs") { n.placeholder = tt("km_lt_auto") + " " + bk[f[0]] * bn; n.title = tt("km_lt_autoT"); }
+        if (f[0] === "krl" && !fe && !c.krl) return; dg.appendChild(cell(tt(f[1]), n)); });
       dt.appendChild(dg); host.appendChild(dt); host.appendChild(sum); host.appendChild(xs); paint();
     }
     function quickOpen(l) {
@@ -2913,6 +2916,9 @@
     }
     /* Fremdleitungen (30.12.2026): Prüfung über FL.calc (src/fl.js), zwischengespeichert bis sich Linien, Fremdleitungen oder Prüfwerte ändern */
     var flCache = { k: null, r: null };
+    function flObst() {   /* Behinderungen je Linie für die Datensätze (quer = Kreuzungen im Aushub, längs = m); null ohne Fremdleitungen bzw. ohne Massstab */
+      if (!FL.list(M).length || (plan && !(cal && cal.scale))) return null; return FL.obst(flRes(), M);
+    }
     function flRes() {
       var sc = plan ? (cal && cal.scale ? cal.scale : 0) : 1, fls = FL.list(M);
       var key = fls.length && sc ? JSON.stringify([M.lines.map(function (l) { return [l.id, l.pts, l.cfg, l.pfC, l.hzArt, l.rohr && l.rohr.dn]; }), fls, M.flc || null, sc]) : "0|" + fls.length;
@@ -3306,7 +3312,7 @@
     var costT = 0, costLast = null;
     function costSoon() {
       legend(); markerSync(); msbRender(); eopRender(); hzAuto(); if (!plan) setTimeout(pfLoadActive, 150); evalRender(); rcRender(); sumRender(); hzRender(); palRender(); if (!pfInit) { pfInit = 1; pfWire(); } pfRender(); if (!sugInit) { sugInit = 1; sugRender(); } if (!opt.cost) return; clearTimeout(costT);
-      costT = setTimeout(function () { var el = $("#kmCost"), ef = $("#kmCostF"); if (!el) return; var v = null; try { v = opt.cost(JSON.parse(JSON.stringify(M)), function (m) { return effLen(m); }, { area: area, perim: perim, base: base }); } catch (e) { v = null; }
+      costT = setTimeout(function () { var el = $("#kmCost"), ef = $("#kmCostF"); if (!el) return; var v = null; try { v = opt.cost(JSON.parse(JSON.stringify(M)), function (m) { return effLen(m); }, { area: area, perim: perim, base: base, flo: flObst() }); } catch (e) { v = null; }
         var nn = v == null ? null : (typeof v === "object" ? v.n : v), bb = v != null && typeof v === "object" ? v.b : null, f0 = function (x) { return Math.round(x).toLocaleString("de-CH"); };
         costLast = nn == null ? null : { n: nn, b: bb };
         el.textContent = nn == null ? "" : tt("km_cost").replace("{v}", f0(nn)); if (ef) { ef.textContent = nn == null ? "" : tt("km_costf").replace("{n}", f0(nn)).replace("{b}", bb == null ? "–" : f0(bb)) + (v && typeof v === "object" && v.o ? " · ⚠ " + tt("km_costOff").replace("{n}", v.o) : ""); ef.title = nn == null ? "" : tt("km_cost").replace("{v}", f0(nn)); }
@@ -4041,7 +4047,7 @@
         endLine(); Object.keys(touchedL).forEach(function (id) { var tl = byId(M.lines, id); if (tl) ensureDepth(tl, true); });   /* neue/geänderte Linien: Mindestüberdeckung einhalten */
         if (plan && !cal.scale && (M.lines.length || M.areas.length)) { toast(dlg, tt("pl_calNeed")); return; }
         var chgL = chgList().map(function (id) { return findObj(id) ? ftObjLbl(id) : null; }).filter(Boolean);   /* UX-Runde P4: geänderte Objekte für die Meldung */
-        opt.onApply(M, cal, function (m) { return effLen(m); }, { area: area, perim: perim, base: base, overlay: ovl, planCleared: planCleared, chg: chgL }); var lt = lyTarget; lyTarget = null; close(); if (LY && LY.after) LY.after(lt || "stay");
+        opt.onApply(M, cal, function (m) { return effLen(m); }, { area: area, perim: perim, base: base, overlay: ovl, planCleared: planCleared, chg: chgL, flo: flObst() }); var lt = lyTarget; lyTarget = null; close(); if (LY && LY.after) LY.after(lt || "stay");
       }
     });
     function doSave() {   /* Zeichnung sichern (bleibt im Fenster); Datensätze erst mit «In Datensätze übernehmen» */
