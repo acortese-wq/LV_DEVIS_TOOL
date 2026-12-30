@@ -235,6 +235,7 @@ svg text.warnTx{fill:var(--signal)!important}
 .kmc{display:flex;flex-direction:column;gap:2px;font-size:max(11.5px,var(--fsmin,0px));color:var(--ink-soft);min-width:0}
 .kmc select,.kmc input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
 .kmc .kmn{width:64px}
+.kmc .kmn.kmnw{width:108px}   /* Längsführung (m): Vorschlag «auto: 10.0» vollständig lesbar */
 .kmbtn{display:flex;gap:6px;margin-left:auto}
 .kmsch span{display:flex;width:26px;height:26px;align-items:center;justify-content:center;background:var(--navy);color:#fff;border:2px solid #fff;border-radius:4px;font:700 12px "Segoe UI",sans-serif;box-shadow:0 0 0 1px var(--navy)}
 .kmsch.on span{background:#b8332a;box-shadow:0 0 0 1px #b8332a}

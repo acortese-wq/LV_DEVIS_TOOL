@@ -30,9 +30,10 @@ const STUB = r => /wmts|wms\.geo|api3|SearchServer|cadastral|3d\.geo|profile\.js
       { id: 'f4', type: 'fl', med: 'tel', pts: [[X + 20, Y + 0.5], [X + 30, Y + 0.5]], t: '0.50', dn: '50' });
     window.__KM.refresh(); window.__KM.select('l1'); }, [X, Y]);
   await pg.waitForTimeout(800);
-  const ph = await pg.evaluate(() => { const g = id => [...document.querySelectorAll('dialog.kmlya .kmmore input')].find(i => i.getAttribute('aria-label') === id); const a = g('Kreuzungen (Anzahl)'), c = g('Längsführung Fremdleitung (m)'); return [a && a.placeholder, c && c.placeholder, a && a.title.slice(0, 40)]; });
+  const ph = await pg.evaluate(() => { const g = id => [...document.querySelectorAll('dialog.kmlya .kmmore input')].find(i => i.getAttribute('aria-label') === id); const a = g('Kreuzungen (Anzahl)'), c = g('Längsführung Fremdleitung (m)'); return [a && a.placeholder, c && c.placeholder, a && a.title.slice(0, 40), c ? Math.round(c.getBoundingClientRect().width) : 0]; });
   ok(ph[0] === 'auto: 2' && ph[1] === 'auto: 10.0', 'Eigenschaften der Linie: Vorschlag quer 2, längs 10.0 m: ' + JSON.stringify(ph));
   ok(/^Leer lassen = automatisch aus den Fremdl/.test(ph[2] || ''), 'Hinweis am Feld: automatisch aus den Fremdleitungen');
+  ok(ph[3] >= 100, 'Feld Längsführung breit genug für «auto: 10.0» (' + ph[3] + ' px)');
   await apply();
   r = await rec();
   ok(r.kreuz.on && r.kreuz.n === '2' && r.kreuz.richtung === 'quer' && r.kreuzL.on && r.kreuzL.len === '10.0' && r.fremd, 'übernommen: quer 2 (Gas im Aushub, Strom auf der Sohle), längs 10.0 m (Tel), Abschnitt Fremdleitung sichtbar: ' + JSON.stringify(r));

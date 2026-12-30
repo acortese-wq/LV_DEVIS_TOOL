@@ -2440,7 +2440,7 @@
       dg.appendChild(cell(tt("km_lt_schutz"), inp(tt("km_lt_schutz"), c.schutz || "", "kmn", function (v) { c.schutz = v.replace(/[^0-9.,]/g, "").replace(",", "."); changed(); })));
       var bk = bendsOf(l, M), bn = (pipeList(c)[0] || [0, 1])[1];   /* Vorschlag aus der Linienführung, leeres Feld = automatisch */
       var fo = flObst(), fe = fo && fo[l.id];   /* Behinderungen aus den Fremdleitungen (30.12.2026): Vorschlag, leeres Feld = automatisch */
-      [["kr", "km_lt_kr"], ["krl", "km_lt_krl"], ["b90", "km_lt_b90"], ["b45", "km_lt_b45"]].forEach(function (f) { var n = inp(tt(f[1]), c[f[0]], "kmn", function (v) { c[f[0]] = f[0] === "krl" ? v.replace(/[^0-9.,]/g, "").replace(",", ".") : v.replace(/[^0-9]/g, ""); changed(); });
+      [["kr", "km_lt_kr"], ["krl", "km_lt_krl"], ["b90", "km_lt_b90"], ["b45", "km_lt_b45"]].forEach(function (f) { var n = inp(tt(f[1]), c[f[0]], f[0] === "krl" ? "kmn kmnw" : "kmn", function (v) { c[f[0]] = f[0] === "krl" ? v.replace(/[^0-9.,]/g, "").replace(",", ".") : v.replace(/[^0-9]/g, ""); changed(); });
         if (f[0] === "kr" || f[0] === "krl") { if (fe && l.hzArt !== "bohr") { n.placeholder = tt("km_lt_auto") + " " + (f[0] === "kr" ? fe.q : fe.l.toFixed(1)); n.title = tt("km_lt_flAutoT"); } }
         else if (c.art !== "beton" && c.art !== "laengs") { n.placeholder = tt("km_lt_auto") + " " + bk[f[0]] * bn; n.title = tt("km_lt_autoT"); }
         if (f[0] === "krl" && !fe && !c.krl) return; dg.appendChild(cell(tt(f[1]), n)); });
