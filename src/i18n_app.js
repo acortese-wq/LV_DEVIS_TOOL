@@ -1180,6 +1180,8 @@ s_vor: ["Vorarbeiten (projektweit)", "Travaux préparatoires (projet)", "Lavori 
     km_catErr: ["Geokatalog nicht erreichbar (kein Internet?).", "Géocatalogue inaccessible (pas d'Internet ?).", "Geocatalogo non raggiungibile (nessuna connessione?).", "Geo catalogue not reachable (no internet?)."],
     km_catRemove: ["Entfernen", "Retirer", "Rimuovere", "Remove"],
     km_opacity: ["Deckkraft", "Opacité", "Opacità", "Opacity"],
+    ov_nw: ["Weiss durchsichtig", "Blanc transparent", "Bianco trasparente", "White transparent"],
+    ov_nwT: ["Weisse Flächen des Plans werden durchsichtig, helle Farben halb durchsichtig; Linien und Schrift bleiben. So bleibt die Karte darunter sichtbar. Die Wahl gilt auch für den nächsten Plan.", "Les surfaces blanches du plan deviennent transparentes, les couleurs claires semi-transparentes ; lignes et textes restent. La carte reste ainsi visible dessous. Le choix vaut aussi pour le prochain plan.", "Le superfici bianche della pianta diventano trasparenti, i colori chiari semitrasparenti; linee e testi restano. Così la carta sottostante resta visibile. La scelta vale anche per la prossima pianta.", "White areas of the plan become transparent, light colours semi-transparent; lines and text remain. The map underneath stays visible. The choice also applies to the next plan."],
     ux_tableScroll: ["Tabelle (mit Pfeiltasten horizontal scrollbar)", "Tableau (défilement horizontal avec les flèches)", "Tabella (scorrimento orizzontale con le frecce)", "Table (scroll horizontally with arrow keys)"],
     km_tools2: ["Bearbeiten und Beschriften", "Modifier et annoter", "Modificare e annotare", "Edit and annotate"],
     km_edit: ["Bearbeiten / verschieben", "Modifier / déplacer", "Modificare / spostare", "Edit / move"],

@@ -310,7 +310,7 @@
   }
   function overlaySvg(ov, px) {
     if (!ov || !ov.img) return ""; var oc = ovCorners(ov).map(px), ow = ov.w, oh = ov.h;
-    return '<image href="' + ov.img + '" width="' + ow + '" height="' + oh + '" opacity="' + (ov.op || 0.6) + '" transform="matrix(' + [(oc[1][0] - oc[0][0]) / ow, (oc[1][1] - oc[0][1]) / ow, (oc[3][0] - oc[0][0]) / oh, (oc[3][1] - oc[0][1]) / oh, oc[0][0], oc[0][1]].map(function (v) { return Math.round(v * 1e6) / 1e6; }).join(" ") + ')"/>';
+    return '<image href="' + ov.img + '" width="' + ow + '" height="' + oh + '" opacity="' + (ov.op || 0.6) + '"' + (ov.nw ? ' style="mix-blend-mode:multiply"' : "") + ' transform="matrix(' + [(oc[1][0] - oc[0][0]) / ow, (oc[1][1] - oc[0][1]) / ow, (oc[3][0] - oc[0][0]) / oh, (oc[3][1] - oc[0][1]) / oh, oc[0][0], oc[0][1]].map(function (v) { return Math.round(v * 1e6) / 1e6; }).join(" ") + ')"/>';
   }
   function mapFigure(g, tt, o) {
     var W = o.W, H = o.H, box = o.focus && o.focus.length ? geoBox({ extra: o.focus }, W, H) : geoBox(g, W, H); if (!box) return null;   /* focus: Ausschnitt nur um diese Punkte (z. B. Konflikte mit Fremdleitungen) */
@@ -792,7 +792,7 @@
       (plan ? "" : '<details class="kmcat kmovd" id="kmOvD"><summary>' + esc(tt("ov_title")) + '</summary><div class="kmcatb"><p class="hint">' + esc(tt("ov_hint")) + '</p>' +
         '<label for="kmOvF">' + esc(tt("pl_file")) + '</label><input type="file" id="kmOvF" accept=".pdf,application/pdf,image/*"><p class="hint" id="kmOvMsg" role="status"></p><div class="kmovauto" id="kmOvAuto" hidden><p class="hint" id="kmOvAutoT"></p><div class="kmbar"><button type="button" class="btn small" data-oa="ok">' + esc(tt("ov_confirm")) + '</button><button type="button" class="btn ghost small" data-oa="ref">' + esc(tt("ov_refine")) + '</button><button type="button" class="btn ghost small del" data-oa="no">' + esc(tt("ov_discard")) + '</button></div></div>' +
         '<div class="kmbar"><button type="button" class="btn small" id="kmOvPlan">' + esc(tt("ov_fromPlan")) + '</button><button type="button" class="btn small" data-k="mgeo" aria-pressed="false">' + esc(tt("ov_geo")) + '</button><button type="button" class="btn small" data-ov="tr" id="kmOvTr">' + esc(tt("ov_tr")) + '</button><button type="button" class="btn ghost small" data-ov="c">' + esc(tt("ov_center")) + '</button><button type="button" class="btn ghost small" id="kmOvVis" data-ov="vis" aria-pressed="false">' + esc(tt("ov_hide")) + '</button><button type="button" class="btn ghost small del" data-ov="x">' + esc(tt("km_catRemove")) + '</button></div><div class="kmbar" id="kmOvFlB" hidden><button type="button" class="btn small" id="kmOvFl">' + esc(tt("fl_pdf_btn")) + '</button></div><div class="kmgcp-l" id="kmGcp" role="group" aria-label="' + esc(tt("ov_geo")) + '" hidden></div>' +
-        '<div class="kmbar kmovc"><label class="kmbl" for="kmOvO">' + esc(tt("km_opacity")) + '</label><input type="range" id="kmOvO" min="10" max="100" step="10" value="60"><label class="kmbl" for="kmOvR">' + esc(tt("ov_rot")) + '</label><input type="text" inputmode="decimal" id="kmOvR" class="kmn"><label class="kmbl" for="kmOvS">' + esc(tt("ov_mpp")) + '</label><input type="text" inputmode="decimal" id="kmOvS" class="kmn">' +
+        '<div class="kmbar kmovc"><label class="kmbl" for="kmOvO">' + esc(tt("km_opacity")) + '</label><input type="range" id="kmOvO" min="10" max="100" step="10" value="60"><label class="kmbl kmovnw" title="' + esc(tt("ov_nwT")) + '"><input type="checkbox" id="kmOvNw"> ' + esc(tt("ov_nw")) + "</label>" + '<label class="kmbl" for="kmOvR">' + esc(tt("ov_rot")) + '</label><input type="text" inputmode="decimal" id="kmOvR" class="kmn"><label class="kmbl" for="kmOvS">' + esc(tt("ov_mpp")) + '</label><input type="text" inputmode="decimal" id="kmOvS" class="kmn">' +
         '<span class="kmnudge" role="group" aria-label="' + esc(tt("ov_adj")) + '">' + [["l", "←", "km_nl"], ["u", "↑", "km_nu"], ["d", "↓", "km_nd"], ["r", "→", "km_nr"], ["rl", "⟲", "ov_rl"], ["rr", "⟳", "ov_rr"], ["sm", "−", "ov_sm"], ["sp", "+", "ov_sp"]].map(function (a) { return '<button type="button" class="btn ghost small" data-ov="' + a[0] + '" aria-label="' + esc(tt(a[2])) + '">' + a[1] + "</button>"; }).join("") + '</span></div></div></details>') +
       '</div></div>' +
       '<div class="kmslot" id="kmSlot"></div>' +
@@ -1555,11 +1555,34 @@
       if (edit) bindObj(ln, n.id);
       return { upd: function () { ln.setLatLngs(n.pts.map(AD.ll)); if (hd) hd.setLatLngs(head()); } };
     }
+    /* «Weiss durchsichtig» (02.01.2027): Farbe zu Transparenz mit Weiss als Grundfarbe – Weiss wird durchsichtig, helle Farben halb durchsichtig, Linien und Schrift
+       bleiben deckend und farbtreu (über Weiss sähe der Plan gleich aus). Fast-Weiss (JPEG-Rauschen, bis 8 Stufen) ganz durchsichtig. Wahl je Plan in ovl.nw,
+       Vorgabe für den nächsten Plan im eigenen Speicher lvd-ov-nw (Bedienung, nicht Projekt). */
+    function nwPref(v) { try { if (v != null) localStorage.setItem("lvd-ov-nw", v ? "1" : "0"); return localStorage.getItem("lvd-ov-nw") === "1"; } catch (e) { return !!v; } }
+    function ovFree() { if (ovImg.tagName === "CANVAS") { ovImg.width = 0; ovImg.height = 0; } ovImg.remove(); ovImg = null; }   /* iPad/iPhone: Canvas-Speicher sofort freigeben */
+    function nwPaint(cv, src, w, h, key) {
+      var im = new Image(); im.onload = function () {
+        if (cv.getAttribute("data-k") !== key) return;   /* inzwischen anderer Plan oder Schalter aus */
+        cv.width = w; cv.height = h; var x = cv.getContext("2d"), d; x.drawImage(im, 0, 0, w, h);
+        try { d = x.getImageData(0, 0, w, h); } catch (e) { return; }
+        var p = d.data, n = p.length, i, r, g, b, m, s, k;
+        for (i = 0; i < n; i += 4) {
+          r = p[i]; g = p[i + 1]; b = p[i + 2]; m = r < g ? (r < b ? r : b) : (g < b ? g : b); s = 255 - m;
+          if (s <= 8) { p[i + 3] = 0; continue; }
+          k = 255 / s; p[i] = 255 - (255 - r) * k; p[i + 1] = 255 - (255 - g) * k; p[i + 2] = 255 - (255 - b) * k; p[i + 3] = (s - 8) * 255 / 247;
+        }
+        x.putImageData(d, 0, 0); cv.setAttribute("data-nw", "1");
+      };
+      im.src = src;
+    }
     function ovDraw(viewOnly) {
       if (plan || !map) return; var fb = $("#kmOvFlB"); if (fb) fb.hidden = !(ovl && ovl.img && ovVec && ovVec.length);
-      if (!ovl || !ovl.img) { if (ovImg) { ovImg.remove(); ovImg = null; } if (gcpLay) gcpLay.clearLayers(); return; }
-      var pane = map.getPane("kmov"); if (!ovImg) { ovImg = document.createElement("img"); ovImg.alt = ""; ovImg.className = "kmovimg"; pane.appendChild(ovImg); }
-      if (ovImg.getAttribute("data-k") !== ovl.img.slice(-40) + ovl.w) { ovImg.src = ovl.img; ovImg.setAttribute("data-k", ovl.img.slice(-40) + ovl.w); }
+      if (!ovl || !ovl.img) { if (ovImg) { ovFree(); } if (gcpLay) gcpLay.clearLayers(); return; }
+      var pane = map.getPane("kmov"), tag = ovl.nw ? "canvas" : "img", key = ovl.img.slice(-40) + ovl.w + (ovl.nw ? "nw" : "");
+      if (ovImg && ovImg.tagName.toLowerCase() !== tag) ovFree();
+      if (!ovImg) { ovImg = document.createElement(tag); if (tag === "img") ovImg.alt = ""; else ovImg.setAttribute("aria-hidden", "true"); ovImg.className = "kmovimg"; pane.appendChild(ovImg); }
+      if (ovImg.getAttribute("data-k") !== key) { ovImg.setAttribute("data-k", key); if (tag === "img") ovImg.src = ovl.img; else nwPaint(ovImg, ovl.img, ovl.w, ovl.h, key); }
+      var NWc = $("#kmOvNw"); if (NWc) NWc.checked = !!ovl.nw;
       var c = ovCorners(ovl).map(function (q) { return map.latLngToLayerPoint(toWGS(q[0], q[1])); }), w = ovl.w, h = ovl.h;
       ovImg.style.width = w + "px"; ovImg.style.height = h + "px"; ovImg.style.opacity = ovOpNow(); ovImg.style.display = OVHIDE ? "none" : "";   /* «Plan ausblenden»: Bild weg, Lage/Drehung/Massstab bleiben */
       ovImg.style.transform = "matrix(" + [(c[1].x - c[0].x) / w, (c[1].y - c[0].y) / w, (c[3].x - c[0].x) / h, (c[3].y - c[0].y) / h, c[0].x, c[0].y].join(",") + ")";
@@ -4196,7 +4219,7 @@
       var ovMsg = function (k, err) { var m = $("#kmOvMsg"); m.textContent = k ? tt(k) : ""; m.className = "hint" + (err ? " reqmsg" : ""); };
       var setOvl = function (r, ratioMpp) {
         var c = map.getCenter(), e = toLV95(c.lat, c.lng); ov0 = JSON.stringify(ovl); ovVec = r.vec && r.vec.length ? r.vec : null;
-        ovl = { img: r.img, w: r.w, h: r.h, E: e[0], N: e[1], rot: 0, mpp: ratioMpp || Math.max(0.05, 200 / r.w), op: 0.6, auto: ratioMpp ? r.ratio : 0 }; $("#kmOvD").open = true; refresh(); requestAnimationFrame(function () { requestAnimationFrame(function () { try { map.invalidateSize({ animate: false }); fitAll(); ovDraw(); } catch (x) { } }); });
+        ovl = { img: r.img, w: r.w, h: r.h, E: e[0], N: e[1], rot: 0, mpp: ratioMpp || Math.max(0.05, 200 / r.w), op: 0.6, auto: ratioMpp ? r.ratio : 0 }; if (nwPref()) ovl.nw = true; $("#kmOvD").open = true; refresh(); requestAnimationFrame(function () { requestAnimationFrame(function () { try { map.invalidateSize({ animate: false }); fitAll(); ovDraw(); } catch (x) { } }); });
         ovMsg(ratioMpp ? "ov_loadedAuto" : "ov_loaded"); if (ratioMpp) $("#kmOvMsg").textContent = tt("ov_loadedAuto").replace("{r}", r.ratio); $("#kmOvD").open = true;
         ovAuto(r, ratioMpp);
       };
@@ -4261,6 +4284,8 @@
       var pb = $("#kmOvPlan"); pb.disabled = !(opt.planImg && opt.planImg.img);
       pb.addEventListener("click", function () { var P = opt.planImg; setOvl({ img: P.img, w: P.w, h: P.h, grid: P.grid || null, words: P.words || [] }, P.cal && P.cal.scale ? P.cal.scale : 0); ovl.ref = "plan"; });
       $("#kmOvO").addEventListener("input", function (e) { if (ovl) { ovl.op = e.target.value / 100; ovDraw(); } });
+      $("#kmOvNw").checked = ovl ? !!ovl.nw : nwPref();
+      $("#kmOvNw").addEventListener("change", function (e) { nwPref(e.target.checked); if (ovl) { if (e.target.checked) ovl.nw = true; else delete ovl.nw; ovDraw(); chgUpd(); } });
       var num2 = function (v) { return parseFloat(String(v).replace(",", ".")); };
       $("#kmOvR").addEventListener("change", function (e) { var v = num2(e.target.value); if (ovl && isFinite(v)) { ov0 = JSON.stringify(ovl); ovl.rot = v; ovDraw(); } });
       $("#kmOvS").addEventListener("change", function (e) { var v = num2(e.target.value); if (ovl && v > 0) { ov0 = JSON.stringify(ovl); ovl.mpp = v; ovl.auto = 0; ovDraw(); } });

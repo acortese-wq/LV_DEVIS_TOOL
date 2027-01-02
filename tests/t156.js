@@ -12,7 +12,7 @@ const STUB = r => /wmts|wms\.geo|api3|SearchServer|cadastral|3d\.geo|profile\.js
   await pg.addInitScript(() => { if (!localStorage.getItem('t156')) { localStorage.setItem('lvd-layout', 'a'); localStorage.setItem('t156', '1'); } window.__LVD_START_OFF = 1; });
   await pg.route('**/*', STUB); await pg.goto(process.env.LVD_URL || INDEX); await pg.waitForSelector('dialog.kmlya[open] #lyKpi', { timeout: 30000 }); await pg.waitForTimeout(1500);
   await pg.evaluate(() => { window.__LVD.S().recs.graben[0].name = ''; window.__LVD.commit(); }); await pg.waitForTimeout(500); await pg.reload(); await pg.waitForSelector('dialog.kmlya[open] #lyKpi', { timeout: 30000 }); await pg.waitForTimeout(1500);   /* Länge ist keine Pflicht; es fehlt die Bezeichnung */
-  await pg.click('[data-lywarn]'); await pg.waitForTimeout(400);
+  await pg.click('[data-lywarn]'); await pg.waitForSelector('#lyP_warn input[data-rqi="graben:0:name"]', { state: 'attached', timeout: 10000 }).catch(() => {});   /* unter Last (Parallel-Lauf) kann der Reiter länger brauchen */
   const inp = pg.locator('#lyP_warn input[data-rqi="graben:0:name"]');
   ok(await inp.count() === 1 && /Bezeichnung/i.test(await pg.textContent('#lyP_warn label.lyrqi')), 'ohne Kartenobjekt: Feld «Bezeichnung» direkt im Hinweis');
   await pg.addScriptTag({ path: AXE }); const ax = await pg.evaluate(() => axe.run('#lyP_warn').then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].target))); ok(ax.length === 0, 'Hinweise ohne axe-Verstösse ' + ax.join('|'));
