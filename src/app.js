@@ -1393,7 +1393,9 @@
       '<span class="lypcnt" id="lyPCnt" role="status" aria-live="polite">' + esc(tt("ly_pCnt").replace("{n}", rows.length).replace("{t}", out.summary.length)) + '</span><span class="lypst" id="lyPSt">' + esc(fill(tt("pst_sum"), c).split(".")[0]) + "</span></div>" +
       '<table class="lytab lyptab"><thead><tr>' + th("st", tt("ly_cSt")) + th("key", tt("ly_cPos")) + th("txt", tt("ly_cText")) + th("qty", tt("ly_cQty"), "num") + '<th scope="col">' + esc(tt("ly_cUnit")) + "</th>" + th("ep", tt("ly_cEp"), "num") + th("tot", tt("ly_cTot"), "num") + '</tr></thead><tbody id="lyPosB">' + rows.map(dockRowHtml).join("") + "</tbody></table>";
   }
-  function dockRefresh(full) { var p = document.querySelector("#lyP_pos"); if (!p || !LYOUT) return; if (full) { var a = document.activeElement, dq = a && a.getAttribute && a.getAttribute("data-dq"), pos0 = a && a.selectionStart; p.innerHTML = dockPos(LYOUT); if (dq) { var n = p.querySelector('[data-dq="' + dq + '"]'); if (n) { n.focus(); try { if (pos0 != null) n.setSelectionRange(pos0, pos0); } catch (e) { } } } return; }
+  function dockRefresh(full) { var p = document.querySelector("#lyP_pos"); if (!p || !LYOUT) return;
+    if (!p.__thW) { p.__thW = 1; p.addEventListener("scroll", function () { var tb = p.querySelector(".lyptools"), h = tb ? Math.max(0, tb.offsetHeight - 10) + "px" : ""; if (h && p.style.getPropertyValue("--lypth") !== h) p.style.setProperty("--lypth", h); }, { passive: true }); }   /* UX-Runde 3: Tabellenkopf direkt unter der (je nach Breite mehrzeiligen) Suchleiste */
+    if (full) { var a = document.activeElement, dq = a && a.getAttribute && a.getAttribute("data-dq"), pos0 = a && a.selectionStart; p.innerHTML = dockPos(LYOUT); if (dq) { var n = p.querySelector('[data-dq="' + dq + '"]'); if (n) { n.focus(); try { if (pos0 != null) n.setSelectionRange(pos0, pos0); } catch (e) { } } } return; }
     var rows = dockRows(LYOUT), b = p.querySelector("#lyPosB"); if (b) b.innerHTML = rows.map(dockRowHtml).join(""); p.scrollTop = 0; var cn = p.querySelector("#lyPCnt"); if (cn) cn.textContent = tt("ly_pCnt").replace("{n}", rows.length).replace("{t}", LYOUT.summary.length); }
   function dockPstPaint(k) { if (!LYOUT) return; var tr = document.querySelector('#lyP_pos tr[data-dk="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'), l = (LYOUT.summary || []).filter(function (x) { return x.key === k && x.flag !== "offen"; })[0]; if (tr && l) { var nt = document.createElement("tbody"); nt.innerHTML = dockRowHtml(l); var nr = nt.firstChild; tr.replaceWith(nr); var nb = nr.querySelector("[data-dpst]"); if (nb && document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-dpst")) nb.focus(); } var s = document.querySelector("#lyPSt"); if (s) s.textContent = fill(tt("pst_sum"), pruefCount(LYOUT)).split(".")[0]; }
   function dockKostX(out) {
@@ -2355,7 +2357,7 @@
     $("#fileIn").addEventListener("change", function () { if (this.files[0]) load(this.files[0]); this.value = ""; });
     applyKopf(); applyLang();
     function loadDemo() {   /* Held-Fall «Dorfstrasse mit Bachbrücke»: Rohranlage, Brücke (Luft), Hausanschluss, Gebäude; Höhenprofile gespeichert (läuft offline) */
-    if (!confirm(tt("hp_demo_conf"))) return false;
+    if (hasContent() && !confirm(tt("hp_demo_conf"))) return false;   /* UX-Runde 3: leeres Projekt – nichts zu verlieren, keine Rückfrage */
     var sn = snapState(), lg = S.lang; S = defaults(); S.lang = lg;
     S.kopf.projekt = "Beispielprojekt Dorfstrasse mit Bachbrücke (Demo)"; S.kopf.ort = "Musterdorf"; S.kopf.bearb = "A. Cortese"; heal();
     var X = 2759000, Y = 1191000, seg = function (a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }, len = function (pts) { var t = 0; for (var i = 1; i < pts.length; i++) t += seg(pts[i - 1], pts[i]); return t; };

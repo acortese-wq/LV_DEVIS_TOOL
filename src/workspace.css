@@ -89,6 +89,7 @@
 .kmdlg.kmlya .lyviewb{position:absolute;right:8px;bottom:calc(100% + 4px);z-index:1300;display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:min(560px,calc(100vw - 24px));padding:10px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .kmdlg.kmlya .lyviewb .kmunits{flex-basis:100%;margin:2px 0 0;font-size:12px}
 .kmdlg.kmlya .lycred{flex:none;margin:0;font-size:max(11px,var(--fsmin,0px));color:var(--ink-soft);max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kmdlg.kmlya .lycred .kmcred2{display:none}
 .kmdlg.kmlya .lynav .lymidtog{margin-left:6px}
 .kmdlg.kmlya .kmleg{bottom:22px}
 @media (max-width:1180px){.kmdlg.kmlya .lycred{display:none}}
@@ -143,7 +144,8 @@
 .kmdlg.kmlya .lyptools select{min-height:30px;font-size:12.5px;padding:2px 6px;max-width:300px}
 .kmdlg.kmlya .lypcnt,.kmdlg.kmlya .lypst{font-size:12px;color:var(--ink-soft)}
 .kmdlg.kmlya .lyptab{table-layout:fixed}
-.kmdlg.kmlya .lyptab th{top:30px;resize:horizontal;overflow:hidden}
+.kmdlg.kmlya .lytab{overflow:visible;overflow:clip}   /* UX-Runde 3: «table{overflow:hidden}» (runde Ecken) machte die Tabelle zum Scrollbereich – der Kopf lief nicht mit */
+.kmdlg.kmlya .lyptab th{top:var(--lypth,30px);resize:horizontal;overflow:hidden}
 .kmdlg.kmlya .lyptab th:nth-child(1){width:118px}.kmdlg.kmlya .lyptab th:nth-child(2){width:96px}.kmdlg.kmlya .lyptab th:nth-child(4),.kmdlg.kmlya .lyptab th:nth-child(6){width:90px}.kmdlg.kmlya .lyptab th:nth-child(5){width:56px}.kmdlg.kmlya .lyptab th:nth-child(7){width:104px}
 .kmdlg.kmlya .lyptab td{overflow:hidden;text-overflow:ellipsis}
 .kmdlg.kmlya .lysort{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:0;cursor:pointer;text-align:inherit;width:100%}
@@ -253,6 +255,7 @@
   .kmdlg.kmlya .kmbottom .lycmd .kmhelp{white-space:normal}
   .kmdlg.kmlya .lyviewm[open] .lyviewb,.kmdlg.kmlya .lyviewb{position:static!important;width:auto!important;box-shadow:none!important;margin-top:6px}
   .kmdlg.kmlya .lycred{display:block!important;white-space:normal!important;overflow:visible!important}
+  .kmdlg.kmlya .lycred .kmcred2{display:inline}
   .kmdlg.kmlya.ly-hm .kmheadb>.lycmdk-b{display:none!important}
   .kmdlg.kmlya .lykpi .lymain{order:-2}
   .kmdlg.kmlya .lykpi .lymain+.lyc{order:-1}
@@ -452,6 +455,8 @@ h3{letter-spacing:-.008em;line-height:1.25}
 @media (prefers-reduced-motion:reduce){.kmdlg .kmstart{animation:none}.kmdlg .kmst-b:active{transform:none}}
 .kmdlg .kmparzhint{pointer-events:auto;display:flex;align-items:flex-start;gap:6px}.kmdlg .kmph-x{flex:0 0 auto;border:0;background:transparent;color:inherit;font-size:16px;line-height:1;padding:2px 4px;cursor:pointer;min-width:24px;min-height:24px}
 @media (pointer:coarse){.kmdlg .kmph-x,.kmdlg .kmst-x{min-width:44px;min-height:44px}}
+/* UX-Runde 3: Startkarte auf Touch – Suchfeld, «Suchen» und die Knöpfe unten mindestens 44 px hoch (vorher 40 px) */
+@media (pointer:coarse),(max-width:860px){.kmdlg .kmst-sr input,.kmdlg .kmst-sr .btn,.kmdlg .kmst-f .btn{min-height:44px}.kmdlg .kmst-sr .btn{min-width:44px}}
 .kmdlg .kmst-go{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:520px){.kmdlg .kmst-go{min-width:44px;justify-content:center}.kmdlg .kmst-go .kmst-gt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.kmdlg .kmst-sr input{font-size:14px}}
 @media (pointer:coarse){.kmdlg.kmlya .lystb,.kmdlg.kmlya button.lyc{min-height:44px;justify-content:center}}   /* UX-Runde 2: Kennzahl- und Status-Knöpfe fingertauglich */
@@ -514,6 +519,7 @@ h3{letter-spacing:-.008em;line-height:1.25}
 }
 @media (max-width:860px){
   .kmdlg.kmlya .lykpi>.lyc.lyk-net{order:1!important}.kmdlg.kmlya .lykpi>.lyc.lyk-bru{order:2!important}.kmdlg.kmlya .lykpi>.lyc.lyk-len{order:3!important}
+  .kmdlg.kmlya .lykpi>.lyc{min-width:44px}   /* UX-Runde 3: Kennzahl «Länge 0.0 m» war 42 px breit */
   .kmdlg.kmlya.ly-ms-more .kmbottom>*{flex:0 0 auto!important;width:100%!important;max-width:100%!important;margin-left:0!important;min-width:0!important}
   .kmdlg.kmlya.ly-ms-more .kmbottom>.lycred{margin-top:auto!important}
 }
@@ -530,3 +536,18 @@ h3{letter-spacing:-.008em;line-height:1.25}
 @media (min-width:861px) and (max-width:1359px){ .kmdlg.kmlya .lybar .lyk-gen{display:none} }
 @media (max-width:860px){ .kmdlg.kmlya .kmmsb,.kmdlg.kmlya .kmpal{top:auto;bottom:64px;left:8px;right:8px;max-width:none;width:auto} }   /* 30.11.2026: Handy – Auswahl-/Oberflächen-/Pinsel-Leiste am unteren Kartenrand statt über den Kartenknöpfen */
 .kmdlg.nc-dark .kmmsb #kmMsN{color:var(--nc-accent-text)}   /* Zähler «n gewählt» im dunklen Thema lesbar */
+
+/* UX-Runde 3 (02.01.2027): Handy – Zeichenleiste in einer Zeile (waagrecht scrollbar), «✓ Fertig» und «↶» immer links sichtbar, ohne Tastenziffern;
+   «Assistent»-Knopf ausgeblendet, solange die Startkarte oder die Zeichenleiste sichtbar ist (verdeckte sonst Vorlagen und Leiste) */
+@media (max-width:860px){
+  .kmdlg.kmlya .kmpal{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:6px;padding:6px}
+  .kmdlg.kmlya .kmpal::-webkit-scrollbar{display:none}
+  .kmdlg.kmlya .kmpal>*{flex:none}
+  .kmdlg.kmlya .kmpal kbd{display:none}
+  .kmdlg.kmlya .kmpalt{white-space:normal;max-width:96px;line-height:1.2}
+  .kmdlg.kmlya .kmpaldone{order:-2;margin-left:0;position:sticky;left:0;z-index:1;box-shadow:-7px 0 0 var(--paper),4px 0 8px rgba(0,0,0,.25)}
+  .kmdlg.kmlya .kmpalu{order:-1;display:inline-flex;min-width:44px;justify-content:center;font-size:18px}
+  .kmdlg.kmlya .kmpal.kmpal-only:not([hidden]){display:flex}
+  .kmdlg.kmlya .kmpal.kmpal-more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+  .kmdlg.kmlya.kmpalon .chfab,.kmdlg.kmlya:has(.kmstart) .chfab{display:none!important}
+}
